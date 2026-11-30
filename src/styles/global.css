@@ -1246,7 +1246,7 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   outline-offset: 4px;
 }
 .dns-case-body {
-  --dns-case-divider-gap: var(--space-60);
+  --dns-case-divider-gap: var(--space-80);
   --dns-meta-gap: var(--space-40);
   --dns-summary-padding: var(--space-16);
   grid-area: 2 / 2 / 3 / -1;
@@ -1468,7 +1468,7 @@ html:has(.case-dialog[open]) { overflow: hidden; }
 }
 .dns-case-section { gap: var(--space-12); }
 .dns-case-body > .case-section--divider { gap: var(--dns-case-divider-gap); }
-.dns-case-subsections { gap: var(--space-60); }
+.dns-case-subsections { gap: var(--space-80); }
 .dns-case-group { gap: var(--space-32); }
 .dns-case-block { gap: var(--space-12); }
 .dns-decision-copy {
@@ -1625,6 +1625,24 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   color: var(--color-muted);
 }
 .dns-case-stages { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.dns-case-section .dns-prioritization-hypotheses {
+  grid-auto-flow: row;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: none;
+}
+.dns-prioritization-hypotheses > li {
+  --copy-wrap: pretty;
+  align-content: start;
+}
+.dns-prioritization-hypotheses .dns-case-fact-title { white-space: pre-line; }
+.dns-prioritization-matrix {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.dns-prioritization-matrix > p:last-child { grid-column: 1 / -1; }
+@media (width >= 760px) {
+  .dns-case-section .dns-prioritization-hypotheses { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .dns-case-results {
   grid-auto-flow: row;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));

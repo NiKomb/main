@@ -232,16 +232,22 @@ export function DnsCase({ jumpToHeading, renderScreenshot, scenarioMedia, rocket
         <section className="dns-case-group" aria-labelledby="dns-prioritization">
           <div className="dns-case-block">
             <DnsHeading id="dns-prioritization" />
-            <p>{renderCaseText(research.prioritization.rationale)}</p>
+            <p>{research.prioritization.rationale}</p>
           </div>
-          <div className="dns-decision-copy" data-mascot-row="">
-            <CaseCardList as="ol" className="case-hypotheses" aria-label="Гипотезы для прототипа">
-              {dnsDecisions.map(({ hypothesis, contentsLabel, hypothesisText }) => renderFact({
-                title: `Гипотеза ${hypothesis} · ${contentsLabel}`,
-                detail: renderCaseText(hypothesisText.join('**')),
-              }))}
-            </CaseCardList>
-            {renderFigure(research.prioritization.evidence)}
+          <ol className="dns-case-stages dns-prioritization-hypotheses" role="list" aria-label="Гипотезы для прототипа"
+            data-mascot-row="" data-mascot-group="">
+            {dnsDecisions.map(({ hypothesis, contentsLabel, hypothesisText }) => renderFact({
+              title: `Гипотеза ${hypothesis}\n${contentsLabel}`,
+              detail: renderCaseText(hypothesisText.join('**')),
+            }))}
+          </ol>
+          <div className="dns-case-block dns-prioritization-matrix">
+            <p>{research.prioritization.caption}</p>
+            <a className="icon-tile icon-tile--labeled icon-tile--secondary" {...iconTilePress}
+              href={research.prioritization.matrix} target="_blank" rel="noopener" aria-label="Матрица отбора">
+              <span className="icon-tile-label">Матрица<GridIcon name="link" /></span>
+            </a>
+            <p>{research.prioritization.limitations}</p>
           </div>
         </section>
       </CaseSection>
