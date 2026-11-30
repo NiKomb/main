@@ -540,13 +540,19 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
     const layout = section.current?.querySelector('.dns-case-layout');
     const overview = layout?.querySelector('.dns-case-overview');
     const footer = layout?.querySelector('.dns-case-footer');
+    const contacts = layout?.querySelector('.dns-case-contacts');
     const navigation = layout?.querySelector<HTMLElement>('.case-nav[data-dns-contents]');
     const firstHeading = detailedContents[0].id;
     const overviewHeading = document.getElementById(firstHeading);
     if (!layout || !overview || !overviewHeading || !footer || !navigation) return;
     const headings = [...detailedContents].reverse().map(({ id }) => document.getElementById(id));
+    const scroller = document.scrollingElement;
     let alignment = headingAlignment(overviewHeading);
     const update = () => {
+      if (scroller) {
+        const { scrollHeight, clientHeight, scrollTop } = scroller;
+        contacts?.toggleAttribute('data-at-page-end', scrollHeight - clientHeight - scrollTop <= 1);
+      }
       setContentsVisible(overview.getBoundingClientRect().bottom <= alignment.offset);
       const footerInset = Math.max(0, window.innerHeight - footer.getBoundingClientRect().top);
       const activeHeadingOffset = window.innerHeight / 2;
@@ -570,6 +576,7 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
     window.addEventListener('resize', resize);
     return () => {
       observer.disconnect();
+      contacts?.removeAttribute('data-at-page-end');
       navigation.style.removeProperty('--dns-case-footer-inset');
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', resize);

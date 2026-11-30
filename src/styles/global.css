@@ -676,6 +676,12 @@ a.tile-layout--sign .case-sign-heading :is(h2, .case-sign-delayed-word) {
     --icon-tile-light: 1;
   }
 }
+@media (width < 560px) and (forced-colors: none) {
+  .case-nav[data-dns-contents] .case-back.icon-tile {
+    --icon-tile-light: 1;
+    --icon-tile-visibility: 1;
+  }
+}
 .grid-icon {
   display: block;
   flex: none;
@@ -1695,6 +1701,7 @@ html:has(.case-dialog[open]) { overflow: hidden; }
 }
 @media (width < 560px) {
   .projects[data-case-open] { --case-swipe-card-side: 240px; }
+  .dns-case-contacts:not([data-at-page-end]) { display: none; }
   .dns-case-footer-signature { padding-inline-end: 0; }
   .dns-case-layout .case-covers { gap: var(--space-16); }
   .interview-gallery-progress { display: none; }
@@ -1719,20 +1726,6 @@ html:has(.case-dialog[open]) { overflow: hidden; }
     white-space: nowrap;
     clip-path: inset(50%);
   }
-  .case-decision-card {
-    display: grid;
-    grid-template-rows: minmax(0, 1fr);
-    aspect-ratio: 1;
-    min-block-size: 0;
-  }
-  .case-decision-card-copy {
-    overflow-y: auto;
-    scrollbar-width: thin;
-  }
-  .case-decision-card-copy:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
-  }
   .case-card-strip {
     grid-template-columns: none;
     grid-auto-flow: column;
@@ -1748,9 +1741,8 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   .interview-gallery-scroll > .dns-case-figure { flex-basis: min(100%, var(--case-swipe-card-side)); }
   .case-card-strip > *,
   .interview-gallery-scroll > .dns-case-figure {
+    align-self: start;
     aspect-ratio: 1;
-    min-block-size: 0;
-    overflow-y: auto;
     overflow-wrap: anywhere;
   }
   .case-card-strip > * {
@@ -1761,7 +1753,6 @@ html:has(.case-dialog[open]) { overflow: hidden; }
     display: grid;
     grid-column: 1 / -1;
   }
-  .case-copy-pair-track.case-card-strip > .dns-case-block { overflow: visible; }
   :is(.case-card-strip, .interview-gallery-scroll) > .dns-case-figure {
     border-radius: var(--radius-case-tile);
     background: var(--color-surface);
