@@ -1082,7 +1082,8 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   /* The edge effects occupy 40px at the top and 44px at the bottom. */
   --dns-case-edge-inset: 48px;
   --dns-case-back-inset: var(--space-20);
-  --dns-case-side-alignment: calc(var(--space-20) - max(var(--space-32), (100vw - var(--content-width)) / 2));
+  --dns-case-control-inline-inset: var(--space-20);
+  --dns-case-side-alignment: calc(var(--dns-case-control-inline-inset) - max(var(--space-32), (100vw - var(--content-width)) / 2));
   --dns-case-contents-base-gap: calc(2 * var(--space-32));
   --dns-case-contents-outset: 0px;
   /* Keep the contents column at its original width with room for the doubled gap. */
@@ -1101,10 +1102,11 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   --case-sign-accent: var(--color-vi-sign);
 }
 .dns-case-layout .case-covers {
-  --case-gallery-inset: max(var(--case-page-gutter), calc((100vw - var(--dns-case-reading-width)) / 2));
+  --case-gallery-inset: 0px;
   grid-area: 1 / 1 / 2 / -1;
   min-width: 0;
   gap: var(--space-32);
+  margin-inline-start: calc((100% - 100vw) / 2 + var(--dns-case-control-inline-inset));
 }
 .dns-case-footer {
   grid-area: 3 / 2 / 4 / -1;
@@ -1116,7 +1118,7 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   position: fixed;
   z-index: 4;
   inset-block-end: var(--space-20);
-  inset-inline-start: var(--space-20);
+  inset-inline-start: var(--dns-case-control-inline-inset);
 }
 .dns-case-contacts .portfolio-contact-label {
   inset-block: auto calc(100% + var(--space-8));
@@ -1707,7 +1709,7 @@ html:has(.case-dialog[open]) { overflow: hidden; }
 @media (width < 1200px) {
   .dns-case-layout {
     --dns-case-reading-width: var(--case-text-width);
-    --dns-case-side-alignment: calc(var(--space-20) - max(var(--space-20), (100vw - var(--case-text-width)) / 2));
+    --dns-case-side-alignment: calc(var(--dns-case-control-inline-inset) - max(var(--space-20), (100vw - var(--case-text-width)) / 2));
     --dns-case-heading-offset: calc(var(--dns-case-edge-inset) + var(--size-icon-tile) + var(--space-8));
     --dns-case-heading-anchor: 0;
     grid-template-columns: minmax(0, 1fr) minmax(0, var(--case-text-width)) minmax(0, 1fr);
@@ -1737,18 +1739,18 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   .projects[data-case-open] { --case-swipe-card-side: 240px; }
   .dns-case-layout {
     --dns-case-back-inset: max(var(--space-20), env(safe-area-inset-top));
+    --dns-case-control-inline-inset: max(var(--space-20), env(safe-area-inset-left));
     --dns-case-heading-offset: calc(var(--dns-case-back-inset) + var(--size-icon-tile) + var(--space-8));
   }
   .case-nav[data-dns-contents] {
     position: fixed;
     z-index: 4;
-    inset-inline-start: max(var(--space-20), env(safe-area-inset-left));
+    inset-inline-start: var(--dns-case-control-inline-inset);
     margin-inline-start: 0;
   }
   .dns-case-overview { padding-block-start: 0; }
   .dns-case-contacts {
     inset-block-end: max(var(--space-20), env(safe-area-inset-bottom));
-    inset-inline-start: max(var(--space-20), env(safe-area-inset-left));
   }
   .dns-case-contacts:not([data-at-page-end]) .portfolio-socials { flex-direction: column; }
   .dns-case-contacts:not([data-at-page-end]) .portfolio-contact-label {
