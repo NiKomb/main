@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { CaseEvidence } from '../components/CaseEvidence';
 import { CaseCard } from '../components/CaseCard';
 import { CaseCardList, CaseResults } from '../components/CaseCardList';
-import { CaseDecisionCopy } from '../components/CaseDecisionCopy';
+import { CaseCopyPair, CaseDecisionCopy } from '../components/CaseDecisionCopy';
 import { CaseHeading } from '../components/CaseHeading';
 import { CaseSection } from '../components/CaseSection';
 import { CaseTestAccounting } from '../components/CaseTestAccounting';
@@ -141,7 +141,8 @@ export function VseinstrumentiCase({ jumpToHeading, renderScreenshot, renderScen
           <section className="dns-case-group" key={id} aria-labelledby={id}>
             <div className="dns-case-block">
               <ViHeading id={id} />
-              <div className="dns-case-frames" data-media-gallery>
+              <div className="dns-case-frames case-card-strip" role="group" aria-label="Было и стало"
+                tabIndex={0} data-media-gallery data-mascot-clip="">
                 {comparison.map((frame, frameIndex) => (
                   <figure className="dns-case-figure" key={frame.src} data-mascot-comment={frame.comment}>
                     {renderScreenshot(frame)}
@@ -184,16 +185,8 @@ export function VseinstrumentiCase({ jumpToHeading, renderScreenshot, renderScen
             <ViHeading id="vi-scenario" />
             {scenarioMedia}
           </div>
-          <div className="dns-decision-copy">
-            <div className="dns-case-block">
-              <h4>Шаг покупателя</h4>
-              <p>{scenario.action}</p>
-            </div>
-            <div className="dns-case-block">
-              <h4>Результат</h4>
-              <CaseCard as="p" highlight>{scenario.result}</CaseCard>
-            </div>
-          </div>
+          <CaseCopyPair firstTitle="Шаг покупателя" secondTitle="Результат"
+            first={<p>{scenario.action}</p>} second={<CaseCard as="p" highlight>{scenario.result}</CaseCard>} />
         </section>
         <section className="dns-case-block" aria-labelledby="vi-test">
           <ViHeading id="vi-test" />

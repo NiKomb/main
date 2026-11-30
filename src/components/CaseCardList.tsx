@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from 'react';
+import { Children, type HTMLAttributes } from 'react';
 
 type CaseCardListProps = HTMLAttributes<HTMLElement> & {
   as?: 'ul' | 'ol';
@@ -6,9 +6,17 @@ type CaseCardListProps = HTMLAttributes<HTMLElement> & {
   comment?: string;
 };
 
-export function CaseCardList({ as: Tag = 'ul', layout = 'grid', comment, className, ...props }: CaseCardListProps) {
-  const classes = ['dns-case-stages', layout === 'grid' && 'dns-case-results', className].filter(Boolean).join(' ');
-  return <Tag {...props} className={classes} data-mascot-group="" data-mascot-comment={comment} />;
+export function CaseCardList({ as: Tag = 'ul', layout = 'grid', comment, className, children, tabIndex, ...props }: CaseCardListProps) {
+  const hasMultipleCards = Children.toArray(children).length > 1;
+  const classes = ['dns-case-stages', layout === 'grid' && 'dns-case-results', hasMultipleCards && 'case-card-strip', className]
+    .filter(Boolean).join(' ');
+
+  return (
+    <Tag {...props} className={classes} tabIndex={tabIndex ?? (hasMultipleCards ? 0 : undefined)}
+      data-mascot-group="" data-mascot-comment={comment}>
+      {children}
+    </Tag>
+  );
 }
 
 export function CaseResults(props: Omit<CaseCardListProps, 'as' | 'layout'>) {

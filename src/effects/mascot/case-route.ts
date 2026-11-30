@@ -1,3 +1,5 @@
+import type { Stop } from './mascot-movement';
+
 type RouteCandidate = {
   tile: Element;
   group: Element;
@@ -141,6 +143,33 @@ export function selectHomeRoute<T extends RouteCandidate>(covers: readonly T[], 
   const current = visible.find(({ tile }) => tile === currentTile);
   const cover = selectRouteSurface(visible, routeViewportLimits(viewportHeight), current) ?? visible[0];
   return { cover, atBottom };
+}
+
+export type HomeHover = { entryX: number; landing?: Stop['edge']; afterLanding?: Stop['edge'] };
+
+export function sameStop(a: Stop | undefined, b: Stop) {
+  return a?.surface.tile === b.surface.tile && a.edge === b.edge;
+}
+
+export function selectHomeHoverStop(hover: HomeHover, visible: readonly Stop[], screenX: (stop: Stop) => number,
+  standing?: Stop) {
+  if (hover.landing === undefined) {
+    const occupied = visible.find((stop) => sameStop(standing, stop));
+    if (occupied) {
+      hover.landing = occupied.edge;
+      hover.afterLanding = occupied.edge;
+      return occupied;
+    }
+
+    const distance = (stop: Stop) => Math.abs(screenX(stop) - hover.entryX);
+    hover.landing = visible.reduce((closest, stop) => distance(stop) < distance(closest) ? stop : closest, visible[0])?.edge;
+  }
+
+  const landing = visible.find(({ edge }) => edge === hover.landing);
+  if (landing && sameStop(standing, landing)) {
+    hover.afterLanding ??= visible.find(({ edge }) => edge === 'finish')?.edge ?? landing.edge;
+  }
+  return visible.find(({ edge }) => edge === hover.afterLanding) ?? landing;
 }
 
 export function sameCaseRow(first: RouteCandidate, second: RouteCandidate) {

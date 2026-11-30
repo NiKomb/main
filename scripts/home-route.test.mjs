@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { selectHomeRoute } from '../src/effects/mascot/case-route.ts';
+import { selectHomeHoverStop, selectHomeRoute } from '../src/effects/mascot/case-route.ts';
 
 const dns = { tile: {}, group: {} };
 const vseinstrumenti = { tile: {}, group: {} };
@@ -39,4 +39,34 @@ test('home preserves its first and last stops on screens with and without a prev
   const narrowEnd = [{ ...dns, top: 201 }, { ...vseinstrumenti, top: 591 }];
   assert.equal(selectHomeRoute(narrowEnd, 844, 477, 479, dns.tile).cover, narrowEnd[0]);
   assert.deepEqual(selectHomeRoute(narrowEnd, 844, 479, 479, dns.tile), { cover: narrowEnd[1], atBottom: true });
+});
+
+const hoverStops = (tile) => [
+  { surface: { tile }, edge: 'finish', point: { x: 500, y: 100 } },
+  { surface: { tile }, edge: 'midpoint', point: { x: 300, y: 100 } },
+];
+const screenX = ({ point }) => point.x;
+
+test('hovering an occupied cover keeps its visible stop for the whole hover', () => {
+  for (const { tile } of [dns, vseinstrumenti]) {
+    const [finish, midpoint] = hoverStops(tile);
+    for (const [standing, other] of [[finish, midpoint], [midpoint, finish]]) {
+      const hover = { entryX: screenX(other) };
+      assert.equal(selectHomeHoverStop(hover, [finish, midpoint], screenX, standing), standing);
+      const remeasured = hoverStops(tile);
+      const sameEdge = remeasured.find(({ edge }) => edge === standing.edge);
+      assert.equal(selectHomeHoverStop(hover, remeasured, screenX, standing), sameEdge);
+      assert.equal(selectHomeHoverStop(hover, [other], screenX, standing), undefined);
+    }
+  }
+});
+
+test('hovering a different cover picks the nearest entry and proceeds to its finish after landing', () => {
+  const standing = hoverStops(dns.tile)[0];
+  const [finish, midpoint] = hoverStops(vseinstrumenti.tile);
+  const hover = { entryX: screenX(midpoint) };
+
+  assert.equal(selectHomeHoverStop(hover, [finish, midpoint], screenX, standing), midpoint);
+  assert.equal(selectHomeHoverStop(hover, [finish, midpoint], screenX), midpoint);
+  assert.equal(selectHomeHoverStop(hover, [finish, midpoint], screenX, midpoint), finish);
 });

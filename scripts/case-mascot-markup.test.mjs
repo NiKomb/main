@@ -27,9 +27,11 @@ test('decision cards mark both surfaces through their shared component', () => {
     solution: createElement('p', null, 'Solution'),
   }));
 
-  assert.match(markup, /<div[^>]*data-mascot-row=""/);
-  assert.match(markup, /<div[^>]*data-mascot-surface="card"><blockquote>Hypothesis/);
-  assert.match(markup, /<div[^>]*data-mascot-surface="card"><p>Solution/);
+  assert.match(markup, /<div[^>]*class="dns-decision-copy case-copy-pair"[^>]*data-mascot-row=""/);
+  assert.match(markup, /<div[^>]*aria-hidden="true">Гипотеза 1 \/ Решение<\/div><div[^>]*class="case-copy-pair-track case-card-strip"[^>]*tabindex="0"/);
+  assert.match(markup, /<h4>Гипотеза 1<\/h4>.*<h4>Решение<\/h4>/);
+  assert.match(markup, /<div[^>]*data-mascot-surface="card"><div class="case-decision-card-copy"><blockquote>Hypothesis/);
+  assert.match(markup, /<div[^>]*data-mascot-surface="card"><div class="case-decision-card-copy"><p>Solution/);
 });
 
 test('results automatically continue to the end of the row', () => {
@@ -39,6 +41,16 @@ test('results automatically continue to the end of the row', () => {
 
   assert.match(results, /<ul[^>]*data-mascot-row=""[^>]*data-mascot-group=""/);
   assert.match(results, /<li[^>]*data-mascot-surface="card"[^>]*data-mascot-comment="sample"[^>]*data-mascot-highlight=""/);
+  assert.doesNotMatch(results, /case-card-strip|tabindex/);
   assert.match(list, /<ol[^>]*data-mascot-group=""/);
   assert.doesNotMatch(list, /data-mascot-row/);
+});
+
+test('lists of multiple cards support keyboard scrolling and preserve list semantics', () => {
+  const markup = renderToStaticMarkup(createElement(CaseCardList, { as: 'ol', 'aria-label': 'Findings' },
+    createElement(CaseCard, { as: 'li' }, 'First'),
+    createElement(CaseCard, { as: 'li' }, 'Second')));
+
+  assert.match(markup, /<ol[^>]*aria-label="Findings"[^>]*class="[^"]*case-card-strip"[^>]*tabindex="0"/);
+  assert.match(markup, /<li[^>]*>First<\/li><li[^>]*>Second<\/li>/);
 });

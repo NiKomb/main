@@ -16,3 +16,14 @@ export function swipeDirection(x: number, y: number) {
   if (Math.abs(x) < 44 || Math.abs(x) <= Math.abs(y)) return null;
   return x < 0 ? 1 : -1;
 }
+
+export type MediaTap = { x: number; y: number; time: number };
+
+export function isMediaDoubleTap(previous: MediaTap | null, next: MediaTap) {
+  return previous !== null && next.time - previous.time <= 320 &&
+    Math.hypot(next.x - previous.x, next.y - previous.y) <= 28;
+}
+
+export function canPanMedia(direction: -1 | 1, scrollLeft: number, scrollLimit: number) {
+  return direction === 1 ? scrollLeft < scrollLimit - 1 : scrollLeft > 1;
+}

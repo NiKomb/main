@@ -7,7 +7,7 @@ import { playGroundMovement } from './ground-movement';
 import { createMascotMovement, footOffset, mascotAttackChance, mascotAttackMessage, minDashDistance, onSurface, readSurface, sectionEdgeInset,
   spriteWidth, type Point, type Stop } from './mascot-movement';
 import { MascotSpeech } from './MascotSpeech';
-import { selectHomeRoute } from './case-route';
+import { sameStop, selectHomeHoverStop, selectHomeRoute, type HomeHover } from './case-route';
 import { speechPosition, type SpeechPosition } from './speech-position';
 import { useSpeechInterruption } from './use-speech-interruption';
 import './mascot.css';
@@ -57,7 +57,7 @@ export function Mascot({ resumeRoute, results }: { resumeRoute: boolean; results
     let censored = false;
     let scrollPending = false;
     let hoverChanged = false;
-    let hover: { card: Element; entryX: number; landing?: Stop['edge']; afterLanding?: Stop['edge'] } | undefined;
+    let hover: (HomeHover & { card: Element }) | undefined;
 
     const settle = (point: Point) => {
       movement.settle(point);
@@ -107,10 +107,6 @@ export function Mascot({ resumeRoute, results }: { resumeRoute: boolean; results
       resumeAtTop();
     };
 
-    function sameStop(a: Stop | undefined, b: Stop) {
-      return a?.surface.tile === b.surface.tile && a.edge === b.edge;
-    }
-
     function setHover(card?: Element, entryX = 0) {
       if (card === hover?.card) return;
       hover?.card.removeAttribute('data-mascot-hover');
@@ -149,14 +145,7 @@ export function Mascot({ resumeRoute, results }: { resumeRoute: boolean; results
       const footY = bounds.top + finish.point.y + footOffset;
       if (footY < 0 || footY >= innerHeight) return;
       const visible = [finish, midpoint].filter((stop) => screenX(stop) >= 0 && screenX(stop) < innerWidth);
-      const entryX = hover.entryX;
-      const distance = (stop: Stop) => Math.abs(screenX(stop) - entryX);
-      hover.landing ??= visible.reduce((closest, stop) => distance(stop) < distance(closest) ? stop : closest, visible[0])?.edge;
-      const landing = visible.find(({ edge }) => edge === hover?.landing);
-      if (landing && movement.phase === 'idle' && sameStop(currentStop, landing)) {
-        hover.afterLanding ??= visible.includes(finish) ? finish.edge : landing.edge;
-      }
-      return visible.find(({ edge }) => edge === hover?.afterLanding) ?? landing;
+      return selectHomeHoverStop(hover, visible, screenX, movement.phase === 'idle' ? currentStop : undefined);
     }
 
     const activate = (event: MouseEvent) => {

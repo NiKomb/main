@@ -105,6 +105,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
     const launchImage = new Image();
     const parachuteImage = new Image();
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const mobile = matchMedia('(width < 560px)');
     const movement = createMascotMovement(actor, canvas.current, lift.current, image, (distance) => distance > maxCaseRunDistance);
     const openingGallery = article.querySelector('.case-covers');
     const galleries = new Map(Array.from(article.querySelectorAll('[data-mascot-clip]'), (gallery) => [
@@ -152,6 +153,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
     let shotCaption: HTMLElement | undefined;
     let gestureTile: Element | undefined;
     let parking: ParkingSide | undefined;
+    const parkingSide = (): ParkingSide | undefined => mobile.matches ? 'right' : parking;
     let parkStepTimer = 0;
     let drag: Drag | undefined;
     let dragFrame = 0;
@@ -411,6 +413,18 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
     const parkingGeometry = (side: ParkingSide) => caseMascotParking(side, columnBounds(), document.documentElement.clientWidth,
       innerHeight, spriteWidth, hitInset, footerActions?.getBoundingClientRect());
 
+    function syncParkingMode() {
+      const side = parkingSide();
+      layer.toggleAttribute('data-manual', side !== undefined);
+      if (mobile.matches) {
+        control.setAttribute('aria-label', 'Маскот на правой парковке. Нажмите для реплики');
+        control.removeAttribute('aria-keyshortcuts');
+      } else {
+        control.setAttribute('aria-label', side ? 'Маскот на парковке. Пробел — реплика, Enter — вернуться на маршрут' : 'Рывок маскота');
+        control.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight');
+      }
+    }
+
     function renderParking(side: ParkingSide) {
       const { point, step } = parkingGeometry(side);
       actor.style.setProperty('--mascot-park-step', `${step}px`);
@@ -449,9 +463,9 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
     function park(side: ParkingSide, from: Point, departureFrame?: BlinkDeparture) {
       clearParachute();
       beginManualMove();
-      parking = side;
+      if (!mobile.matches) parking = side;
       routeReleaseScroll = undefined;
-      control.setAttribute('aria-label', 'Маскот на парковке. Пробел — реплика, Enter — вернуться на маршрут');
+      syncParkingMode();
       manualBlink(from, parkingGeometry(side).point, () => renderParking(side), departureFrame);
     }
 
@@ -595,8 +609,9 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
     }
 
     function restoreAfterDrag(from: Point, departureFrame?: BlinkDeparture) {
-      if (parking) {
-        park(parking, from, departureFrame);
+      const side = parkingSide();
+      if (side) {
+        park(side, from, departureFrame);
         return;
       }
       layer.removeAttribute('data-manual');
@@ -715,6 +730,10 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
       }
       const { clientX: x, clientY: y } = event;
       const from = dragPosition(x, y);
+      if (mobile.matches) {
+        park('right', from, departureFrame);
+        return;
+      }
       const zone = caseMascotDropZone(x, y, columnBounds());
       if (zone === 'left' || zone === 'right') park(zone, from, departureFrame);
       else {
@@ -739,7 +758,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
         cancelDrag();
         return;
       }
-      if (event.target !== control || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+      if (mobile.matches || event.target !== control || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
         drag || finishManualMove || actor.hidden || movement.phase !== 'idle' || (flight && !flight.hover)) return;
       const box = actor.getBoundingClientRect();
       const from = { x: box.left, y: box.top };
@@ -803,8 +822,9 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
       }
       if (drag || flight || galleryRide || finishManualMove || actor.hidden ||
         actor.dataset.visible !== 'true' || movement.phase !== 'idle') return;
-      if (parking) {
-        reactInParking(parking);
+      const side = parkingSide();
+      if (side) {
+        reactInParking(side);
         return;
       }
       const origin = current;
@@ -851,6 +871,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
       const fromScroll = scrollPending;
       scrollPending = false;
       const enabled = !suspended && !document.hidden;
+      const side = parkingSide();
       if (actor.dataset.visible !== String(enabled)) actor.dataset.visible = String(enabled);
       if (!enabled || motion.matches) cancelDeparture();
       if (!enabled) {
@@ -870,7 +891,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
         stopParkStep();
         finishManualMove = undefined;
         routeReleaseScroll = undefined;
-        layer.toggleAttribute('data-manual', parking !== undefined);
+        layer.toggleAttribute('data-manual', side !== undefined);
         movement.cancel();
         clearGesture();
         actor.hidden = true;
@@ -901,8 +922,8 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
         }
         return;
       }
-      if (parking) {
-        renderParking(parking);
+      if (side) {
+        renderParking(side);
         if (fromScroll) hideSpeech();
         return;
       }
@@ -1280,7 +1301,19 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
       }
       queue();
     };
+    const onMobileChange = () => {
+      releaseDrag();
+      clearParachute();
+      beginManualMove();
+      current = rightwardArrival = routeFinish = undefined;
+      finishManualMove = undefined;
+      routeReleaseScroll = undefined;
+      actor.hidden = true;
+      syncParkingMode();
+      queue();
+    };
     motion.addEventListener('change', onMotionChange);
+    mobile.addEventListener('change', onMobileChange);
     window.addEventListener('keydown', onKeyDown, true);
     control.addEventListener('click', activate);
     control.addEventListener('pointerdown', startDrag);
@@ -1306,6 +1339,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
     };
     dragImage.addEventListener('load', showDragFrames);
     dragImage.src = riderDrag;
+    syncParkingMode();
     queue();
 
     return () => {
@@ -1336,6 +1370,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
       control.removeEventListener('animationcancel', endAnimation);
       layer.removeAttribute('data-manual');
       control.setAttribute('aria-label', 'Рывок маскота');
+      control.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight');
       if (shotComment) actor.removeEventListener(rocketCaptionHitEvent, onCaptionHit);
       image.removeEventListener('load', queue);
       image.removeEventListener('error', queue);
@@ -1343,6 +1378,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
       layer.removeAttribute('data-drag-sprite-ready');
       layer.style.removeProperty('--mascot-drag-image');
       motion.removeEventListener('change', onMotionChange);
+      mobile.removeEventListener('change', onMobileChange);
     };
   }, [actorRef, comments, shotComment, interrupt]);
 

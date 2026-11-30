@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { adjacentSlide, slidesInGallery, swipeDirection } from '../src/components/media-navigation.ts';
+import { adjacentSlide, canPanMedia, isMediaDoubleTap, slidesInGallery, swipeDirection } from '../src/components/media-navigation.ts';
 
 test('a screenshot outside a gallery opens by itself', () => {
   const screenshot = { closest: () => null };
@@ -31,4 +31,20 @@ test('horizontal swipes change slides and short or vertical gestures are ignored
   assert.equal(swipeDirection(43, 0), null);
   assert.equal(swipeDirection(60, -60), null);
   assert.equal(swipeDirection(0, 100), null);
+});
+
+test('double tap requires two nearby taps in quick succession', () => {
+  const first = { x: 100, y: 200, time: 1000 };
+  assert.equal(isMediaDoubleTap(null, first), false);
+  assert.equal(isMediaDoubleTap(first, { x: 115, y: 210, time: 1320 }), true);
+  assert.equal(isMediaDoubleTap(first, { x: 115, y: 210, time: 1321 }), false);
+  assert.equal(isMediaDoubleTap(first, { x: 129, y: 200, time: 1200 }), false);
+});
+
+test('an enlarged image pans until reaching the edge in the swipe direction', () => {
+  assert.equal(canPanMedia(1, 50, 100), true);
+  assert.equal(canPanMedia(-1, 50, 100), true);
+  assert.equal(canPanMedia(1, 100, 100), false);
+  assert.equal(canPanMedia(-1, 0, 100), false);
+  assert.equal(canPanMedia(1, 0, 0), false);
 });

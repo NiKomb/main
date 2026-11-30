@@ -2,7 +2,7 @@ import { useRef, type CSSProperties, type ReactNode, type RefObject } from 'reac
 import { CaseEvidence } from '../components/CaseEvidence';
 import { CaseCard } from '../components/CaseCard';
 import { CaseCardList, CaseResults } from '../components/CaseCardList';
-import { CaseDecisionCopy } from '../components/CaseDecisionCopy';
+import { CaseCopyPair, CaseDecisionCopy } from '../components/CaseDecisionCopy';
 import { renderCaseText } from '../components/renderCaseText';
 import { CaseSection } from '../components/CaseSection';
 import { CaseHeading } from '../components/CaseHeading';
@@ -252,7 +252,8 @@ export function DnsCase({ jumpToHeading, renderScreenshot, scenarioMedia, rocket
             <section className="dns-case-group" key={decision.id} aria-labelledby={decision.id}>
               <div className="dns-case-block">
                 <DnsHeading id={decision.id} />
-                <div className="dns-case-frames" data-media-gallery data-mascot-comment={decision.comment}>
+                <div className="dns-case-frames case-card-strip" role="group" aria-label="Скриншоты решения"
+                  tabIndex={0} data-media-gallery data-mascot-clip="" data-mascot-comment={decision.comment}>
                   {decision.detailFrames.map((figure) => renderFigure(figure))}
                 </div>
               </div>
@@ -275,7 +276,8 @@ export function DnsCase({ jumpToHeading, renderScreenshot, scenarioMedia, rocket
                 <>
                   <section className="dns-case-block" aria-labelledby="dns-comparison-iteration">
                     <h4 id="dns-comparison-iteration">{comparison.iteration.title}</h4>
-                    <div className="dns-case-frames" data-media-gallery>
+                    <div className="dns-case-frames case-card-strip" role="group" aria-label="Скриншоты ранней итерации"
+                      tabIndex={0} data-media-gallery data-mascot-clip="">
                       {renderFigure(comparison.iteration.toggleFigure, { captionTarget: toggleCaption })}
                       {renderFigure(comparison.iteration.differencesFigure)}
                     </div>
@@ -306,16 +308,8 @@ export function DnsCase({ jumpToHeading, renderScreenshot, scenarioMedia, rocket
             <DnsHeading id="dns-scenario" />
             {scenarioMedia}
           </div>
-          <div className="dns-decision-copy">
-            <div className="dns-case-block">
-              <h4>Шаг покупателя</h4>
-              <p>{scenario.action}</p>
-            </div>
-            <div className="dns-case-block">
-              <h4>Результат</h4>
-              <p>{scenario.result}</p>
-            </div>
-          </div>
+          <CaseCopyPair firstTitle="Шаг покупателя" secondTitle="Результат"
+            first={<p>{scenario.action}</p>} second={<p>{scenario.result}</p>} />
         </section>
         <section className="dns-case-block" aria-labelledby="dns-test-overview">
           <DnsHeading id="dns-test-overview" />
