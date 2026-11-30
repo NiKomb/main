@@ -879,6 +879,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
 
       rememberActor(bounds);
       const fastScroll = recordCaseScrollStep(scrollSteps, delta, now, innerHeight);
+      const dashInterruptedByScroll = fastScroll && !actor.hidden && movement.phase === 'dash';
       if (footerDeparturePending) {
         hideSpeech(fromScroll);
         return;
@@ -901,7 +902,8 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
       const footerFact = footerRoute && selectRouteSurface(surfaces.filter(({ tile }) => tile.matches(unlitFact)), limits);
       const routeEnd = footerFact ? undefined : footerRoute;
       control.inert = !!routeEnd && (current?.surface.tile !== footerActions || movement.phase !== 'idle');
-      if (scrollingUp && !routeEnd && current?.surface.routeEnd && current.surface.tile === footerActions && playDeparture(bounds, true)) {
+      if (!dashInterruptedByScroll && scrollingUp && !routeEnd && current?.surface.routeEnd &&
+        current.surface.tile === footerActions && playDeparture(bounds, true)) {
         footerDeparturePending = true;
         movement.cancel();
         current = destination = undefined;
@@ -935,7 +937,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
 
         const lostSupport = !previous || !surfaces.some(({ tile }) => tile === target?.tile);
         if (galleryBlink !== 'pending' && (blinkTarget || dragged || galleryScroll.fast || (galleryScroll.changed && lostSupport))) {
-          const origin = renderedPosition(bounds);
+          const origin = galleryScroll.fast && movement.phase === 'dash' ? undefined : renderedPosition(bounds);
           cancelDeparture();
           movement.cancel();
           if (origin) settle(origin);
@@ -998,7 +1000,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
           ? [routeEnd.rightFinish.surface, routeEnd.leftFinish.surface].find(({ tile }) => tile === target?.tile)
           : selected && surfaces.find((candidate) => candidate.tile === target?.tile && sameCaseRow(candidate, selected) &&
             (!row?.stopAtComment || candidate === selected || candidate === routeStart))?.surface;
-        if (!jumpInterruptedByScroll && !motion.matches && target && live &&
+        if (!jumpInterruptedByScroll && !dashInterruptedByScroll && !motion.matches && target && live &&
           live.left === target.left && live.right === target.right && live.y === target.y) {
           drawSpeech(bounds, fromScroll);
           return;
@@ -1016,7 +1018,8 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
         : routeStart?.surface;
       if (!surface || !routeFinish) {
         if (!actor.hidden) {
-          playDeparture(bounds);
+          if (dashInterruptedByScroll) cancelDeparture();
+          else playDeparture(bounds);
           movement.cancel();
         }
         actor.hidden = true;
@@ -1025,7 +1028,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
       }
 
       const needsFactRun = surface.tile.matches(unlitFact);
-      const entry = jumpInterruptedByScroll && !needsFactRun && !buttonFinish && !runToCommentFinish
+      const entry = (jumpInterruptedByScroll || dashInterruptedByScroll) && !needsFactRun && !buttonFinish && !runToCommentFinish
         ? routeFinish : routeEnd?.leftFinish ?? stop(surface, 'start', surface.left);
 
       if (motion.matches) {
@@ -1041,6 +1044,15 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
           }
         }
         appeared = true;
+        drawSpeech(bounds, fromScroll);
+        return;
+      }
+
+      if (dashInterruptedByScroll) {
+        cancelDeparture();
+        current = destination = entry;
+        settle(entry.point);
+        movement.appear(entry.point, actor.dataset.direction === 'left' ? 'left' : 'right', () => finish(entry));
         drawSpeech(bounds, fromScroll);
         return;
       }
