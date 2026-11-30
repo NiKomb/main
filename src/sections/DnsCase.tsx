@@ -101,7 +101,7 @@ function DnsComparison({ frames, headingId, highlightSpeech = false, sliderLabel
       )}
       <figcaption className="dns-case-frames">
         <span><strong>{before.label}</strong>{before.caption}</span>
-        <span><strong>{after.label}</strong>{after.caption}</span>
+        <span><strong>{after.label}<GridIcon name="check" /></strong>{after.caption}</span>
       </figcaption>
     </figure>
   );
@@ -150,7 +150,7 @@ export function DnsCase({ jumpToHeading, renderScreenshot, scenarioMedia, rocket
               <span className="icon-tile-label">К решениям</span>
             </button>
             <button className="icon-tile icon-tile--labeled icon-tile--secondary" {...iconTilePress} type="button" onClick={() => jumpToHeading('dns-results')}>
-              <span className="icon-tile-label">К результатам UX-теста</span>
+              <span className="icon-tile-label">К результатам</span>
             </button>
             <a className="icon-tile icon-tile--labeled icon-tile--lit dns-summary-configurator" {...iconTilePress}
               href={dnsDemoLink.href} target="_blank" rel="noopener" data-track-id={dnsDemoLink.id}>

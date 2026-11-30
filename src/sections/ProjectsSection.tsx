@@ -225,13 +225,11 @@ function CaseListCoverArtwork({ project, enabled }: { project: Project; enabled:
   return <CaseCoverArtwork project={project} decorative videoRef={setVideo} />;
 }
 
-function CaseVideoTile({ video, videoRef, videoElement, coverId, togglePlayback, playbackLabel, onOpen }: {
+function CaseVideoTile({ video, videoRef, coverId, playback, onOpen }: {
   video: CaseVideo;
   videoRef: Ref<HTMLVideoElement>;
-  videoElement: HTMLVideoElement | null;
   coverId?: string;
-  togglePlayback: () => void;
-  playbackLabel: string;
+  playback?: { element: HTMLVideoElement; toggle: () => void; label: string };
   onOpen: (trigger: HTMLButtonElement) => void;
 }) {
   return (
@@ -244,7 +242,7 @@ function CaseVideoTile({ video, videoRef, videoElement, coverId, togglePlayback,
           <CaseVideoArtwork video={video} videoRef={videoRef} preload="metadata" />
         </span>
       </button>
-      {videoElement && <VideoControls video={videoElement} placement="cover" playbackLabel={playbackLabel} onToggle={togglePlayback} />}
+      {playback && <VideoControls video={playback.element} placement="cover" playbackLabel={playback.label} onToggle={playback.toggle} />}
     </div>
   );
 }
@@ -382,6 +380,7 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
   const [selected, setSelected] = useState(readCase);
   const [arrived, setArrived] = useState(true);
   const [returnedFromCase, setReturnedFromCase] = useState(false);
+  const [mobileCase, setMobileCase] = useState(() => matchMedia(mobileViewerQuery).matches);
   const [activeHeading, setActiveHeading] = useState('projects-heading');
   const [contentsVisible, setContentsVisible] = useState(false);
   const [gallery, setGallery] = useState<Gallery | null>(null);
@@ -408,12 +407,16 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
   const detailedContents = isDns ? dnsContents : isVseinstrumenti ? viContents : undefined;
   const mascotComments = isDns ? dnsMascotComments : isVseinstrumenti ? viMascotComments : undefined;
   const viewingMedia = gallery !== null;
-  const toggleCoverPlayback = useCoverPlayback(activeCoverVideo, arrived && !viewingMedia);
+  useCoverPlayback(activeCoverVideo, arrived && !viewingMedia);
   const toggleScenarioPlayback = useCoverPlayback(scenarioVideo, arrived && !viewingMedia);
   const scenarioSource = isDns ? dnsCase.scenario.video : isVseinstrumenti ? item.coverVideo : undefined;
   const scenarioMedia = scenarioSource && (
-    <CaseVideoTile video={scenarioSource} videoRef={setScenarioVideo} videoElement={scenarioVideo}
-      togglePlayback={toggleScenarioPlayback} playbackLabel={isDns ? 'сценарий выбора процессора' : 'сценарий выбора доставки'}
+    <CaseVideoTile video={scenarioSource} videoRef={setScenarioVideo}
+      playback={scenarioVideo ? {
+        element: scenarioVideo,
+        toggle: toggleScenarioPlayback,
+        label: isDns ? 'сценарий выбора процессора' : 'сценарий выбора доставки',
+      } : undefined}
       onOpen={openMedia} />
   );
   const original = gallery?.slides[gallery.index].dataset;
@@ -422,6 +425,34 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
   useEffect(() => {
     if (showingOriginal) originalViewport.current?.focus({ preventScroll: true });
   }, [showingOriginal]);
+
+  useEffect(() => {
+    const mobile = matchMedia(mobileViewerQuery);
+    const update = () => setMobileCase(mobile.matches);
+    mobile.addEventListener('change', update);
+    update();
+    return () => mobile.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    if (!item || !arrived || !mobileCase) return;
+    const tiles = section.current?.querySelectorAll('[data-mascot-highlight]');
+    if (!tiles?.length) return;
+
+    const threshold = 0.15;
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, intersectionRatio } of entries) {
+        if (intersectionRatio < threshold) continue;
+        target.setAttribute('data-scroll-highlighted', '');
+        observer.unobserve(target);
+      }
+    }, { threshold });
+    tiles.forEach((tile) => observer.observe(tile));
+    return () => {
+      observer.disconnect();
+      tiles.forEach((tile) => tile.removeAttribute('data-scroll-highlighted'));
+    };
+  }, [item, arrived, mobileCase]);
 
   useEffect(() => {
     if (item) return;
@@ -762,8 +793,7 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
         <article key={item.id} className={detailedContents ? 'dns-case-layout' : undefined} data-section-id={`project-${item.id}`}>
           <GalleryStrip className="case-covers" role="region" aria-label="Обложки кейса" tabIndex={0} data-mascot-row="">
             {item.coverVideo && (
-              <CaseVideoTile video={item.coverVideo} videoRef={setActiveCoverVideo} videoElement={activeCoverVideo} coverId={item.id}
-                togglePlayback={toggleCoverPlayback} playbackLabel={`видео «${item.title}»`} onOpen={openMedia} />
+              <CaseVideoTile video={item.coverVideo} videoRef={setActiveCoverVideo} coverId={item.id} onOpen={openMedia} />
             )}
             {item.screens ? item.screens.map(({ id, title, image, additionalImages }, index) => {
               const coverImages = index === 0 ? item.coverImages : undefined;

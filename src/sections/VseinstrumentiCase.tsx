@@ -71,7 +71,7 @@ export function VseinstrumentiCase({ jumpToHeading, renderScreenshot, renderScen
               <span className="icon-tile-label">К решениям</span>
             </button>
             <button className="icon-tile icon-tile--labeled icon-tile--secondary" {...iconTilePress} type="button" onClick={() => jumpToHeading('vi-test')}>
-              <span className="icon-tile-label">К результатам UX-теста</span>
+              <span className="icon-tile-label">К результатам</span>
             </button>
             <a className="icon-tile icon-tile--labeled icon-tile--lit dns-summary-configurator" {...iconTilePress}
               href={viAfterLink.href} target="_blank" rel="noopener" data-track-id={viAfterLink.id}>
@@ -146,7 +146,10 @@ export function VseinstrumentiCase({ jumpToHeading, renderScreenshot, renderScen
                 {comparison.map((frame, frameIndex) => (
                   <figure className="dns-case-figure" key={frame.src} data-mascot-comment={frame.comment}>
                     {renderScreenshot(frame)}
-                    <figcaption><strong>{frameIndex === 0 ? 'Было' : 'Стало'}</strong>{frame.caption}</figcaption>
+                    <figcaption>
+                      <strong>{frameIndex === 0 ? 'Было' : <>Стало<GridIcon name="check" /></>}</strong>
+                      {frame.caption}
+                    </figcaption>
                   </figure>
                 ))}
               </div>
