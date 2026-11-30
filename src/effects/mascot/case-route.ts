@@ -31,9 +31,13 @@ export function recordCaseScrollStep(steps: CaseScrollStep[], delta: number, tim
 export function trackCaseGalleryScroll(gallery: Pick<Element, 'scrollLeft' | 'clientWidth' | 'hasAttribute'>) {
   const steps: CaseScrollStep[] = [];
   let offset = gallery.scrollLeft;
+  let width = gallery.clientWidth;
   let lastScroll = -Infinity;
 
   return {
+    measure() {
+      width = gallery.clientWidth;
+    },
     reset() {
       offset = gallery.scrollLeft;
       lastScroll = -Infinity;
@@ -43,11 +47,20 @@ export function trackCaseGalleryScroll(gallery: Pick<Element, 'scrollLeft' | 'cl
       const delta = gallery.scrollLeft - offset;
       offset = gallery.scrollLeft;
       if (delta) lastScroll = now;
-      const fast = recordCaseScrollStep(steps, delta, now, gallery.clientWidth);
+      const fast = recordCaseScrollStep(steps, delta, now, width);
       const dragging = gallery.hasAttribute('data-dragging');
-      return { changed: delta !== 0, fast, dragging, settled: !dragging && now - lastScroll >= galleryBlinkDelay };
+      return { offset, delta, fast, dragging, settled: !dragging && now - lastScroll >= galleryBlinkDelay };
     },
   };
+}
+
+export function caseGalleryRideX(x: number, scroll: number, tile: { left: number; right: number },
+  clip: { left: number; right: number }, spriteSize: number) {
+  const nextX = x - scroll;
+  const center = nextX + spriteSize / 2;
+  const visibleWidth = Math.min(tile.right - scroll, clip.right) - Math.max(tile.left - scroll, clip.left);
+  if (center < clip.left || center > clip.right || visibleWidth < Math.min(tile.right - tile.left, spriteSize)) return;
+  return nextX;
 }
 
 type JumpSurface = { left: number; right: number; y: number };

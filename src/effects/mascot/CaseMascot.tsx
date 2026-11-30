@@ -9,7 +9,7 @@ import { rocketCaptionHitEvent, shotCaptionVisible } from '../rocket-shot/scroll
 import { mascotPaintEvent, type PaintPoint } from './paint-drop';
 import { MascotSpeech } from './MascotSpeech';
 import { caseRouteComment } from './case-comments';
-import { caseCrossingRoute, caseFooterRoute, caseJumpGap, caseMascotDropZone, caseMascotParking, caseRowFinishButton, caseRowRoute,
+import { caseCrossingRoute, caseFooterRoute, caseGalleryRideX, caseJumpGap, caseMascotDropZone, caseMascotParking, caseRowFinishButton, caseRowRoute,
   nextCaseSurfaceToRight, recordCaseScrollStep, routeViewportLimits, sameCaseRow, selectRouteSurface, trackCaseGalleryScroll,
   type CaseScrollStep, type CaseSurface, type ParkingSide } from './case-route';
 import { dampDragReaction, dragPull, type DragSample } from './drag-reaction';
@@ -33,6 +33,13 @@ type RouteSurface = CaseSurface & { surface: Surface };
 type Speech = SpeechPosition & { message: string; hidden?: boolean; highlighted?: boolean };
 type CaseSurfaceGeometry = Surface & { routeEnd?: true; rowFinishTile?: Element };
 type CaseStop = Stop & { surface: CaseSurfaceGeometry };
+type GalleryRide = {
+  gallery: Element;
+  origin: Point;
+  offset: number;
+  tile: { left: number; right: number };
+  clip: { left: number; right: number };
+};
 type Drag = {
   pointerId: number; start: Point; active: boolean;
   sample: DragSample; pull: Point; reaction: Point;
@@ -132,6 +139,8 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
     let suspended = false;
     let lastScroll = scrollY;
     let galleryBlink: CaseStop | 'pending' | undefined;
+    let galleryRide: GalleryRide | undefined;
+    let galleryLayoutChanged = false;
     const scrollSteps: CaseScrollStep[] = [];
     let scrollPending = false;
     let teleportingFromJump = false;
@@ -249,6 +258,34 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
       const box = actor.getBoundingClientRect();
       if (box.bottom > 0 && box.top < innerHeight) return { x: box.left - bounds.left, y: box.top - bounds.top };
     };
+
+    function startGalleryRide(gallery: Element, surface: Surface, offset: number, delta: number) {
+      const bounds = layer.getBoundingClientRect();
+      const origin = renderedPosition(bounds);
+      if (!origin) return;
+      const tile = surface.tile.getBoundingClientRect();
+      const clip = gallery.getBoundingClientRect();
+      // The tile has already scrolled, while the mascot still sits at its previous position.
+      const left = tile.left - bounds.left + delta;
+      const right = tile.right - bounds.left + delta;
+      const center = origin.x + spriteWidth / 2;
+      if (center < left - 1 || center > right + 1) return;
+      const ride: GalleryRide = {
+        gallery, origin, offset: offset - delta,
+        tile: { left, right },
+        clip: { left: Math.max(0, clip.left) - bounds.left, right: Math.min(innerWidth, clip.right) - bounds.left },
+      };
+      const x = caseGalleryRideX(origin.x, delta, ride.tile, ride.clip, spriteWidth);
+      const position = x === undefined ? origin : { x, y: origin.y };
+      movement.cancel();
+      cancelDeparture();
+      movement.settle(position);
+      point = position;
+      current = { surface, edge: 'landing', point: position };
+      destination = rightwardArrival = undefined;
+      hideSpeech(true);
+      return ride;
+    }
 
     const readRouteEnd = (bounds: DOMRect) => {
       if (!footerActions || !textColumn || !caseFooter || caseFooter.getBoundingClientRect().bottom > innerHeight + 1) return;
@@ -393,6 +430,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
       destination = undefined;
       teleportingFromJump = false;
       galleryBlink = undefined;
+      galleryRide = undefined;
       hideSpeech();
       control.inert = false;
       layer.setAttribute('data-manual', '');
@@ -606,7 +644,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
     });
 
     const startDrag = (event: PointerEvent) => {
-      if (!event.isPrimary || event.button !== 0 || drag || finishManualMove || actor.hidden ||
+      if (!event.isPrimary || event.button !== 0 || drag || galleryRide || finishManualMove || actor.hidden ||
         movement.phase !== 'idle' || (flight && !flight.hover)) return;
       const start = { x: event.clientX, y: event.clientY };
       suppressClick = false;
@@ -763,7 +801,8 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
         suppressClick = false;
         return;
       }
-      if (drag || flight || finishManualMove || actor.hidden || actor.dataset.visible !== 'true' || movement.phase !== 'idle') return;
+      if (drag || flight || galleryRide || finishManualMove || actor.hidden ||
+        actor.dataset.visible !== 'true' || movement.phase !== 'idle') return;
       if (parking) {
         reactInParking(parking);
         return;
@@ -838,6 +877,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
         visibleActor = undefined;
         teleportingFromJump = false;
         galleryBlink = undefined;
+        galleryRide = undefined;
         hideSpeech();
         current = destination = undefined;
         control.inert = false;
@@ -869,6 +909,45 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
       if (routeReleaseScroll === scrollY && !fromScroll) return;
       routeReleaseScroll = undefined;
       if (!motion.matches && !image.complete) return;
+
+      const layoutChanged = galleryLayoutChanged;
+      galleryLayoutChanged = false;
+      const support = movement.activeSurface ?? current?.surface;
+      const activeGallery = galleryRide?.gallery ?? support?.tile.closest('[data-mascot-clip]');
+      const activeScroll = activeGallery && galleries.get(activeGallery)?.read(now);
+      let resumedGallery: Element | undefined;
+      if (!motion.matches && !delta && !layoutChanged && activeGallery && activeScroll && !galleryBlink) {
+        const phase = movement.phase;
+        if (!galleryRide && support && activeScroll.delta && !activeScroll.fast &&
+          (phase === 'idle' || phase === 'run' || phase === 'dash')) {
+          galleryRide = startGalleryRide(activeGallery, support, activeScroll.offset, activeScroll.delta);
+        }
+        if (galleryRide) {
+          const { origin, offset, tile, clip } = galleryRide;
+          const x = caseGalleryRideX(origin.x, activeScroll.offset - offset, tile, clip, spriteWidth);
+          if (activeScroll.fast || x === undefined) {
+            galleryBlink = 'pending';
+          } else if (!activeScroll.settled) {
+            if (x !== point?.x) {
+              point = { x, y: origin.y };
+              movement.place(point);
+            }
+            if (!activeScroll.dragging) queue();
+            return;
+          } else {
+            resumedGallery = activeGallery;
+          }
+        }
+      }
+      if (galleryRide) {
+        if (current && point) current = { ...current, point };
+        galleryRide = undefined;
+      }
+      if (!motion.matches && !delta && !layoutChanged && galleryBlink === 'pending' && activeScroll && !activeScroll.settled) {
+        if (!activeScroll.dragging) queue();
+        return;
+      }
+
       const bounds = layer.getBoundingClientRect();
       if (shotCaption && !shotCaptionVisible(shotCaption.getBoundingClientRect(), innerHeight)) shotCaption = undefined;
       const departing = departureCanvas.current;
@@ -919,7 +998,8 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
       const runToCommentFinish = article.dataset.sectionId === 'project-vseinstrumenti' && !!row?.comment;
       metricCheck = selected?.hasOwnComment ? selected.tile.closest('.dns-decision-check') : null;
       metricGrid = selected?.group.matches('.dns-case-results[data-mascot-comment]') ? selected.group : null;
-      const routeStart = row?.current ?? (selected && (surfaces.find((candidate) =>
+      const carried = resumedGallery && selected?.group === resumedGallery ? previous : undefined;
+      const routeStart = carried ?? row?.current ?? (selected && (surfaces.find((candidate) =>
         sameCaseRow(candidate, selected) && candidate.tile.matches(unlitFact) &&
         (!selected.hasOwnComment || candidate.left < selected.left)) ?? selected));
       routeComment = row?.comment;
@@ -927,16 +1007,16 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
       routeFinish = routeEnd?.rightFinish ?? rowFinish;
 
       const gallery = selected?.group;
-      const galleryScroll = gallery && galleries.get(gallery)?.read(now);
-      if (!motion.matches && rowFinish && galleryScroll &&
+      const galleryScroll = gallery === activeGallery ? activeScroll : gallery && galleries.get(gallery)?.read(now);
+      if (!motion.matches && rowFinish && gallery && galleryScroll &&
         (gallery.contains(current?.surface.tile ?? null) || gallery.contains(target?.tile ?? null))) {
         const blinkTarget = galleryBlink !== 'pending' && destination === galleryBlink ? galleryBlink : undefined;
-        const dragged = galleryScroll.changed && galleryScroll.dragging;
+        const dragged = galleryScroll.delta !== 0 && galleryScroll.dragging;
         if (!dragged && blinkTarget?.surface.tile === rowFinish.surface.tile && blinkTarget.point.x === rowFinish.point.x &&
           blinkTarget.point.y === rowFinish.point.y) return;
 
         const lostSupport = !previous || !surfaces.some(({ tile }) => tile === target?.tile);
-        if (galleryBlink !== 'pending' && (blinkTarget || dragged || galleryScroll.fast || (galleryScroll.changed && lostSupport))) {
+        if (galleryBlink !== 'pending' && (blinkTarget || dragged || galleryScroll.fast || (galleryScroll.delta && lostSupport))) {
           const origin = galleryScroll.fast && movement.phase === 'dash' ? undefined : renderedPosition(bounds);
           cancelDeparture();
           movement.cancel();
@@ -1168,11 +1248,14 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
 
     const onResize = () => {
       if (flight) flight.area = undefined;
+      galleryLayoutChanged = true;
+      for (const scroll of galleries.values()) scroll.measure();
       queue();
     };
     const resize = new ResizeObserver(onResize);
     resize.observe(article);
     if (textColumn) resize.observe(textColumn);
+    for (const gallery of galleries.keys()) resize.observe(gallery);
     for (const button of article.querySelectorAll(finishButtonSelector)) resize.observe(button);
     const routeChanges = new MutationObserver(queue);
     for (const gallery of galleries.keys()) routeChanges.observe(gallery, { attributeFilter: ['data-dragging'] });

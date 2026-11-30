@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { galleryScrollFrame } from '../src/components/gallery-scroll.ts';
-import { trackCaseGalleryScroll } from '../src/effects/mascot/case-route.ts';
+import { caseGalleryRideX, trackCaseGalleryScroll } from '../src/effects/mascot/case-route.ts';
 
 const frameDuration = 1000 / 60;
 
@@ -42,7 +42,7 @@ test('the mascot waits through a held drag, a reversal and release inertia', () 
   const scroll = trackCaseGalleryScroll(gallery);
 
   gallery.scrollLeft = 180;
-  assert.deepEqual(scroll.read(0), { changed: true, fast: true, dragging: true, settled: false });
+  assert.deepEqual(scroll.read(0), { offset: 180, delta: 180, fast: true, dragging: true, settled: false });
   assert.equal(scroll.read(200).settled, false);
 
   gallery.scrollLeft = 70;
@@ -55,5 +55,35 @@ test('the mascot waits through a held drag, a reversal and release inertia', () 
 
   gallery.scrollLeft = 0;
   scroll.reset();
-  assert.deepEqual(scroll.read(350), { changed: false, fast: false, dragging: false, settled: true });
+  assert.deepEqual(scroll.read(350), { offset: 0, delta: 0, fast: false, dragging: false, settled: true });
+});
+
+test('the scroll tracker measures the gallery width on resize instead of every frame', () => {
+  let width = 350;
+  let reads = 0;
+  const gallery = { scrollLeft: 0, get clientWidth() { reads++; return width; }, hasAttribute: () => false };
+  const scroll = trackCaseGalleryScroll(gallery);
+  gallery.scrollLeft = 180;
+  assert.equal(scroll.read(0).fast, true);
+  scroll.read(16);
+  assert.equal(reads, 1);
+
+  width = 400;
+  scroll.measure();
+  gallery.scrollLeft = 360;
+  assert.equal(scroll.read(120).fast, false);
+  assert.equal(reads, 2);
+});
+
+test('the mascot follows the original tile offset through a reversal until the support is clipped', () => {
+  const tile = { left: 100, right: 280 };
+  const clip = { left: 0, right: 300 };
+  const point = (scroll) => caseGalleryRideX(114, scroll, tile, clip, 72);
+
+  assert.equal(point(20), 94);
+  assert.equal(point(30), 84);
+  assert.equal(point(10), 104);
+  assert.equal(point(-10), 124);
+  assert.equal(point(151), undefined);
+  assert.equal(point(-130), undefined);
 });
