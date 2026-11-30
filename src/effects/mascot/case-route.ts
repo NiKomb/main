@@ -16,8 +16,8 @@ export type CaseScrollStep = { time: number; delta: number };
 
 const scrollSpeedWindow = 100;
 const galleryBlinkDelay = 100;
-const sameLevelGap = 72;
-const diagonalGap = 160;
+const caseRunGap = 12;
+export const caseJumpGap = 80;
 
 export function recordCaseScrollStep(steps: CaseScrollStep[], delta: number, time: number, viewportSize: number) {
   if (!delta) return false;
@@ -55,7 +55,15 @@ type JumpSurface = { left: number; right: number; y: number };
 export function caseSurfacesInJumpRange(from: JumpSurface, into: JumpSurface, viewportHeight: number) {
   const rise = Math.abs(from.y - into.y);
   const gap = Math.max(0, from.left - into.right, into.left - from.right);
-  return rise <= Math.min(400, viewportHeight / 2) && gap <= (rise > 0 ? diagonalGap : sameLevelGap);
+  return rise <= Math.min(400, viewportHeight / 2) && gap <= caseJumpGap;
+}
+
+export function caseCrossingRoute(from: JumpSurface, into: JumpSurface, startX: number, viewportHeight: number) {
+  if (!caseSurfacesInJumpRange(from, into, viewportHeight)) return;
+  const landingX = Math.max(into.left, Math.min(into.right, startX));
+  const takeoffX = Math.max(from.left, Math.min(from.right, landingX));
+  const runAcross = from.y === into.y && Math.abs(landingX - takeoffX) <= caseRunGap;
+  return { takeoffX, landingX, runAcross };
 }
 
 export function caseMascotDropZone(x: number, y: number, column: Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>) {
@@ -147,7 +155,7 @@ export function nextCaseSurfaceToRight<T extends CaseSurface>(surface: T, surfac
   let next: T | undefined;
   for (const candidate of surfaces) {
     const gap = candidate.left - surface.right;
-    if (gap < 0 || gap > sameLevelGap || !sameCaseRow(candidate, surface)) continue;
+    if (gap < 0 || candidate === surface || !sameCaseRow(candidate, surface)) continue;
     if (!next || candidate.left < next.left) next = candidate;
   }
   return next;

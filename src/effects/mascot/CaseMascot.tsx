@@ -9,12 +9,12 @@ import { rocketCaptionHitEvent, shotCaptionVisible } from '../rocket-shot/scroll
 import { mascotPaintEvent, type PaintPoint } from './paint-drop';
 import { MascotSpeech } from './MascotSpeech';
 import { caseRouteComment } from './case-comments';
-import { caseFooterRoute, caseMascotDropZone, caseMascotParking, caseRowFinishButton, caseRowRoute,
-  caseSurfacesInJumpRange, nextCaseSurfaceToRight, recordCaseScrollStep, routeViewportLimits, sameCaseRow, selectRouteSurface, trackCaseGalleryScroll,
+import { caseCrossingRoute, caseFooterRoute, caseJumpGap, caseMascotDropZone, caseMascotParking, caseRowFinishButton, caseRowRoute,
+  nextCaseSurfaceToRight, recordCaseScrollStep, routeViewportLimits, sameCaseRow, selectRouteSurface, trackCaseGalleryScroll,
   type CaseScrollStep, type CaseSurface, type ParkingSide } from './case-route';
 import { dampDragReaction, dragPull, type DragSample } from './drag-reaction';
 import { playGroundMovement, type BlinkDeparture } from './ground-movement';
-import { createMascotMovement, footOffset, mascotAttackChance, mascotAttackMessage, minDashDistance, onSurface, readSurface, sectionEdgeInset, shortGapDistance,
+import { createMascotMovement, footOffset, mascotAttackChance, mascotAttackMessage, minDashDistance, onSurface, readSurface,
   spriteWidth, type Point, type Stop, type Surface } from './mascot-movement';
 import { createParachuteGlide, createParachuteTrack, createParachuteTrigger, noteParachuteScrollInput, parachuteCelSize, parachuteFrame,
   parachuteGlideArea, parachuteSpriteOffset, stepParachuteGlide, visibleParachuteEdge,
@@ -26,6 +26,7 @@ import './mascot.css';
 const unlitFact = '[data-mascot-highlight]:not([data-mascot-highlighted])';
 const dragThreshold = 5;
 const tuckedDragFrame = 4;
+const maxCaseRunDistance = 250;
 const finishGroupSelector = '[data-mascot-finish-group]';
 const finishButtonSelector = '[data-mascot-finish-button]';
 type RouteSurface = CaseSurface & { surface: Surface };
@@ -51,7 +52,7 @@ function stop(surface: CaseSurfaceGeometry, edge: Stop['edge'], x: number): Case
 
 function buttonSurface(tile: Element, top: number, x: number, bounds: DOMRect): Surface {
   const left = x - bounds.left;
-  return { tile, left, right: left, y: Math.floor(top - bounds.top - footOffset), canDash: false, dashDistance: minDashDistance };
+  return { tile, left, right: left, y: Math.floor(top - bounds.top - footOffset), dashDistance: minDashDistance };
 }
 
 function routeButtonEnabled(tile: Element) {
@@ -97,7 +98,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
     const launchImage = new Image();
     const parachuteImage = new Image();
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const movement = createMascotMovement(actor, canvas.current, lift.current, image);
+    const movement = createMascotMovement(actor, canvas.current, lift.current, image, (distance) => distance > maxCaseRunDistance);
     const openingGallery = article.querySelector('.case-covers');
     const galleries = new Map(Array.from(article.querySelectorAll('[data-mascot-clip]'), (gallery) => [
       gallery, trackCaseGalleryScroll(gallery),
@@ -159,11 +160,11 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
         const clipBox = clip?.getBoundingClientRect();
         const left = Math.max(box.left, clipBox?.left ?? 0, 0);
         const right = Math.min(box.right, clipBox?.right ?? innerWidth, innerWidth);
-        if (right - left < spriteWidth) return [];
-        const surface = readSurface(tile, bounds, new DOMRect(left, box.top, right - left, box.height),
-          minDashDistance, kind === 'screen');
+        if (right <= left || right - left < Math.min(box.width, spriteWidth)) return [];
+        const surface = readSurface(tile, bounds, new DOMRect(left, box.top, right - left, box.height), minDashDistance, 0);
         surface.left = Math.max(surface.left, Math.ceil(-bounds.left));
         surface.right = Math.min(surface.right, Math.floor(innerWidth - bounds.left - spriteWidth));
+        if (surface.left > surface.right) return [];
         return [{ tile, group, kind, top: box.top, left, right, surface, hasOwnComment: tile.hasAttribute('data-mascot-comment') }];
       });
     }
@@ -236,6 +237,13 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
       queue();
     }
 
+    function crossTo(from: CaseStop, next: CaseStop, crossing: NonNullable<ReturnType<typeof caseCrossingRoute>>, throughRow = false) {
+      const arrival = next.edge === 'landing' ? stop(next.surface, 'landing', crossing.landingX) : next;
+      destination = arrival;
+      movement.crossBetween(from, arrival, crossing, () => finish(arrival, throughRow && arrival.point.x > from.point.x),
+        { carryGap: caseJumpGap });
+    }
+
     const renderedPosition = (bounds: DOMRect) => {
       if (actor.hidden || actor.style.opacity === '0') return;
       const box = actor.getBoundingClientRect();
@@ -255,7 +263,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
       const finishX = footer.rightFinish.x - bounds.left;
       const buttonX = footer.buttonX - bounds.left;
       const floor: CaseSurfaceGeometry = {
-        tile: footerActions, routeEnd: true, canDash: true, dashDistance: minDashDistance,
+        tile: footerActions, routeEnd: true, dashDistance: minDashDistance,
         left: Math.min(buttonX, finishX), right: Math.max(buttonX, finishX), y: Math.floor(footer.rightFinish.y - bounds.top),
       };
       return {
@@ -272,7 +280,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
         .filter((tile) => tile.closest(finishGroupSelector) === group && routeButtonEnabled(tile))
         .map(readButtonBounds);
       const edge = { x: bounds.left + row.surface.right, y: row.top };
-      const target = caseRowFinishButton(buttons, edge, { width: innerWidth, height: innerHeight, top }, spriteWidth, shortGapDistance);
+      const target = caseRowFinishButton(buttons, edge, { width: innerWidth, height: innerHeight, top }, spriteWidth, caseJumpGap);
       if (!target) return;
       const { button, buttonX } = target;
       const surface = { ...buttonSurface(button.tile, button.top, buttonX, bounds), rowFinishTile: row.tile };
@@ -745,7 +753,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
         }
       };
       const surface = { tile: layer, left: 0, right: document.documentElement.clientWidth - spriteWidth,
-        y: point.y, canDash: true, dashDistance: 48 };
+        y: point.y, dashDistance: 48 };
       finishManualMove = arrive;
       if (motion.matches || !movement.dashAndReturn(point, surface, undefined, arrive)) arrive();
     }
@@ -1016,10 +1024,9 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
         return;
       }
 
-      const runUp = surface.canDash ? surface.dashDistance + 12 : sectionEdgeInset - 12;
       const needsFactRun = surface.tile.matches(unlitFact);
       const entry = jumpInterruptedByScroll && !needsFactRun && !buttonFinish && !runToCommentFinish
-        ? routeFinish : routeEnd?.leftFinish ?? stop(surface, 'start', runToCommentFinish ? surface.left : surface.right - runUp);
+        ? routeFinish : routeEnd?.leftFinish ?? stop(surface, 'start', surface.left);
 
       if (motion.matches) {
         current = routeFinish;
@@ -1038,29 +1045,41 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
         return;
       }
 
-      if (resumeFrom && caseSurfacesInJumpRange({ left: resumeFrom.x, right: resumeFrom.x, y: resumeFrom.y }, surface, innerHeight)) {
-        const landing = stop(surface, 'landing', current?.surface.tile === surface.tile ? current.point.x : resumeFrom.x);
-        destination = landing;
-        movement.leap(resumeFrom, landing.point, () => finish(landing), { arcAcrossWideGap: true });
-        drawSpeech(bounds, fromScroll);
-        return;
+      if (resumeFrom) {
+        if (current?.surface.tile === surface.tile && Math.abs(resumeFrom.y - surface.y) < 1 &&
+          onSurface(resumeFrom.x, surface) === resumeFrom.x) {
+          current = stop(surface, current.edge, resumeFrom.x);
+          resumeFrom = undefined;
+        } else {
+          const origin = { left: resumeFrom.x, right: resumeFrom.x, y: resumeFrom.y };
+          const crossing = caseCrossingRoute(origin, surface, resumeFrom.x, innerHeight);
+          if (crossing) {
+            const landing = stop(surface, 'landing', crossing.landingX);
+            destination = landing;
+            const arrive = () => finish(landing);
+            if (crossing.runAcross) movement.moveOnSurface(resumeFrom, landing.point.x, surface, arrive);
+            else movement.leap(resumeFrom, landing.point, arrive, { arcAcrossWideGap: true });
+            drawSpeech(bounds, fromScroll);
+            return;
+          }
+        }
       }
 
-      if (jumpInterruptedByScroll || crossingRouteEnd || ((routeEnd || fastScroll) && interrupted) || current?.surface.tile !== surface.tile || actor.hidden) {
+      if (resumeFrom || jumpInterruptedByScroll || crossingRouteEnd || ((routeEnd || fastScroll) && interrupted) ||
+        current?.surface.tile !== surface.tile || actor.hidden) {
         const runToButton = buttonFinish && surface.tile === buttonFinish.surface.rowFinishTile;
-        const landing = runToButton ? stop(surface, 'start', surface.right - runUp)
-          : !needsFactRun && !runToCommentFinish && (previous?.group === selected?.group || surface.tile === routeFinish.surface.tile)
+        const landing = !runToButton && !needsFactRun && !runToCommentFinish &&
+          (previous?.group === selected?.group || surface.tile === routeFinish.surface.tile)
           ? routeFinish : stop(surface, 'landing', surface.left);
         const from = previous && current && stop(previous.surface, current.edge, current.point.x);
-        const nearby = from && caseSurfacesInJumpRange(from.surface, landing.surface, innerHeight);
-        if (!fastScroll && !crossingRouteEnd && !actor.hidden && selected && previous && nearby) {
-          destination = landing;
-          movement.travel(from, landing, selected.top >= previous.top, () => finish(landing), true);
+        const crossing = from && caseCrossingRoute(from.surface, landing.surface, from.point.x, innerHeight);
+        if (!resumeFrom && !fastScroll && !crossingRouteEnd && !actor.hidden && selected && from && crossing) {
+          crossTo(from, landing, crossing);
         } else {
           current = entry;
           teleportingFromJump = jumpInterruptedByScroll;
           const foot = point && bounds.top + point.y + footOffset;
-          const origin = blinkFrom ?? (appeared && !interrupted && !actor.hidden &&
+          const origin = blinkFrom ?? resumeFrom ?? (appeared && !interrupted && !actor.hidden &&
             foot !== undefined && foot > 0 && foot < innerHeight ? point : undefined);
           if (origin) {
             destination = entry;
@@ -1086,10 +1105,17 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
         const arrival = routeEnd?.leftFinish.surface.tile === surface.tile
           ? routeEnd.landing : finishFact ? stop(surface, 'finish', surface.right)
             : nextTile ? stop(nextTile.surface, 'landing', nextTile.surface.left) : routeFinish;
-        destination = arrival;
-        const arrive = () => finish(arrival, arrival.point.x > from.point.x);
-        if (surface.tile === arrival.surface.tile) movement.moveOnSurface(current.point, arrival.point.x, surface, arrive);
-        else movement.travel(current, arrival, true, arrive, true);
+        if (surface.tile === arrival.surface.tile) {
+          destination = arrival;
+          movement.moveOnSurface(from.point, arrival.point.x, surface, () => finish(arrival, arrival.point.x > from.point.x));
+        } else {
+          const crossing = caseCrossingRoute(surface, arrival.surface, from.point.x, innerHeight);
+          if (crossing) crossTo(from, arrival, crossing, true);
+          else {
+            destination = arrival;
+            movement.blink(from.point, arrival.point, () => finish(arrival));
+          }
+        }
       } else {
         current = routeFinish;
         settle(routeFinish.point);

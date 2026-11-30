@@ -4,7 +4,6 @@ export const spriteWidth = 72;
 export const footOffset = 68;
 export const sectionEdgeInset = 48;
 const coverCornerInset = 12;
-const wideSurfaceWidth = 144;
 export const minDashDistance = 72;
 export const shortGapDistance = 72;
 const minDiagonalOffset = 24;
@@ -18,23 +17,21 @@ export type Surface = {
   left: number;
   right: number;
   y: number;
-  canDash: boolean;
+  canDash?: boolean;
   dashDistance: number;
 };
 
 export type Stop = { surface: Surface; edge: 'start' | 'landing' | 'midpoint' | 'finish' | 'left-finish'; point: Point };
 
-export function readSurface(tile: Element, bounds: DOMRect, box: DOMRect, dashDistance: number,
-  isCover = tile.classList.contains('case-cover')): Surface {
+export function readSurface(tile: Element, bounds: DOMRect, box: DOMRect, dashDistance: number, edgeInset = coverCornerInset): Surface {
   const left = Math.round(box.left - bounds.left - spriteWidth / 2);
   const right = Math.round(box.right - bounds.left - spriteWidth / 2);
-  const inset = Math.min(coverCornerInset, Math.floor((right - left) / 2));
+  const inset = Math.min(edgeInset, Math.floor((right - left) / 2));
   return {
     tile,
     left: left + inset,
     right: right - inset,
     y: Math.round(box.top - bounds.top - footOffset),
-    canDash: isCover && box.width >= wideSurfaceWidth,
     dashDistance,
   };
 }
@@ -45,7 +42,8 @@ export function onSurface(x: number, surface: Surface) {
 
 type Phase = 'waiting' | 'blink' | 'run' | 'dash' | 'jump' | 'land' | 'idle';
 
-export function createMascotMovement(layer: HTMLElement, canvas: HTMLCanvasElement | null, lift: HTMLElement | null, image: HTMLImageElement) {
+export function createMascotMovement(layer: HTMLElement, canvas: HTMLCanvasElement | null, lift: HTMLElement | null, image: HTMLImageElement,
+  shouldDash = (distance: number, surface: Surface) => !!surface.canDash && distance >= surface.dashDistance) {
   let phase: Phase = 'waiting';
   let activeSurface: Surface | undefined;
   let entrance: ReturnType<typeof playGroundMovement>;
@@ -207,7 +205,7 @@ export function createMascotMovement(layer: HTMLElement, canvas: HTMLCanvasEleme
 
   function moveHorizontally(start: Point, endX: number, finish: () => void) {
     place({ x: endX, y: start.y });
-    if (typeof layer.animate !== 'function') {
+    if (start.x === endX || typeof layer.animate !== 'function') {
       finish();
       return;
     }
@@ -252,7 +250,7 @@ export function createMascotMovement(layer: HTMLElement, canvas: HTMLCanvasEleme
       done(false);
       return;
     }
-    if (surface.canDash && Math.abs(endX - start.x) >= surface.dashDistance &&
+    if (shouldDash(Math.abs(endX - start.x), surface) &&
       dashAlongCover(start, endX, () => done(true))) return;
     moveHorizontally(start, endX, () => done(false));
   }
@@ -273,20 +271,33 @@ export function createMascotMovement(layer: HTMLElement, canvas: HTMLCanvasEleme
     if (from.canDash || Math.abs(takeoffX - approach) > shortGapDistance) {
       takeoffX = onSurface(approach, from);
     }
-    const takeoff = { x: takeoffX, y: from.y };
     const landingX = fixedLanding && (diagonal || !into.canDash) &&
-      Math.abs(next.point.x - takeoff.x) <= shortGapDistance ? next.point.x : onSurface(takeoff.x, into);
-    const landing = { x: landingX, y: into.y };
-    if (next.edge === 'landing') next.point = landing;
-    const arrive = () => moveOnSurface(landing, next.point.x, into, finish);
+      Math.abs(next.point.x - takeoffX) <= shortGapDistance ? next.point.x : onSurface(takeoffX, into);
+    if (!fixedLanding) next.point = { x: landingX, y: into.y };
+    crossBetween(current, next, { takeoffX, landingX }, finish,
+      { arcAcrossWideGap: diagonal, onTakeoff });
+  }
 
-    moveOnSurface(start, takeoff.x, from, (dashed) => {
-      activeSurface = into;
+  function crossBetween(current: Stop, next: Stop,
+    { takeoffX, landingX, runAcross = false }: { takeoffX: number; landingX: number; runAcross?: boolean },
+    finish: () => void, { arcAcrossWideGap = true, carryGap = shortGapDistance, onTakeoff }: {
+      arcAcrossWideGap?: boolean; carryGap?: number; onTakeoff?: () => void;
+    } = {}) {
+    const takeoff = { x: takeoffX, y: current.surface.y };
+    const landing = { x: landingX, y: next.surface.y };
+    const arrive = () => moveOnSurface(landing, next.point.x, next.surface, finish);
+
+    moveOnSurface(current.point, takeoff.x, current.surface, (dashed) => {
+      activeSurface = next.surface;
+      if (runAcross) {
+        moveHorizontally(takeoff, landing.x, arrive);
+        return;
+      }
       const gap = Math.abs(landing.x - takeoff.x);
       onTakeoff?.();
       leap(takeoff, landing, arrive, {
-        carriedByDash: dashed && takeoff.y === landing.y && gap > 0 && gap <= shortGapDistance,
-        arcAcrossWideGap: diagonal,
+        carriedByDash: dashed && takeoff.y === landing.y && gap > 0 && gap <= carryGap,
+        arcAcrossWideGap,
       });
     });
   }
@@ -294,6 +305,6 @@ export function createMascotMovement(layer: HTMLElement, canvas: HTMLCanvasEleme
   return {
     get phase() { return phase; },
     get activeSurface() { return activeSurface; },
-    place, cancel, settle, appear, blink, leap, dashAndReturn, moveOnSurface, travel,
+    place, cancel, settle, appear, blink, leap, dashAndReturn, moveOnSurface, travel, crossBetween,
   };
 }

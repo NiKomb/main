@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { caseRouteComment } from '../src/effects/mascot/case-comments.ts';
-import { caseMascotDropZone, caseMascotParking, routeViewportLimits, caseRowRoute, caseSurfacesInJumpRange,
+import { caseCrossingRoute, caseMascotDropZone, caseMascotParking, routeViewportLimits, caseRowRoute, caseSurfacesInJumpRange,
   nextCaseSurfaceToRight, recordCaseScrollStep,
   rightmostCaseSurface, sameCaseRow, selectRouteSurface } from '../src/effects/mascot/case-route.ts';
 import { speechAvoidanceOffset, speechPlacement, speechPosition, speechSides, speechWasInterrupted } from '../src/effects/mascot/speech-position.ts';
@@ -157,15 +157,36 @@ test('fast scroll exceeds half the viewport in either direction and discards sta
   }
 });
 
-test('vertical transitions can jump a wider horizontal gap than tiles on the same level', () => {
-  const gallery = { left: 942, right: 1042, y: 460 };
-  const row = { left: 575, right: 793, y: 168 };
+test('a case jump allows an 80 px gap at either height and keeps the vertical limit', () => {
+  const gallery = { left: 160, right: 200, y: 460 };
+  const row = { left: 40, right: 80, y: 168 };
 
   assert.equal(caseSurfacesInJumpRange(gallery, row, 900), true);
   assert.equal(caseSurfacesInJumpRange(row, gallery, 900), true);
-  assert.equal(caseSurfacesInJumpRange(gallery, { ...row, y: 460 }, 900), false);
-  assert.equal(caseSurfacesInJumpRange(gallery, { ...row, right: 781 }, 900), false);
+  assert.equal(caseSurfacesInJumpRange(gallery, { ...row, y: 460 }, 900), true);
+  assert.equal(caseSurfacesInJumpRange(gallery, { ...row, right: 79 }, 900), false);
   assert.equal(caseSurfacesInJumpRange(gallery, row, 550), false);
+  assert.equal(caseSurfacesInJumpRange(gallery, { ...row, y: 59 }, 900), false);
+});
+
+test('crossing points use the closest edges or the closest shared horizontal position', () => {
+  const from = { left: 0, right: 40, y: 100 };
+  const right = { left: 60, right: 100, y: 100 };
+  const above = { left: 20, right: 60, y: 60 };
+  assert.deepEqual(caseCrossingRoute(from, right, 0, 900), { takeoffX: 40, landingX: 60, runAcross: false });
+  assert.deepEqual(caseCrossingRoute(right, from, 100, 900), { takeoffX: 60, landingX: 40, runAcross: false });
+  assert.deepEqual(caseCrossingRoute(from, above, 0, 900), { takeoffX: 20, landingX: 20, runAcross: false });
+  assert.deepEqual(caseCrossingRoute(from, above, 30, 900), { takeoffX: 30, landingX: 30, runAcross: false });
+  assert.equal(caseCrossingRoute(from, { ...right, left: 121, right: 160 }, 0, 900), undefined);
+});
+
+test('only same-height gaps up to 12 px can be crossed by running', () => {
+  const from = { left: 0, right: 250, y: 100 };
+  const into = { left: 258, right: 300, y: 100 };
+  assert.equal(caseCrossingRoute(from, into, 0, 900).runAcross, true);
+  assert.equal(caseCrossingRoute(from, { ...into, left: 262 }, 0, 900).runAcross, true);
+  assert.equal(caseCrossingRoute(from, { ...into, left: 263 }, 0, 900).runAcross, false);
+  assert.equal(caseCrossingRoute(from, { ...into, y: 99 }, 0, 900).runAcross, false);
 });
 
 test('case movement selects the topmost row in the band or holds its visible target', () => {
@@ -189,7 +210,7 @@ test('case movement selects the topmost row in the band or holds its visible tar
   assert.equal(sameCaseRow(screen, adjacent), true);
   assert.equal(sameCaseRow(screen, { ...adjacent, top: 390 }), false);
   assert.equal(nextCaseSurfaceToRight(screen, [card, distant, adjacent]), adjacent);
-  assert.equal(nextCaseSurfaceToRight(screen, [card, distant]), undefined);
+  assert.equal(nextCaseSurfaceToRight(screen, [card, distant]), distant);
   assert.equal(rightmostCaseSurface(screen, [card, distant, adjacent]), distant);
 });
 

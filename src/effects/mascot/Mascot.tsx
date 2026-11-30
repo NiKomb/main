@@ -205,7 +205,10 @@ export function Mascot({ resumeRoute, results }: { resumeRoute: boolean; results
       const routes = sections.flatMap(({ element, id, cover, chevron }) => {
         const box = cover?.getBoundingClientRect();
         if (!cover || !box?.width || !box.height) return [];
-        const surface = readSurface(cover, bounds, box, minDashDistance);
+        const surface = {
+          ...readSurface(cover, bounds, box, minDashDistance),
+          canDash: cover.classList.contains('case-cover') && box.width >= 144,
+        };
         const center = Math.round((surface.left + surface.right) / 2);
         const midpoint: Stop = { surface, edge: 'midpoint', point: { x: center, y: surface.y } };
         const finishX = chevron
