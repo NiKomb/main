@@ -445,7 +445,7 @@ a.tile-layout--sign .case-sign-heading :is(h2, .case-sign-delayed-word) {
 .case-sign-copy {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-6) var(--space-12);
+  gap: var(--space-8) var(--space-12);
   padding: var(--space-12);
   border-radius: inherit;
   background: var(--color-background);
@@ -1729,6 +1729,10 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   .dns-case-footer { padding-block-end: calc(var(--size-icon-tile) + var(--space-12)); }
 }
 @media (width < 560px) {
+  .page:not(:has(.projects[data-case-open])) {
+    width: calc(100% - 2 * var(--space-20));
+    padding-block-start: var(--space-20);
+  }
   .page:has(.dns-case-body) { padding-block-start: max(var(--space-20), env(safe-area-inset-top)); }
   .projects[data-case-open] { --case-swipe-card-side: 240px; }
   .dns-case-layout {
@@ -1830,7 +1834,7 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   .page {
     width: min(560px, 100% - 48px);
     grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
+    gap: var(--space-32);
   }
   .portfolio-profile {
     position: static;
@@ -1849,6 +1853,7 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   }
   .portfolio-profile > .portfolio-profile-section { grid-column: 1 / -1; }
   .portfolio-profile p { max-inline-size: none; }
+  .case-sign-copy { row-gap: var(--space-6); }
   .site-footer { width: calc(100% - 40px); }
   .page:has(.projects[data-case-open]) { width: calc(100% - 40px); }
   .case-covers {
