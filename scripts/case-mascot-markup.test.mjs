@@ -8,6 +8,7 @@ const { module: { CaseCard } } = await runnerImport('./src/components/CaseCard.t
 const { module: { CaseCardList, CaseResults } } = await runnerImport('./src/components/CaseCardList.tsx');
 const { module: { CaseDecisionCopy } } = await runnerImport('./src/components/CaseDecisionCopy.tsx');
 const { module: { CaseEvidence } } = await runnerImport('./src/components/CaseEvidence.tsx');
+const { module: { CaseHypotheses } } = await runnerImport('./src/components/CaseHypotheses.tsx');
 
 test('the shared evidence toggle is marked as a row finish outside the ordinary surfaces', () => {
   const markup = renderToStaticMarkup(createElement(CaseEvidence, {
@@ -32,6 +33,19 @@ test('decision cards mark both surfaces through their shared component', () => {
   assert.match(markup, /<h4>Гипотеза 1<\/h4>.*<h4>Решение<\/h4>/);
   assert.match(markup, /<div[^>]*data-mascot-surface="card"><div class="case-decision-card-copy"><blockquote>Hypothesis/);
   assert.match(markup, /<div[^>]*data-mascot-surface="card"><div class="case-decision-card-copy"><p>Solution/);
+});
+
+test('the mascot crosses the hypotheses card as one surface', () => {
+  const markup = renderToStaticMarkup(createElement(CaseHypotheses, {
+    items: [
+      { id: 'first', label: 'First', text: ['Description'], highlight: true },
+      { id: 'second', label: 'Second', text: ['Description'], comment: 'sample' },
+    ],
+  }));
+
+  assert.match(markup, /<section[^>]*data-mascot-surface="card"[^>]*data-mascot-comment="sample"[^>]*data-mascot-highlight=""/);
+  assert.equal(markup.match(/data-mascot-surface=/g)?.length, 1);
+  assert.match(markup, /<dt>First<\/dt><dd>Description<\/dd>/);
 });
 
 test('results automatically continue to the end of the row', () => {

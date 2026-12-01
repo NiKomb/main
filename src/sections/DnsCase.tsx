@@ -6,6 +6,7 @@ import { CaseCopyPair, CaseDecisionCopy } from '../components/CaseDecisionCopy';
 import { renderCaseText } from '../components/renderCaseText';
 import { CaseSection } from '../components/CaseSection';
 import { CaseHeading } from '../components/CaseHeading';
+import { CaseHypotheses } from '../components/CaseHypotheses';
 import { CaseTestAccounting } from '../components/CaseTestAccounting';
 import { GridIcon } from '../components/GridIcon';
 import { InterviewGallery } from '../components/InterviewGallery';
@@ -130,7 +131,7 @@ export function DnsCase({ jumpToHeading, renderScreenshot, scenarioMedia, rocket
   return (
     <>
       <header className="case-text dns-case-overview">
-        <p className="dns-case-project">DNS · Конфигуратор ПК</p>
+        <p className="dns-case-project">DNS Конфигуратор ПК</p>
         <h1 id="projects-heading" tabIndex={-1}>{dnsCase.title}</h1>
         <dl className="dns-case-meta">
           <div><dt>Мой вклад</dt><dd>{dnsCase.role}</dd></div>
@@ -234,13 +235,9 @@ export function DnsCase({ jumpToHeading, renderScreenshot, scenarioMedia, rocket
             <DnsHeading id="dns-prioritization" />
             <p>{research.prioritization.rationale}</p>
           </div>
-          <ol className="dns-case-stages dns-prioritization-hypotheses" role="list" aria-label="Гипотезы для прототипа"
-            data-mascot-row="" data-mascot-group="">
-            {dnsDecisions.map(({ hypothesis, contentsLabel, hypothesisText }) => renderFact({
-              title: `Гипотеза ${hypothesis}\n${contentsLabel}`,
-              detail: renderCaseText(hypothesisText.join('**')),
-            }))}
-          </ol>
+          <CaseHypotheses items={dnsDecisions.map(({ id, contentsLabel, hypothesisText }) => ({
+            id, label: contentsLabel, text: hypothesisText,
+          }))} />
           <div className="dns-case-block dns-prioritization-matrix">
             <p>{research.prioritization.caption}</p>
             <a className="icon-tile icon-tile--labeled icon-tile--secondary" {...iconTilePress}

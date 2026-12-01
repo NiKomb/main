@@ -4,6 +4,7 @@ import { CaseCard } from '../components/CaseCard';
 import { CaseCardList, CaseResults } from '../components/CaseCardList';
 import { CaseCopyPair, CaseDecisionCopy } from '../components/CaseDecisionCopy';
 import { CaseHeading } from '../components/CaseHeading';
+import { CaseHypotheses } from '../components/CaseHypotheses';
 import { CaseSection } from '../components/CaseSection';
 import { CaseTestAccounting } from '../components/CaseTestAccounting';
 import { GridIcon } from '../components/GridIcon';
@@ -48,7 +49,7 @@ export function VseinstrumentiCase({ jumpToHeading, renderScreenshot, renderScen
   return (
     <>
       <header className="case-text dns-case-overview">
-        <p className="dns-case-project">ВсеИнструменты · Мобильное оформление</p>
+        <p className="dns-case-project">ВсеИнструменты Мобильное оформление</p>
         <h1 id="projects-heading" tabIndex={-1}>{viCase.title}</h1>
         <dl className="dns-case-meta">
           <div><dt>Мой вклад</dt><dd>{viCase.role}</dd></div>
@@ -124,14 +125,9 @@ export function VseinstrumentiCase({ jumpToHeading, renderScreenshot, renderScen
         <section className="dns-case-block" aria-labelledby="vi-hypotheses">
           <ViHeading id="vi-hypotheses" />
           <p>{viCase.prioritization}</p>
-          <CaseCardList as="ol" className="case-hypotheses" aria-labelledby="vi-hypotheses" data-mascot-row="">
-            {viDecisions.map(({ id, label, hypothesis, highlightHypothesis, hypothesisComment }) => (
-              <CaseCard as="li" className="dns-case-fact" key={id} comment={hypothesisComment} highlight={highlightHypothesis}>
-                <p className="dns-case-fact-title">{label}</p>
-                {renderDecisionText(hypothesis)}
-              </CaseCard>
-            ))}
-          </CaseCardList>
+          <CaseHypotheses items={viDecisions.map(({ id, label, hypothesis, highlightHypothesis, hypothesisComment }) => ({
+            id, label, text: hypothesis, highlight: highlightHypothesis, comment: hypothesisComment,
+          }))} />
         </section>
       </CaseSection>
 
