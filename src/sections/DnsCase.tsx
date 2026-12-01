@@ -41,8 +41,10 @@ function renderFact({ title, detail, context, comment, highlight }: Omit<CaseFac
   return (
     <CaseCard as="li" className="dns-case-fact" key={title} comment={comment} highlight={highlight}>
       <p className="dns-case-fact-title">{title}</p>
-      <p>{detail}</p>
-      {context && <p>{context}</p>}
+      <div className="dns-case-card-copy">
+        <p>{detail}</p>
+        {context && <p>{context}</p>}
+      </div>
     </CaseCard>
   );
 }
@@ -51,7 +53,7 @@ function renderMetric({ value, label, detail, comment, highlight }: CaseMetric) 
   return (
     <CaseCard as="li" className="dns-case-fact dns-case-metric" key={label} comment={comment} highlight={highlight}>
       <p className="dns-case-metric-value">{value}</p>
-      <div className="dns-case-metric-copy">
+      <div className="dns-case-card-copy">
         <p className="dns-case-fact-title">{label}</p>
         {detail && <p>{detail}</p>}
       </div>

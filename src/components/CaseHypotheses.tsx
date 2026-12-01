@@ -11,7 +11,7 @@ type Hypothesis = {
 
 export function CaseHypotheses({ items }: { items: readonly Hypothesis[] }) {
   return (
-    <CaseCard as="section" className="dns-case-summary" aria-label="Гипотезы для прототипа"
+    <CaseCard as="section" className="dns-case-summary case-hypotheses" aria-label="Гипотезы для прототипа"
       comment={items.find(({ comment }) => comment)?.comment} highlight={items.some(({ highlight }) => highlight)}>
       <dl>
         {items.map(({ id, label, text }) => (

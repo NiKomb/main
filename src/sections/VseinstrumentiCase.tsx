@@ -167,7 +167,7 @@ export function VseinstrumentiCase({ jumpToHeading, renderScreenshot, renderScen
               <CaseResults aria-labelledby={`${id}-result`}>
                 <CaseCard as="li" className="dns-case-fact dns-case-metric" highlight>
                   <p className="dns-case-metric-value vi-case-critical">{ratio(result.count)}</p>
-                  <div className="dns-case-metric-copy">
+                  <div className="dns-case-card-copy">
                     <p className="dns-case-fact-title">{result.label}</p>
                     <p>{result.detail}</p>
                   </div>
