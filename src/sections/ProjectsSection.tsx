@@ -34,7 +34,7 @@ const caseCardCopy: Partial<Record<string, { title: ReactNode; summary: string }
   },
   vseinstrumenti: {
     title: <>Прояснил доставку и добавил запрос <span className="case-sign-delayed-word">расчёта</span></>,
-    summary: 'Заранее понятно, нужна ли помощь с разгрузкой и подъёмом',
+    summary: 'Заранее показал возможность разгрузки и подъёма',
   },
 };
 const resizeScreensOnZoom = '[data-portrait-preview], [data-preview-crop], :has(> .case-cover-strip)';

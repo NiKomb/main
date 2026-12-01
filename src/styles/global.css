@@ -231,7 +231,7 @@ h5 { font: var(--text-small-accent); }
   gap: 20px;
 }
 .portfolio-profile p {
-  max-inline-size: 34ch;
+  max-inline-size: 22ch;
   text-wrap: balance;
 }
 .portfolio-profile-section { display: grid; gap: 6px; }
