@@ -1418,6 +1418,9 @@ html:has(.case-dialog[open]) { overflow: hidden; }
 .dns-case-summary > :is(p, dl) { margin: 0; }
 .dns-case-summary dl { display: grid; gap: var(--space-12); }
 .dns-case-summary dl div { display: grid; grid-template-columns: 125px 1fr; column-gap: var(--space-12); }
+@media (width >= 560px) {
+  .dns-case-summary > dl > div > dt { translate: 0 var(--space-2); }
+}
 .case-hypotheses dt { font: var(--text-h3); }
 .dns-case-summary .dns-copy-emphasis,
 .dns-case-section .dns-copy-emphasis { color: var(--case-accent, var(--color-dns-accent)); }
