@@ -634,28 +634,6 @@ a.tile-layout--sign .case-sign-heading :is(h2, .case-sign-delayed-word) {
 [data-cover="dns"] { --cover: #272727; }
 [data-cover="vseinstrumenti"] { --cover: #333333; }
 [data-cover="preview"] { --cover: #292929; }
-.case-covers {
-  --case-page-gutter: 32px;
-  --case-gallery-inset: max(var(--case-page-gutter), calc((100vw - var(--case-text-width)) / 2));
-  --case-cover-height: calc((min(100vw - 64px, var(--content-width)) - 24px) * .3);
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: calc(var(--case-cover-height) * 16 / 9);
-  gap: 24px;
-  margin-inline: calc((100% - 100vw) / 2);
-  padding-inline: var(--case-gallery-inset) var(--case-page-gutter);
-  overflow-x: auto;
-  scrollbar-width: none;
-  overscroll-behavior-inline: contain;
-  cursor: grab;
-  user-select: none;
-  scroll-padding-inline: var(--case-gallery-inset) var(--case-page-gutter);
-}
-.case-covers[data-dragging], .case-covers[data-dragging] button { cursor: grabbing; }
-.case-covers::-webkit-scrollbar { display: none; }
-.case-covers:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
-.case-covers .case-cover { height: var(--case-cover-height); }
-.case-covers button:focus-visible { outline-offset: -3px; }
 .case-cover-secondary { --cover: #333; }
 .case-tile a:active .case-cover { transform: scale(.99); }
 .case-layout { display: grid; gap: 16px; margin-top: 24px; }
@@ -1149,7 +1127,8 @@ html:has(.case-dialog[open]) { overflow: hidden; }
 .case-nav[data-dns-contents] ul {
   --dns-case-contents-offset: calc(var(--size-icon-tile) + var(--space-40));
   --contents-top-inset: calc(var(--dns-case-back-inset) + var(--dns-case-contents-offset));
-  --contents-bottom-inset: max(var(--contents-top-inset),
+  /* Extra space below raises the centered list by 12px. */
+  --contents-bottom-inset: max(calc(var(--contents-top-inset) + var(--space-24)),
     calc(var(--dns-case-footer-inset, 0px) + var(--space-12)));
   position: absolute;
   inset-block-start: var(--dns-case-contents-offset);
@@ -1843,13 +1822,5 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   .case-sign-copy { row-gap: var(--space-6); }
   .site-footer { width: calc(100% - 40px); }
   .page:has(.projects[data-case-open]) { width: calc(100% - 40px); }
-  .case-covers {
-    --case-page-gutter: 20px;
-    --case-cover-height: calc((min(100vw - 40px, 720px) - 24px) * .3);
-  }
   .case-tile-placeholder { display: none; }
-}
-
-@media (width < 700px) {
-  .case-covers { --case-cover-height: calc((100vw - 40px) * .45); gap: 12px; }
 }

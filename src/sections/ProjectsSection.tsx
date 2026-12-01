@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type Ref, type RefObject, type TouchEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { CaseContents, type CaseContentsItem } from '../components/CaseContents';
+import { CaseCoverGallery } from '../components/CaseCoverGallery';
 import { ContactButtons } from '../components/ContactButtons';
-import { GalleryStrip } from '../components/GalleryStrip';
 import { GridIcon } from '../components/GridIcon';
 import { connectCoverPlayback } from '../components/cover-playback';
 import { iconTilePress } from '../components/icon-tile-press';
@@ -791,7 +791,7 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
       aria-label={item ? undefined : 'Кейсы'} tabIndex={-1}>
       {item ? (
         <article key={item.id} className={detailedContents ? 'dns-case-layout' : undefined} data-section-id={`project-${item.id}`}>
-          <GalleryStrip className="case-covers" role="region" aria-label="Обложки кейса" tabIndex={0} data-mascot-row="">
+          <CaseCoverGallery>
             {item.coverVideo && (
               <CaseVideoTile video={item.coverVideo} videoRef={setActiveCoverVideo} coverId={item.id} onOpen={openMedia} />
             )}
@@ -810,7 +810,7 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
                 <div className="case-cover case-cover-secondary" aria-hidden="true" />
               </>
             )}
-          </GalleryStrip>
+          </CaseCoverGallery>
           <div className="case-layout">
             <nav className="case-nav" data-dns-contents={detailedContents ? '' : undefined} aria-label="Навигация по кейсу">
               <a ref={caseBack} className="icon-tile icon-tile--secondary case-back" {...iconTilePress} href="#projects" aria-label="К кейсам" onClick={(event) => {
