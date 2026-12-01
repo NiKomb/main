@@ -8,12 +8,12 @@
 
 :root {
   color-scheme: dark;
-  --color-background: hsl(0 0% 5% / 1);
-  --color-surface: hsl(0 0% 8% / 1);
+  --color-background: #121212;
+  --color-surface: #1a1a1a;
   --color-text: #f2f2f2;
   --color-muted: #bbb;
   --color-muted-dim: #888;
-  --color-border: #191919;
+  --color-border: #262626;
   --color-skeleton: #242424;
   --color-accent: #bdbdbd;
   --color-dns-accent: #ff9b49;
@@ -30,11 +30,12 @@
   --font-body: Geist, system-ui, sans-serif;
   --font-accent: "Departure Mono", ui-monospace, monospace;
   --type-accent-transform: uppercase;
-  --type-display: 28px / 32px;
-  --type-heading: 20px / 24px;
-  --type-h3: 16px / 20px;
-  --type-body: 16px / 22px;
-  --type-small: 14px / 20px;
+  --text-h1: 20px / 24px;
+  --text-h2: 16px / 20px;
+  --text-h3: 16px / 20px;
+  --text-h4: 14px / 20px;
+  --text-body: 16px / 22px;
+  --text-small: 14px / 20px;
   --pixel-step: 2px;
   --space-2: 2px;
   --space-4: 4px;

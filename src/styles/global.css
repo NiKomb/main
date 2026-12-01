@@ -5,7 +5,7 @@ body {
   margin: 0;
   color: var(--color-text);
   background: var(--color-background);
-  font: var(--type-body) var(--font-body);
+  font: var(--text-body) var(--font-body);
 }
 a { color: inherit; text-decoration: none; }
 :where(p, figcaption, dd, td) a { font-weight: 600; }
@@ -195,17 +195,16 @@ h1, h2, h3, h4, h5, p { margin: 0; }
   text-transform: var(--type-accent-transform);
   overflow-wrap: anywhere;
 }
-.case-body h1, h2 { font: var(--type-heading) var(--font-accent); }
-h3,
+.case-body h1, h2 { font: var(--text-h1) var(--font-accent); }
 .dns-case-summary > h2,
 .case-sign-heading h2 {
-  font: var(--type-h3) var(--font-accent);
+  font: var(--text-h2) var(--font-accent);
 }
-.portfolio-profile-section > h2,
-h2.dns-case-divider {
-  font: var(--type-body) var(--font-accent);
+h3 { font: var(--text-h3) var(--font-accent); }
+.portfolio-profile-section > h2 {
+  font: var(--text-body) var(--font-accent);
 }
-h4, h5 { font: var(--type-small) var(--font-accent); }
+h4, h5 { font: var(--text-small) var(--font-accent); }
 .page {
   --page-block-padding: var(--space-60);
   --profile-column-width: 280px;
@@ -459,7 +458,7 @@ a.tile-layout--sign .case-sign-heading :is(h2, .case-sign-delayed-word) {
   list-style: none;
 }
 .case-sign-brand,
-.case-sign-metrics strong { font: var(--type-small) var(--font-accent); }
+.case-sign-metrics strong { font: var(--text-small) var(--font-accent); }
 .case-sign-metrics strong {
   color: color-mix(in srgb, var(--case-sign-text-accent, var(--sign-light)) var(--tile-highlight), white);
 }
@@ -661,7 +660,7 @@ a.tile-layout--sign .case-sign-heading :is(h2, .case-sign-delayed-word) {
 .case-tile a:active .case-cover { transform: scale(.99); }
 .case-layout { display: grid; gap: 16px; margin-top: 24px; }
 .case-nav { align-self: start; }
-.case-nav > p { margin-top: 12px; font: var(--type-small) var(--font-accent); }
+.case-nav > p { margin-top: 12px; font: var(--text-small) var(--font-accent); }
 .case-nav ul { display: flex; flex-wrap: wrap; gap: 0 16px; padding: 0; margin: 0; list-style: none; }
 .case-nav :is(a, button) { display: inline-flex; align-items: center; text-decoration: none; }
 .case-nav :is(a, button):where(:not(.case-back)) { color: var(--color-muted); }
@@ -696,7 +695,7 @@ a.tile-layout--sign .case-sign-heading :is(h2, .case-sign-delayed-word) {
 .case-body { display: grid; min-width: 0; gap: 32px; }
 .case-body[data-arrived="false"] { visibility: hidden; }
 .case-text, .case-content-section { width: min(100%, var(--case-text-width)); margin-inline: auto; }
-.case-text p { margin-top: 8px; color: var(--color-muted); }
+.case-text p { margin-top: 8px; }
 .case-content-section { display: grid; gap: 12px; }
 .case-body :is(h1, h2) { scroll-margin-top: 48px; }
 @media (width >= 1100px) {
@@ -833,7 +832,7 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   background: var(--color-surface);
   box-shadow: 0 2px var(--color-background);
   color: var(--color-text);
-  font: var(--type-small) var(--font-accent);
+  font: var(--text-small) var(--font-accent);
   text-align: center;
   text-transform: var(--type-accent-transform);
   text-wrap: balance;
@@ -986,7 +985,7 @@ html:has(.case-dialog[open]) { overflow: hidden; }
 .dns-case-figure figcaption {
   margin-top: var(--space-8);
   color: var(--color-muted);
-  font: var(--type-small) var(--font-body);
+  font: var(--text-small) var(--font-body);
 }
 .vi-scenario-captions {
   display: grid;
@@ -1130,12 +1129,12 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   gap: var(--space-8);
   /* Reserve the mascot's width and a gap to the right of the date on narrow screens. */
   padding-inline-end: max(0px, calc(72px + var(--space-12) - (100vw - 100%) / 2));
-  font: var(--type-small) var(--font-accent);
+  font: var(--text-small) var(--font-accent);
   color: var(--color-muted);
   text-transform: var(--type-accent-transform);
 }
 .case-nav[data-dns-contents],
-.dns-case-overview > .dns-case-project { font: var(--type-small) var(--font-accent); }
+.dns-case-overview > .dns-case-project { font: var(--text-small) var(--font-accent); }
 .case-nav[data-dns-contents] {
   grid-area: 2 / 1 / 3 / 2;
   position: sticky;
@@ -1176,13 +1175,13 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   padding: 1px 0 0;
   border: 0;
   background: none;
-  font: var(--type-body) var(--font-body);
+  font: var(--text-body) var(--font-body);
   text-align: start;
   cursor: pointer;
 }
 .case-contents [data-section-item] > button { padding-inline-start: var(--space-6); }
 .case-contents button[aria-current] .case-contents-text {
-  font: var(--type-small) var(--font-accent);
+  font: var(--text-small) var(--font-accent);
   line-height: inherit;
   text-transform: var(--type-accent-transform);
 }
@@ -1194,7 +1193,7 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   align-items: center;
   min-block-size: var(--space-24);
   color: var(--color-text);
-  font: var(--type-small) var(--font-body);
+  font: var(--text-small) var(--font-body);
   text-align: start;
 }
 .case-nav[data-dns-contents] button:focus-visible { outline-offset: -2px; }
@@ -1246,23 +1245,17 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   outline-offset: 4px;
 }
 .dns-case-body {
-  --dns-case-divider-gap: var(--space-80);
-  --dns-meta-gap: var(--space-40);
-  --dns-summary-padding: var(--space-16);
   grid-area: 2 / 2 / 3 / -1;
-  gap: var(--dns-case-divider-gap);
+  gap: var(--space-60);
 }
 .dns-case-body p { text-wrap: pretty; }
 /* Keep icon controls clickable where the mascot's hit area extends over them. */
 .dns-case-body .icon-tile:is(a[href], button) { z-index: 3; }
-.dns-case-layout[data-section-id="project-vseinstrumenti"] .dns-case-body {
-  --dns-meta-gap: var(--space-32);
-}
 .dns-case-body :is(h1, h2, h3, h4)[tabindex] { scroll-margin-top: var(--dns-case-heading-offset); }
 .dns-case-frames {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-20) var(--space-16);
+  gap: var(--space-24) var(--space-16);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1378,7 +1371,11 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   outline: 2px solid var(--color-text);
   outline-offset: var(--space-2);
 }
-.dns-case-figure figcaption strong { display: block; margin-bottom: var(--space-4); }
+.dns-case-figure figcaption strong {
+  display: block;
+  margin-bottom: var(--space-4);
+  color: var(--color-text);
+}
 .dns-case-figure figcaption strong:has(> .grid-icon--check) {
   display: flex;
   align-items: center;
@@ -1397,7 +1394,7 @@ html:has(.case-dialog[open]) { overflow: hidden; }
 }
 .dns-case-figure figcaption.dns-case-frames strong,
 .dns-decision-copy .dns-copy-emphasis:not(:is(.case-hypotheses, .case-decision-card) *) {
-  font: var(--type-small) var(--font-accent);
+  font: var(--text-small) var(--font-accent);
   text-transform: var(--type-accent-transform);
   overflow-wrap: anywhere;
 }
@@ -1407,53 +1404,49 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   max-width: var(--case-text-width);
 }
 .dns-case-overview > .dns-case-project {
-  margin: 0 0 var(--space-12);
+  margin: 0 0 var(--space-16);
+  color: var(--color-muted);
 }
 .dns-case-overview h1 {
   max-width: 690px;
   text-wrap: balance;
 }
-.dns-case-overview > p:not(.dns-case-project) { max-width: 64ch; margin-block-start: var(--space-12); }
 .dns-case-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-16) var(--space-32);
-  margin: var(--space-28) 0 var(--dns-meta-gap);
-}
-.dns-case-layout .dns-case-meta {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(min-content, 1fr);
-  column-gap: var(--space-16);
-  margin-block-end: var(--space-24);
+  gap: var(--space-16);
+  margin: var(--space-24) 0;
 }
-.dns-case-meta dt { color: var(--color-muted); font: var(--type-small) var(--font-accent); }
+.dns-case-meta > div {
+  display: grid;
+  align-content: start;
+  gap: var(--space-8);
+}
+.dns-case-meta dt { color: var(--color-muted); font: var(--text-small) var(--font-accent); }
 .dns-case-meta dd, .dns-case-summary dd { margin: 0; }
 .dns-case-summary {
-  padding: var(--dns-summary-padding);
+  display: grid;
+  gap: var(--space-16);
+  padding: var(--space-24);
   border-radius: var(--radius-case-tile);
   background: var(--color-surface);
 }
-.dns-case-layout[data-section-id="project-dns"] .dns-case-summary { --dns-summary-padding: var(--space-20); }
-.dns-case-summary dl { display: grid; gap: var(--space-12); margin: var(--space-16) 0 var(--space-6); }
-.dns-case-summary dl div { display: grid; grid-template-columns: 125px 1fr; gap: var(--space-6) var(--space-16); }
-.dns-summary-context { margin-block-start: var(--space-12); }
-.dns-summary-context,
-.dns-case-summary dd,
-.dns-case-section p { color: var(--color-muted); }
+.dns-case-summary > :is(p, dl) { margin: 0; }
+.dns-case-summary dl { display: grid; gap: var(--space-12); }
+.dns-case-summary dl div { display: grid; grid-template-columns: 125px 1fr; column-gap: var(--space-16); }
 .dns-case-summary .dns-copy-emphasis,
 .dns-case-section .dns-copy-emphasis { color: var(--case-accent, var(--color-dns-accent)); }
 .dns-summary-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-8);
-  margin-block-start: var(--space-28);
 }
 .dns-summary-configurator { margin-inline-start: auto; }
 .icon-tile-label {
   display: inline-flex;
   align-items: center;
   gap: var(--space-8);
-  font: var(--type-small) var(--font-accent);
+  font: var(--text-small) var(--font-accent);
   text-align: start;
   text-transform: var(--type-accent-transform);
   -webkit-text-stroke: .2px currentColor;
@@ -1466,11 +1459,10 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
-.dns-case-section { gap: var(--space-12); }
-.dns-case-body > .case-section--divider { gap: var(--dns-case-divider-gap); }
-.dns-case-subsections { gap: var(--space-80); }
+.dns-case-section { gap: var(--space-16); }
+.dns-case-subsections { gap: var(--space-60); }
 .dns-case-group { gap: var(--space-32); }
-.dns-case-block { gap: var(--space-12); }
+.dns-case-block { gap: var(--space-16); }
 .dns-decision-copy {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1479,12 +1471,16 @@ html:has(.case-dialog[open]) { overflow: hidden; }
 .case-copy-pair-track { display: contents; }
 .case-copy-pair-track > .dns-case-block { grid-template-rows: auto 1fr; }
 .case-copy-pair-label { display: none; }
+.dns-case-divider,
+.dns-case-heading-label {
+  color: var(--color-muted);
+}
 .dns-case-divider {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: var(--space-12);
-  color: var(--color-muted);
+  font: var(--text-h4) var(--font-accent);
   text-align: center;
   text-wrap: balance;
 }
@@ -1514,9 +1510,6 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   background: var(--color-surface);
 }
 .case-decision-card-copy > blockquote { margin: 0; }
-.dns-case-section blockquote p,
-.dns-decision-copy .dns-case-block > p,
-.case-decision-card { color: var(--color-text); }
 .case-evidence { position: relative; }
 .case-evidence-intro {
   display: flex;
@@ -1556,10 +1549,10 @@ html:has(.case-dialog[open]) { overflow: hidden; }
 .case-evidence-scroll::-webkit-scrollbar { display: none; }
 .case-evidence-scroll[data-fade-start] { --quote-fade-start: transparent; }
 .case-evidence-scroll[data-fade-end] { --quote-fade-end: transparent; }
-.case-evidence-entry { display: grid; gap: var(--space-6); }
+.case-evidence-entry { display: grid; gap: var(--space-8); }
 .case-evidence-panel :is(h4, h5) { text-wrap: pretty; }
 .case-evidence-scroll > p,
-.case-evidence-entry > p { font: var(--type-small) var(--font-body); }
+.case-evidence-entry > p { font: var(--text-small) var(--font-body); }
 /* Leave room for the 800px text column, a 240px panel, and their gap and outer inset. */
 @media (width >= 1368px) {
   .case-evidence-panel {
@@ -1600,14 +1593,12 @@ html:has(.case-dialog[open]) { overflow: hidden; }
 .dns-case-heading-label {
   flex: none;
   max-inline-size: 50%;
-  color: var(--color-muted);
-  font: var(--type-small) var(--font-accent);
+  font: var(--text-small) var(--font-accent);
   text-align: end;
   text-transform: var(--type-accent-transform);
   overflow-wrap: anywhere;
 }
 .dns-case-heading-label:last-child { margin-inline-start: auto; }
-.dns-case-section strong { color: var(--color-text); }
 .dns-case-stages {
   display: grid;
   gap: var(--space-8);
@@ -1616,13 +1607,15 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   list-style: none;
 }
 .dns-case-stages > li {
-  display: grid;
-  align-content: space-between;
-  gap: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
   padding: var(--space-12);
   border-radius: var(--radius-case-tile);
   background: var(--color-surface);
-  color: var(--color-muted);
+}
+.dns-case-stages > li > :is(.dns-case-fact-title, .dns-case-metric-value) {
+  margin-block-end: auto;
 }
 .dns-case-stages { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .dns-case-section .dns-prioritization-hypotheses {
@@ -1630,10 +1623,7 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   grid-template-columns: minmax(0, 1fr);
   max-width: none;
 }
-.dns-prioritization-hypotheses > li {
-  --copy-wrap: pretty;
-  align-content: start;
-}
+.dns-prioritization-hypotheses > li { --copy-wrap: pretty; }
 .dns-prioritization-hypotheses .dns-case-fact-title { white-space: pre-line; }
 .dns-prioritization-matrix {
   grid-template-columns: minmax(0, 1fr) auto;
@@ -1656,21 +1646,20 @@ html:has(.case-dialog[open]) { overflow: hidden; }
 }
 .dns-case-facts { display: flex; flex-wrap: wrap; }
 .dns-case-facts > li { max-inline-size: 100%; }
-.dns-case-stages strong { font: var(--type-display) var(--font-accent); font-variant-numeric: tabular-nums; }
 .dns-case-facts > .dns-case-fact { max-inline-size: min(100%, 38ch); align-content: start; }
 .dns-case-fact .dns-case-fact-title {
   color: var(--color-text);
-  font: var(--type-h3) var(--font-accent);
+  font: var(--text-h3) var(--font-accent);
   text-transform: var(--type-accent-transform);
 }
-.dns-case-stages .dns-case-metric { font: var(--type-body) var(--font-body); }
+.dns-case-stages .dns-case-metric { font: var(--text-body) var(--font-body); }
 .dns-case-metric > .dns-case-metric-value {
   color: var(--color-text);
-  font: var(--type-h3) var(--font-accent);
+  font: var(--text-h3) var(--font-accent);
   font-variant-numeric: tabular-nums;
   text-transform: var(--type-accent-transform);
 }
-.dns-case-metric-copy { display: grid; gap: var(--space-6); }
+.dns-case-metric-copy { display: grid; gap: var(--space-8); }
 @property --case-fact-glow-opacity {
   syntax: "<number>";
   inherits: true;
@@ -1707,21 +1696,9 @@ html:has(.case-dialog[open]) { overflow: hidden; }
 .dns-decision-check .dns-case-metric-value,
 #dns-interviews .dns-case-metric-value { color: var(--color-dns-accent); }
 .dns-case-metric > .vi-case-critical { color: var(--case-accent); }
-/* Switch spacing at the midpoint between adjacent values on the scale. */
-@media (width >= 600px) {
-  .dns-case-body { --dns-summary-padding: var(--space-20); }
-}
-@media (width >= 733.333px) {
-  .dns-case-body { --dns-summary-padding: var(--space-24); }
-}
-@media (width >= 866.667px) {
-  .dns-case-body { --dns-summary-padding: var(--space-28); }
-}
-@media (width >= 900px) {
-  .dns-case-body { --dns-meta-gap: var(--space-60); }
-}
 @media (width >= 1200px) {
   /* Keep the focused section title above the viewport blur. */
+  .dns-case-body > .dns-case-divider:focus,
   .dns-case-body > :has(:is(h1, h2, h3, h4)[tabindex]:focus) { z-index: 2; }
 }
 @media (width < 1200px) {
@@ -1788,7 +1765,7 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   .case-copy-pair-label {
     display: block;
     grid-column: 1 / -1;
-    font: var(--type-small) var(--font-accent);
+    font: var(--text-small) var(--font-accent);
     text-transform: var(--type-accent-transform);
   }
   .case-copy-pair-track > .dns-case-block { grid-template-rows: 1fr; }
@@ -1834,7 +1811,7 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   :is(.case-card-strip, .interview-gallery-scroll) > .dns-case-figure > figcaption { padding: 0 var(--space-8) var(--space-8); }
   :is(.case-card-strip, .interview-gallery-scroll) > .dns-case-figure > button:focus-visible { outline-offset: -3px; }
   .dns-case-summary dl div { grid-template-columns: 1fr; gap: 0; }
-  .dns-case-stages > li { padding: var(--space-8); font: var(--type-body) var(--font-body); }
+  .dns-case-stages > li { padding: var(--space-8); font: var(--text-body) var(--font-body); }
 }
 @media (width < 430px) {
   .dns-case-facts > li:has(> strong) { inline-size: min-content; }
