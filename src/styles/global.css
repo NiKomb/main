@@ -341,8 +341,8 @@ h5 { font: var(--text-small-accent); }
   --tile-highlight: 0%;
   --sign-border-width: 2px;
   --sign-glow-lit:
-    0 0 34px color-mix(in srgb, var(--sign-light) 55%, transparent),
-    inset 0 0 24px color-mix(in srgb, var(--sign-light) 30%, transparent);
+    0 0 34px color-mix(in srgb, var(--sign-light) calc(var(--tile-highlight) * .55), transparent),
+    inset 0 0 24px color-mix(in srgb, var(--sign-light) calc(var(--tile-highlight) * .3), transparent);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -422,6 +422,55 @@ a.tile-layout--sign:is([data-visible-cover], [data-icon-tile-startup]) {
   22% { --case-sign-light-opacity: .5; }
   56% { --case-sign-light-opacity: .8; }
 }
+@property --case-sign-power {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@keyframes case-sign-fade-out {
+  0%, 62% { --case-sign-power: 1; }
+  100% { --case-sign-power: 0; }
+}
+@keyframes case-cover-signal-loss {
+  45% {
+    filter: grayscale(1) contrast(1.6);
+    translate: var(--space-4) 0;
+  }
+  53% {
+    filter: grayscale(1) brightness(.5);
+    translate: calc(-1 * var(--space-4)) 0;
+  }
+  61% {
+    background-color: white;
+    filter: brightness(1.4);
+    translate: none;
+    scale: 1 .025;
+  }
+  70% {
+    background-color: var(--color-cover-matte);
+    filter: brightness(0);
+    scale: none;
+  }
+  95% { filter: grayscale(1) brightness(.55); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .case-tile-placeholder:hover { clip-path: none; }
+  .case-tile-placeholder > .tile-layout--sign:hover {
+    --sign-light: white;
+    --tile-highlight: calc(100% * var(--case-sign-light-opacity) * var(--case-sign-power));
+    --sign-glow: var(--sign-glow-lit);
+    animation: var(--case-sign-startup),
+      case-sign-fade-out var(--case-sign-startup-duration) linear var(--case-sign-startup-delay);
+  }
+  .case-tile-placeholder .tile-layout--sign::after,
+  .case-tile-placeholder .case-cover::before { transition: none; }
+  .case-tile-placeholder .case-sign-heading h2 {
+    color: color-mix(in srgb, var(--sign-light) var(--tile-highlight), var(--color-text));
+  }
+  .case-tile-placeholder > .tile-layout--sign:hover > .case-cover {
+    animation: case-cover-signal-loss 960ms steps(1) var(--case-sign-startup-delay);
+  }
+}
 .case-sign-heading { display: flow-root; }
 .case-sign-heading h2 { text-wrap: pretty; }
 a.tile-layout--sign .case-sign-heading :is(h2, .case-sign-delayed-word) {
@@ -447,14 +496,22 @@ a.tile-layout--sign .case-sign-heading :is(h2, .case-sign-delayed-word) {
 }
 .case-sign-copy {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 3fr) minmax(min-content, 2fr);
+  align-items: center;
   gap: var(--space-12);
   padding: var(--space-12);
   border-radius: inherit;
   background: var(--color-background);
 }
 .case-sign-copy > .case-sign-heading { grid-column: 1 / -1; }
-.case-sign-copy > .case-sign-arrow { align-self: end; }
+.case-sign-aside {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+.case-sign-format { color: var(--color-muted); }
+.case-sign-format > p { white-space: nowrap; }
 .case-sign-metrics {
   display: grid;
   margin: 0;
@@ -515,7 +572,9 @@ a.tile-layout--sign .case-sign-heading :is(h2, .case-sign-delayed-word) {
 }
 .case-sign-arrow {
   --case-sign-arrow-radius: calc(var(--radius-card) - 4px);
+  flex: none;
   position: relative;
+  margin-inline-start: auto;
   border-radius: var(--case-sign-arrow-radius);
 }
 .case-sign-arrow > .icon-tile {
@@ -1428,6 +1487,7 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-12);
+  margin-block-start: var(--space-8);
 }
 .dns-summary-configurator { margin-inline-start: auto; }
 .icon-tile-label {
@@ -1836,4 +1896,11 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   .site-footer { width: calc(100% - 40px); }
   .page:has(.projects[data-case-open]) { width: calc(100% - 40px); }
   .case-tile-placeholder { display: none; }
+}
+@media (width < 460px) {
+  .case-sign-copy { column-gap: var(--space-8); }
+  .case-sign-copy > :is(.case-sign-metrics, .case-sign-aside) {
+    font: var(--text-small);
+    overflow-wrap: anywhere;
+  }
 }

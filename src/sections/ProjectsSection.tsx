@@ -23,18 +23,23 @@ import { VseinstrumentiCase } from './VseinstrumentiCase';
 import '../effects/case-pixels/case-pixels.css';
 import '../effects/gallery-slide/transition.css';
 
-const cases: readonly Project[] = [
-  ...projects,
-  { id: 'preview', title: 'Кейс 3', summary: 'Место для следующего проекта', links: [] },
-];
-const caseCardCopy: Partial<Record<string, { title: ReactNode; summary: string }>> = {
+const previewCase: Project = {
+  id: 'preview',
+  title: 'Выделил срочные платежи на главной',
+  summary: 'Рабочие дела и задания по знакомству с банком в одном разделе',
+  links: [],
+};
+const cases: readonly Project[] = [...projects, previewCase];
+const caseCardCopy: Partial<Record<string, { title: ReactNode; summary: string; personalProject?: boolean }>> = {
   dns: {
-    title: <>Упростил сравнение и возврат к <span className="case-sign-delayed-word">сборке</span></>,
-    summary: 'Обзоры с тестами деталей и сравнение не нужно искать на других сайтах',
+    title: <>Упростил сравнение и возврат в <span className="case-sign-delayed-word">конфигуратор</span></>,
+    summary: 'Показал обзоры Клуба с тестами при выборе деталей',
+    personalProject: true,
   },
   vseinstrumenti: {
     title: <>Прояснил доставку и добавил запрос <span className="case-sign-delayed-word">расчёта</span></>,
-    summary: 'Заранее показал возможность разгрузки и подъёма',
+    summary: 'Условия разгрузки и подъёма видны до заказа',
+    personalProject: true,
   },
 };
 const resizeScreensOnZoom = '[data-portrait-preview], [data-preview-crop], :has(> .case-cover-strip)';
@@ -189,18 +194,18 @@ function useCoverPlayback(video: HTMLVideoElement | null, enabled: boolean) {
   return () => controller.current?.toggle();
 }
 
-function CaseSignCopy({ title, titleLabel, brand, summary, metrics }: {
+function CaseSignCopy({ title, brand, summary, metrics, personalProject }: {
   title: ReactNode;
-  titleLabel?: string;
   brand?: string;
   summary?: string;
   metrics?: readonly { value: string; label: string }[];
+  personalProject?: boolean;
 }) {
   return (
     <div className="case-sign-copy">
       <div className="case-sign-heading">
         {brand && <p className="case-sign-brand">{brand}</p>}
-        <h2 aria-label={titleLabel}>{title}</h2>
+        <h2>{title}</h2>
         {summary && <p className="case-sign-summary">{summary}</p>}
       </div>
       {metrics && (
@@ -210,9 +215,17 @@ function CaseSignCopy({ title, titleLabel, brand, summary, metrics }: {
               <li key={label}><p><strong>{value}</strong> {label}</p></li>
             ))}
           </ul>
-          <span className="case-sign-arrow" aria-hidden="true">
-            <span className="icon-tile"><GridIcon name="right" /></span>
-          </span>
+          <div className="case-sign-aside">
+            {personalProject && (
+              <div className="case-sign-format">
+                <p>Личный проект</p>
+                <p>Codex · Figma</p>
+              </div>
+            )}
+            <span className="case-sign-arrow" aria-hidden="true">
+              <span className="icon-tile"><GridIcon name="right" /></span>
+            </span>
+          </div>
         </>
       )}
     </div>
@@ -915,7 +928,7 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
                     transition(entry.id);
                   }}>
                     <CaseSignCopy title={copy?.title ?? entry.summary} brand={entry.title} summary={copy?.summary}
-                      metrics={projectCoverMetrics[entry.id]} />
+                      metrics={projectCoverMetrics[entry.id]} personalProject={copy?.personalProject} />
                     <span className="case-cover" data-cover={entry.id} aria-hidden="true">
                       <CaseListCoverArtwork project={entry} enabled={arrived && !viewingMedia} />
                       <span className="case-sign-scanlines" />
@@ -926,10 +939,10 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
             })}
             <article className="case-tile case-tile-placeholder" data-section-id="project-preview">
               <div className="tile-layout--sign">
-                <CaseSignCopy title="Жвэ#лкр фя%чн жгщ*взмлксвё ы мю?рачж к щл#эфю" titleLabel="Скоро будет" />
+                <CaseSignCopy title={previewCase.title} summary={previewCase.summary} />
                 <span className="case-cover" data-cover="preview" aria-hidden="true">
-                  <span className="case-cover-frame" data-cropped="">
-                    <img src={financePreview} width={960} height={732} alt="" loading="lazy" />
+                  <span className="case-cover-frame">
+                    <img src={financePreview} width={992} height={1201} alt="" loading="lazy" />
                   </span>
                   <span className="case-sign-scanlines" />
                 </span>

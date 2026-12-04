@@ -34,13 +34,13 @@ export function Mascot({ resumeRoute, results }: { resumeRoute: boolean; results
     const avatar = main?.querySelector('.portfolio-avatar');
     const speechObstacles = Array.from((main ?? grid).querySelectorAll(
       '.portfolio-avatar, .portfolio-profile-section > *, .portfolio-socials .icon-tile, ' +
-      '.case-sign-heading > *, .case-sign-metrics p, .case-sign-arrow, .case-cover',
+      '.case-sign-heading > *, .case-sign-metrics p, .case-sign-format, .case-sign-arrow, .case-cover',
     ));
     const sections = Array.from(grid.querySelectorAll('.case-tile'), (section) => ({
       element: section,
       id: section.getAttribute('data-section-id'),
       cover: section.querySelector('.case-cover'),
-      chevron: section.querySelector('.case-sign-copy > .case-sign-arrow'),
+      chevron: section.querySelector('.case-sign-arrow'),
     }));
 
     const image = new Image();
