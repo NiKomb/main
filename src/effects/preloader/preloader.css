@@ -79,7 +79,8 @@ html:has(.site-preloader) {
     site-preloader-look 1800ms steps(1, end) calc(var(--preloader-delay) + var(--preloader-wait)) infinite;
 }
 
-.site-preloader__mascot::after {
+.site-preloader__mascot::after,
+.concept-mascot .mascot[data-pose="run"]::after {
   content: '';
   position: absolute;
   right: 50%;
@@ -88,6 +89,9 @@ html:has(.site-preloader) {
   height: 48px;
   background: url('../mascot/haste.png') no-repeat 0 0 / 800px 48px;
   opacity: 0;
+}
+
+.site-preloader__mascot::after {
   animation: site-preloader-trail var(--preloader-run-cycle) steps(8, end) var(--preloader-delay) 5;
 }
 
@@ -130,6 +134,13 @@ html:has(.site-preloader) {
 @keyframes site-preloader-trail {
   from { background-position-x: 0; opacity: .55; }
   to { background-position-x: -800px; opacity: .2; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .concept-mascot .mascot[data-pose="run"]::after {
+    z-index: -1;
+    animation: site-preloader-trail 480ms steps(8, end) infinite;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

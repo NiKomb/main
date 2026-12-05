@@ -35,6 +35,7 @@ PAGES_BASE_PATH=/ npm run dev -- --host 0.0.0.0 --port 4173 --strictPort
 | --- | --- | --- |
 | Интерфейс и компоненты | `src/app/` собирает приложение, `src/sections/` содержит секции, `src/components/` — общие компоненты, `src/styles/tokens.css` — токены | [Интерфейс](src/AGENTS.md), [главная и кейсы](src/sections/README.md) |
 | Содержание и ссылки | `src/data/`, общие тексты в `site.ts`, карточки и ссылки в `projects.ts` | [Данные проектов](src/data/AGENTS.md), [скриншоты кейсов](docs/case-screenshots.md) |
+| Резюме и подборка портфолио | `docs/resume-hh.md` для текста отклика, `docs/research/resume/` для источников и оригиналов CV | [Черновик для hh.ru](docs/resume-hh.md), [результаты поиска](docs/research/resume/README.md) |
 | Эффекты и анимации | `src/effects/` | [Эффекты](src/effects/AGENTS.md), [маскот, источники и новые движения](src/effects/mascot/README.md) |
 | Аналитика | `src/analytics/` | [Сбор событий](src/analytics/AGENTS.md) |
 | Будущий журнал | `src/journal/` | [Журнал портфолио](src/journal/AGENTS.md) |

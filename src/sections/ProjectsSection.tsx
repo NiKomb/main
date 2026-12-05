@@ -10,11 +10,17 @@ import { adjacentSlide, canPanMedia, isMediaDoubleTap, slidesInGallery, swipeDir
 import { dnsCase, dnsContents, dnsMascotComments } from '../data/dnsCase';
 import { projectCoverMetrics, projectResults } from '../data/projectResults';
 import { projects, type PreviewMaskRegion, type Project, type ProjectImage } from '../data/projects';
-import financePreview from '../data/screens/portfolio-finance-preview.png';
+import conceptTide from '../data/screens/concept-tide.png';
+import conceptBattery from '../data/screens/concept-battery.png';
+import conceptNoiseLevel from '../data/screens/concept-noise-level.png';
+import conceptPulse from '../data/screens/concept-pulse.png';
+import conceptJournal from '../data/screens/concept-journal.png';
+import financePreview from '../data/screens/portfolio-finance-preview.webp';
 import { site } from '../data/site';
 import { viContents, viMascotComments } from '../data/vseinstrumentiCase';
 import { replaceGallerySlide } from '../effects/gallery-slide/transition';
 import { Mascot, ViewportMascot } from '../effects/mascot/Mascot';
+import { ConceptMascot } from '../effects/mascot/ConceptMascot';
 import { CaseMascot } from '../effects/mascot/CaseMascot';
 import { createFlight } from '../effects/shared-cover/flight';
 import { PixelViewportEdges } from '../effects/viewport-edges/PixelViewportEdges';
@@ -25,11 +31,20 @@ import '../effects/gallery-slide/transition.css';
 
 const previewCase: Project = {
   id: 'preview',
-  title: 'Выделил срочные платежи на главной',
+  title: 'Объединил дела и задания на главной',
   summary: 'Рабочие дела и задания по знакомству с банком в одном разделе',
   links: [],
 };
 const cases: readonly Project[] = [...projects, previewCase];
+const conceptSignArtworks = [
+  { src: conceptTide, label: 'Зажечь вывеску «Прилив». Уровень воды 5,6 м и растёт' },
+  { src: conceptBattery, label: 'Зажечь вывеску «Батарея». Заряд 80 %' },
+];
+const conceptCoverScreens = [
+  { src: conceptNoiseLevel, alt: 'Экран уровня шума с текущим замером и статистикой за день' },
+  { src: conceptPulse, alt: 'Экран с графиком пульса и стенограммой разговора' },
+  { src: conceptJournal, alt: 'Экран дневника с подборками прочитанного, прослушанного и сделанного' },
+].map((image) => ({ ...image, width: 804, height: 1748 }));
 const caseCardCopy: Partial<Record<string, { title: ReactNode; summary: string; personalProject?: boolean }>> = {
   dns: {
     title: <>Упростил сравнение и возврат в <span className="case-sign-delayed-word">конфигуратор</span></>,
@@ -194,20 +209,26 @@ function useCoverPlayback(video: HTMLVideoElement | null, enabled: boolean) {
   return () => controller.current?.toggle();
 }
 
-function CaseSignCopy({ title, brand, summary, metrics, personalProject }: {
+function CaseSignCopy({ title, brand, summary, metrics, personalProject, children, screen = false, mascotStop = false }: {
   title: ReactNode;
   brand?: string;
   summary?: string;
   metrics?: readonly { value: string; label: string }[];
   personalProject?: boolean;
+  children?: ReactNode;
+  screen?: boolean;
+  mascotStop?: boolean;
 }) {
+  const Container = screen ? 'span' : 'div';
+  const Title = screen ? 'span' : 'h2';
+
   return (
-    <div className="case-sign-copy">
-      <div className="case-sign-heading">
+    <Container className={screen ? 'case-sign-copy case-crt' : 'case-sign-copy'} data-mascot-surface={mascotStop ? 'card' : undefined}>
+      <Container className="case-sign-heading">
         {brand && <p className="case-sign-brand">{brand}</p>}
-        <h2>{title}</h2>
+        <Title className={screen ? 'case-sign-label' : undefined}>{title}</Title>
         {summary && <p className="case-sign-summary">{summary}</p>}
-      </div>
+      </Container>
       {metrics && (
         <>
           <ul className="case-sign-metrics" role="list">
@@ -228,14 +249,27 @@ function CaseSignCopy({ title, brand, summary, metrics, personalProject }: {
           </div>
         </>
       )}
-    </div>
+      {children}
+      {screen && <span className="case-sign-scanlines" aria-hidden="true" />}
+    </Container>
   );
 }
 
-function CaseListCoverArtwork({ project, enabled }: { project: Project; enabled: boolean }) {
+function CaseListCoverArtwork({ project, enabled = false, children }: {
+  project?: Project;
+  enabled?: boolean;
+  children?: ReactNode;
+}) {
   const [video, setVideo] = useState<HTMLVideoElement | null>(null);
   useCoverPlayback(video, enabled);
-  return <CaseCoverArtwork project={project} decorative videoRef={setVideo} />;
+  return (
+    <span className="case-cover case-crt" data-cover={project?.id} data-mascot-surface="screen" aria-hidden="true">
+      <span className="case-crt-screen">
+        {children ?? (project && <CaseCoverArtwork project={project} decorative videoRef={setVideo} />)}
+      </span>
+      <span className="case-sign-scanlines" />
+    </span>
+  );
 }
 
 function CaseVideoTile({ video, videoRef, coverId, playback, onOpen }: {
@@ -413,6 +447,7 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
   const suppressMediaClick = useRef(false);
   const coverFlight = useRef<(() => void) | undefined>(undefined);
   const mediaTransition = useRef<(() => void) | undefined>(undefined);
+  const previewReplay = useRef<Promise<unknown> | undefined>(undefined);
   const scrollPoint = useRef(0);
   const item = cases.find((entry) => entry.id === selected);
   const isDns = item?.id === 'dns';
@@ -434,6 +469,26 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
   );
   const original = gallery?.slides[gallery.index].dataset;
   const showingOriginal = originalView === 'original';
+
+  function replayPreview({ currentTarget }: MouseEvent<HTMLButtonElement>) {
+    const tile = currentTarget.parentElement;
+    if (!tile) return;
+
+    tile.dataset.previewReplay = '';
+    const animations = tile.getAnimations().filter((animation) => 'animationName' in animation &&
+      (animation.animationName === 'case-sign-startup' || animation.animationName === 'case-sign-fade-out'));
+    for (const animation of animations) {
+      animation.currentTime = animation.effect?.getTiming().delay ?? 0;
+      animation.play();
+    }
+    const finished = Promise.allSettled(animations.map((animation) => animation.finished));
+    previewReplay.current = finished;
+    void finished.then(() => {
+      if (previewReplay.current !== finished) return;
+      previewReplay.current = undefined;
+      delete tile.dataset.previewReplay;
+    });
+  }
 
   useEffect(() => {
     if (showingOriginal) originalViewport.current?.focus({ preventScroll: true });
@@ -929,25 +984,48 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
                   }}>
                     <CaseSignCopy title={copy?.title ?? entry.summary} brand={entry.title} summary={copy?.summary}
                       metrics={projectCoverMetrics[entry.id]} personalProject={copy?.personalProject} />
-                    <span className="case-cover" data-cover={entry.id} aria-hidden="true">
-                      <CaseListCoverArtwork project={entry} enabled={arrived && !viewingMedia} />
-                      <span className="case-sign-scanlines" />
-                    </span>
+                    <CaseListCoverArtwork project={entry} enabled={arrived && !viewingMedia} />
                   </a>
                 </article>
               );
             })}
+            <section className="home-concept" aria-label="Концепты">
+              <button className="tile-layout--sign home-preview-trigger tile-layout--cover-only" {...iconTilePress} type="button"
+                aria-label="Зажечь экран концепта">
+                <CaseListCoverArtwork>
+                  <span className="home-concept-mascot"><ConceptMascot /></span>
+                </CaseListCoverArtwork>
+              </button>
+              <div className="home-concept-signs" role="group" aria-label="Дополнительные вывески концепта">
+                {conceptSignArtworks.map(({ src, label }) => (
+                  <button className="tile-layout--sign home-preview-trigger" {...iconTilePress} key={src} type="button"
+                    aria-label={label}>
+                    <CaseSignCopy title={null} screen mascotStop>
+                      <img className="home-concept-sign-artwork" src={src} width={416} height={496}
+                        alt="" loading="lazy" decoding="async" draggable={false} />
+                    </CaseSignCopy>
+                  </button>
+                ))}
+              </div>
+            </section>
             <article className="case-tile case-tile-placeholder" data-section-id="project-preview">
               <div className="tile-layout--sign">
-                <CaseSignCopy title={previewCase.title} summary={previewCase.summary} />
-                <span className="case-cover" data-cover="preview" aria-hidden="true">
+                <CaseSignCopy title={previewCase.title} brand="Альфа" summary={previewCase.summary} />
+                <CaseListCoverArtwork project={previewCase}>
                   <span className="case-cover-frame">
-                    <img src={financePreview} width={992} height={1201} alt="" loading="lazy" />
+                    <img src={financePreview} width={1700} height={2012} alt="" loading="lazy" />
                   </span>
-                  <span className="case-sign-scanlines" />
-                </span>
+                </CaseListCoverArtwork>
+                <button className="case-preview-replay" type="button" aria-label="Зажечь вывеску и экран"
+                  onClick={replayPreview} />
               </div>
             </article>
+            <button className="tile-layout--sign home-preview-trigger tile-layout--cover-only" {...iconTilePress} type="button"
+              aria-label="Зажечь экран с концептами уровня шума, пульса и дневника">
+              <CaseListCoverArtwork>
+                <CaseCoverStrip images={conceptCoverScreens} decorative loading="lazy" />
+              </CaseListCoverArtwork>
+            </button>
             {startupComplete && <Mascot resumeRoute={returnedFromCase} results={projectResults} />}
           </div>
           <PixelViewportEdges root={page} targetSelector=".case-tile" />

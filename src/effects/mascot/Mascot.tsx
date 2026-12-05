@@ -14,6 +14,8 @@ import './mascot.css';
 
 const viewportFinishGap = 12;
 const chevronClearance = 20;
+const homeSurface = '[data-mascot-surface]';
+const homeControl = ':is(a, button).tile-layout--sign';
 
 export function Mascot({ resumeRoute, results }: { resumeRoute: boolean; results: Readonly<Partial<Record<string, string>>> }) {
   const root = useRef<HTMLDivElement>(null);
@@ -34,14 +36,19 @@ export function Mascot({ resumeRoute, results }: { resumeRoute: boolean; results
     const avatar = main?.querySelector('.portfolio-avatar');
     const speechObstacles = Array.from((main ?? grid).querySelectorAll(
       '.portfolio-avatar, .portfolio-profile-section > *, .portfolio-socials .icon-tile, ' +
-      '.case-sign-heading > *, .case-sign-metrics p, .case-sign-format, .case-sign-arrow, .case-cover',
+      '.case-sign-heading > *, .case-sign-metrics p, .case-sign-format, .case-sign-arrow, [data-mascot-surface]',
     ));
-    const sections = Array.from(grid.querySelectorAll('.case-tile'), (section) => ({
-      element: section,
-      id: section.getAttribute('data-section-id'),
-      cover: section.querySelector('.case-cover'),
-      chevron: section.querySelector('.case-sign-arrow'),
-    }));
+    const surfaces = Array.from(grid.querySelectorAll(homeSurface), (tile) => {
+      const project = tile.closest('.case-tile');
+      return {
+        tile,
+        group: project ?? tile.closest('.home-concept') ?? tile,
+        control: tile.closest(homeControl),
+        id: project?.getAttribute('data-section-id') ?? null,
+        chevron: project?.querySelector('.case-sign-arrow'),
+        waypoint: !project,
+      };
+    });
 
     const image = new Image();
     const movement = createMascotMovement(layer, effectsRef.current, takeoffRef.current, image);
@@ -57,7 +64,7 @@ export function Mascot({ resumeRoute, results }: { resumeRoute: boolean; results
     let censored = false;
     let scrollPending = false;
     let hoverChanged = false;
-    let hover: (HomeHover & { card: Element }) | undefined;
+    let hover: (HomeHover & { card: Element; tile?: Element }) | undefined;
 
     const settle = (point: Point) => {
       movement.settle(point);
@@ -107,11 +114,13 @@ export function Mascot({ resumeRoute, results }: { resumeRoute: boolean; results
       resumeAtTop();
     };
 
-    function setHover(card?: Element, entryX = 0) {
-      if (card === hover?.card) return;
-      hover?.card.removeAttribute('data-mascot-hover');
-      hover = card ? { card, entryX } : undefined;
-      card?.setAttribute('data-mascot-hover', '');
+    function setHover(card?: Element, entryX = 0, tile?: Element) {
+      if (card === hover?.card && tile === hover?.tile) return;
+      if (card !== hover?.card) {
+        hover?.card.removeAttribute('data-mascot-hover');
+        card?.setAttribute('data-mascot-hover', '');
+      }
+      hover = card ? { card, tile, entryX } : undefined;
       hoverChanged = true;
       queueUpdate();
     }
@@ -124,11 +133,13 @@ export function Mascot({ resumeRoute, results }: { resumeRoute: boolean; results
       }
       if (!(event.target instanceof Element)) return;
 
-      const selector = 'a.tile-layout--sign';
-      const card = actor?.contains(event.target)
-        ? document.elementsFromPoint(event.clientX, event.clientY).find((element) => element.matches(selector))
-        : event.target.closest(selector);
-      setHover(card && grid?.contains(card) ? card : undefined, event.clientX);
+      const target = actor?.contains(event.target)
+        ? document.elementsFromPoint(event.clientX, event.clientY).find((element) => element.closest(homeControl))
+        : event.target;
+      const card = target?.closest(homeControl);
+      const tile = target?.closest(homeSurface);
+      if (card && grid?.contains(card)) setHover(card, event.clientX, tile ?? undefined);
+      else clearHover();
     }
 
     function leaveViewport(event: PointerEvent) {
@@ -191,12 +202,13 @@ export function Mascot({ resumeRoute, results }: { resumeRoute: boolean; results
       const visible = bounds.bottom > 0 && top < innerHeight && !document.hidden;
       layer.dataset.visible = String(visible);
 
-      const routes = sections.flatMap(({ element, id, cover, chevron }) => {
-        const box = cover?.getBoundingClientRect();
-        if (!cover || !box?.width || !box.height) return [];
+      const routes = surfaces.flatMap((entry) => {
+        const { tile, id, chevron } = entry;
+        const box = tile.getBoundingClientRect();
+        if (!box.width || !box.height) return [];
         const surface = {
-          ...readSurface(cover, bounds, box, minDashDistance),
-          canDash: cover.classList.contains('case-cover') && box.width >= 144,
+          ...readSurface(tile, bounds, box, minDashDistance),
+          canDash: tile.getAttribute('data-mascot-surface') === 'screen' && box.width >= 144,
         };
         const center = Math.round((surface.left + surface.right) / 2);
         const midpoint: Stop = { surface, edge: 'midpoint', point: { x: center, y: surface.y } };
@@ -205,12 +217,15 @@ export function Mascot({ resumeRoute, results }: { resumeRoute: boolean; results
           : box.right - spriteWidth / 2 - sectionEdgeInset;
         const x = id === 'project-preview' ? center : onSurface(Math.round(finishX - bounds.left), surface);
         const finish: Stop = { surface, edge: 'finish', point: { x, y: surface.y } };
-        return [{ id, tile: cover, group: element, top: box.top, midpoint, finish }];
-      });
+        return [{ ...entry, top: box.top, midpoint, finish }];
+      }).sort((a, b) => a.top - b.top || a.midpoint.point.x - b.midpoint.point.x);
       const scrollLimit = Math.max(0, document.documentElement.scrollHeight - innerHeight);
       const position = Math.min(scrollLimit, Math.max(0, scrollY));
-      const { cover: scrollRoute, atBottom } = selectHomeRoute(routes, innerHeight, position, scrollLimit, currentStop?.surface.tile);
-      const hoveredRoute = routes.find(({ group }) => group === hover?.card.parentElement);
+      const reachedCurrent = currentStop?.edge === 'finish' && movement.phase === 'idle';
+      const { cover: scrollRoute, atBottom } = selectHomeRoute(routes, innerHeight, position, scrollLimit, currentStop?.surface.tile,
+        reachedCurrent);
+      const hoveredRoute = hover && (routes.find(({ control, tile }) => control === hover?.card && tile === hover?.tile) ??
+        routes.find(({ control }) => control === hover?.card));
       const hoverTarget = hoveredRoute && hoverDestination(hoveredRoute.midpoint, hoveredRoute.finish, bounds);
       const targetRoute = (hoverTarget && hoveredRoute) ?? scrollRoute;
       const fromScroll = scrollPending && !document.hidden;
@@ -375,10 +390,10 @@ export function Mascot({ resumeRoute, results }: { resumeRoute: boolean; results
     const resize = new ResizeObserver(queueUpdate);
     const layoutChanges = new MutationObserver(queueUpdate);
     resize.observe(grid);
-    for (const { element, cover } of sections) {
-      resize.observe(element);
-      if (cover) resize.observe(cover);
-      layoutChanges.observe(element, {
+    for (const { tile } of surfaces) resize.observe(tile);
+    for (const group of new Set(surfaces.map(({ group }) => group))) {
+      resize.observe(group);
+      layoutChanges.observe(group, {
         attributes: true,
         attributeFilter: ['class', 'style', 'hidden'],
         subtree: true,

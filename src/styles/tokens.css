@@ -19,6 +19,8 @@
   --color-dns-accent: #ff9b49;
   --color-dns-button-face: #ffa218;
   --color-dns-button-shadow: #fc8507;
+  --color-concept-tide-sign: #6597ff;
+  --color-concept-battery-sign: #20df5f;
   --color-vi-brand: #d60000;
   --color-vi-on-brand: #fff;
   --color-vi-accent: color-mix(in srgb, var(--color-vi-brand), var(--color-vi-on-brand) 25%);

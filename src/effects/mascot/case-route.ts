@@ -132,17 +132,36 @@ export function selectRouteSurface<T extends RouteCandidate>(surfaces: readonly 
     (!best.hasOwnComment || current.hasOwnComment) ? current : best;
 }
 
-export function selectHomeRoute<T extends RouteCandidate>(covers: readonly T[], viewportHeight: number,
-  scrollY: number, scrollLimit: number, currentTile?: Element) {
+export function selectHomeRoute<T extends RouteCandidate & { waypoint?: boolean }>(covers: readonly T[], viewportHeight: number,
+  scrollY: number, scrollLimit: number, currentTile?: Element, reachedCurrent = true) {
   const atBottom = scrollLimit > 0 && scrollY > 0 && scrollY >= scrollLimit - 1;
   if (scrollY <= 0) return { cover: covers[0], atBottom };
 
   const visible = covers.filter(({ top }) => top >= 0 && top < viewportHeight);
-  if (atBottom) return { cover: visible.at(-1) ?? covers.at(-1), atBottom };
-
   const current = visible.find(({ tile }) => tile === currentTile);
-  const cover = selectRouteSurface(visible, routeViewportLimits(viewportHeight), current) ?? visible[0];
-  return { cover, atBottom };
+  const destination = atBottom ? visible.at(-1) ?? covers.at(-1)
+    : selectRouteSurface(visible, routeViewportLimits(viewportHeight), current) ?? visible[0];
+  if (!destination) return { cover: destination, atBottom };
+
+  const currentIndex = covers.findIndex(({ tile }) => tile === currentTile);
+  if (currentIndex < 0) return { cover: destination, atBottom };
+  if (current?.waypoint && !reachedCurrent) {
+    return { cover: current, atBottom: atBottom && current === destination };
+  }
+
+  const destinationIndex = covers.indexOf(destination);
+  const direction = Math.sign(destinationIndex - currentIndex);
+  for (let index = currentIndex + direction; index !== destinationIndex; index += direction) {
+    const waypoint = covers[index];
+    if (waypoint.waypoint && visible.includes(waypoint)) return { cover: waypoint, atBottom: false };
+  }
+
+  // Two signs can share a top edge and enter the scroll band together.
+  const next = covers[currentIndex + 1];
+  if (current === destination && reachedCurrent && next?.waypoint && sameCaseRow(current, next)) {
+    return { cover: next, atBottom: false };
+  }
+  return { cover: destination, atBottom };
 }
 
 export type HomeHover = { entryX: number; landing?: Stop['edge']; afterLanding?: Stop['edge'] };
