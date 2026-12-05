@@ -163,24 +163,22 @@ h3 + p { margin-top: .5mm; }
   .attributes .row + .row { margin-top: 2mm; }
 }
 
-@page { size: A4; margin: 0; }
-
-@media print {
+@media print, screen and (width > 560px) {
   :root { --gutter: 3mm; font-size: 9.5pt; line-height: 1.3; }
-  .preview-actions { display: none; }
-  .sheet {
-    width: var(--page-width);
-    min-height: 296mm;
-    gap: 1.5mm;
-    margin: 0;
-    print-color-adjust: exact;
-  }
+  .sheet { min-height: 296mm; gap: 1.5mm; }
   .panel { padding: 2.5mm 5mm; }
   .resume-avatar { width: 19mm; }
   .resume-header { margin-bottom: 2mm; }
   .panel > section + section { margin-top: 2mm; }
   h2 { margin-bottom: 1.5mm; }
   .entry + .entry { margin-top: 1.5mm; }
+}
+
+@page { size: A4; margin: 0; }
+
+@media print {
+  .preview-actions { display: none; }
+  .sheet { width: var(--page-width); margin: 0; print-color-adjust: exact; }
   .panel, .entry { break-inside: avoid; }
   h2, h3, h4 { break-after: avoid; }
 }
