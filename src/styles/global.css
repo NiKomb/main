@@ -547,6 +547,22 @@ h5 { font: var(--text-small-accent); }
   --case-preview-aspect-ratio: 4 / 3;
   grid-template-rows: auto;
 }
+.home-mascot-cover {
+  --case-preview-aspect-ratio: 1;
+  inline-size: calc((100% - var(--space-24)) / 2);
+}
+.home-concept-widgets {
+  position: absolute;
+  inset: 5%;
+  display: grid;
+  grid-template-rows: minmax(0, 10fr) repeat(2, minmax(0, 11fr));
+  gap: var(--space-4);
+}
+.home-concept-widgets > img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
 .home-preview-trigger .case-sign-copy {
   position: relative;
   min-block-size: 44px;

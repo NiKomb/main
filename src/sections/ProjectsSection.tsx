@@ -12,6 +12,9 @@ import { projectCoverMetrics, projectResults } from '../data/projectResults';
 import { projects, type PreviewMaskRegion, type Project, type ProjectImage } from '../data/projects';
 import conceptTide from '../data/screens/concept-tide.png';
 import conceptBattery from '../data/screens/concept-battery.png';
+import conceptDelivery from '../data/screens/concept-delivery.png';
+import conceptHydration from '../data/screens/concept-hydration.png';
+import conceptLamp from '../data/screens/concept-lamp.png';
 import conceptNoiseLevel from '../data/screens/concept-noise-level.png';
 import conceptPulse from '../data/screens/concept-pulse.png';
 import conceptJournal from '../data/screens/concept-journal.png';
@@ -39,6 +42,11 @@ const cases: readonly Project[] = [...projects, previewCase];
 const conceptSignArtworks = [
   { src: conceptTide, label: 'Зажечь вывеску «Прилив». Уровень воды 5,6 м и растёт' },
   { src: conceptBattery, label: 'Зажечь вывеску «Батарея». Заряд 80 %' },
+];
+const conceptWidgetScreens: readonly ProjectImage[] = [
+  { src: conceptDelivery, width: 416, height: 200, alt: 'Отслеживание доставки Pro Display XDR' },
+  { src: conceptHydration, width: 416, height: 220, alt: 'Недельный график потребления воды' },
+  { src: conceptLamp, width: 416, height: 220, alt: 'Управление яркостью и таймером лампы' },
 ];
 const conceptCoverScreens = [
   { src: conceptNoiseLevel, alt: 'Экран уровня шума с текущим замером и статистикой за день' },
@@ -991,9 +999,13 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
             })}
             <section className="home-concept" aria-label="Концепты">
               <button className="tile-layout--sign home-preview-trigger tile-layout--cover-only" {...iconTilePress} type="button"
-                aria-label="Зажечь экран концепта">
+                aria-label="Зажечь экран с виджетами доставки, воды и освещения">
                 <CaseListCoverArtwork>
-                  <span className="home-concept-mascot"><ConceptMascot /></span>
+                  <span className="home-concept-widgets">
+                    {conceptWidgetScreens.map((image) => (
+                      <CaseScreenshotImage key={image.src} image={image} decorative loading="lazy" />
+                    ))}
+                  </span>
                 </CaseListCoverArtwork>
               </button>
               <div className="home-concept-signs" role="group" aria-label="Дополнительные вывески концепта">
@@ -1020,6 +1032,12 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
                   onClick={replayPreview} />
               </div>
             </article>
+            <button className="tile-layout--sign home-preview-trigger tile-layout--cover-only home-mascot-cover" {...iconTilePress}
+              type="button" aria-label="Зажечь экран с маскотом">
+              <CaseListCoverArtwork>
+                <span className="home-concept-mascot"><ConceptMascot /></span>
+              </CaseListCoverArtwork>
+            </button>
             <button className="tile-layout--sign home-preview-trigger tile-layout--cover-only" {...iconTilePress} type="button"
               aria-label="Зажечь экран с концептами уровня шума, пульса и дневника">
               <CaseListCoverArtwork>
