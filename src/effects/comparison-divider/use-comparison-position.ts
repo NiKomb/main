@@ -1,8 +1,25 @@
-import { useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
+import { useEffect, useRef, type PointerEvent, type RefObject } from 'react';
 
 const coastDuration = 390;
 
 type Drag = { pointerId: number; x: number; time: number; speed: number };
+
+export function createComparisonPosition() {
+  let position = 50;
+  const listeners = new Set<() => void>();
+  return {
+    read: () => position,
+    moveTo(next: number) {
+      if (position === next) return;
+      position = next;
+      listeners.forEach((listener) => listener());
+    },
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => { listeners.delete(listener); };
+    },
+  };
+}
 
 export function comparisonCoastTarget(position: number, speed: number, width: number) {
   if (width <= 0 || Math.abs(speed) < .12) return position;
@@ -10,16 +27,10 @@ export function comparisonCoastTarget(position: number, speed: number, width: nu
   return Math.max(0, Math.min(100, Math.round(position) + Math.sign(speed) * distance));
 }
 
-export function useComparisonPosition(tile: RefObject<HTMLDivElement | null>) {
-  const [position, setPosition] = useState(50);
-  const current = useRef(position);
+export function useComparisonPosition(tile: RefObject<HTMLDivElement | null>, model: ReturnType<typeof createComparisonPosition>,
+  paused: boolean) {
   const drag = useRef<Drag | undefined>(undefined);
   const coast = useRef<number | undefined>(undefined);
-
-  function moveTo(next: number) {
-    current.current = next;
-    setPosition(next);
-  }
 
   function stopCoast() {
     if (coast.current !== undefined) cancelAnimationFrame(coast.current);
@@ -33,6 +44,7 @@ export function useComparisonPosition(tile: RefObject<HTMLDivElement | null>) {
   }
 
   useEffect(() => {
+    if (paused) return;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
     function record(event: globalThis.PointerEvent) {
@@ -48,14 +60,14 @@ export function useComparisonPosition(tile: RefObject<HTMLDivElement | null>) {
       if (!sample || sample.pointerId !== event.pointerId) return;
       drag.current = undefined;
       if (motion.matches || document.hidden || event.timeStamp - sample.time > 90) return;
-      const from = current.current;
+      const from = model.read();
       const to = comparisonCoastTarget(from, sample.speed, tile.current?.clientWidth ?? 0);
       if (to === from) return;
       const start = performance.now();
 
       function tick(now: number) {
         const progress = Math.min(1, (now - start) / coastDuration);
-        moveTo(from + (to - from) * (1 - (1 - progress) ** 3));
+        model.moveTo(from + (to - from) * (1 - (1 - progress) ** 3));
         coast.current = progress < 1 ? requestAnimationFrame(tick) : undefined;
       }
 
@@ -86,7 +98,7 @@ export function useComparisonPosition(tile: RefObject<HTMLDivElement | null>) {
       motion.removeEventListener('change', reset);
       reset();
     };
-  }, [tile]);
+  }, [tile, model, paused]);
 
-  return { position, moveTo, startDrag, stopCoast };
+  return { startDrag, stopCoast };
 }

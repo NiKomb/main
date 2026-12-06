@@ -13,25 +13,29 @@ import { InterviewGallery } from '../components/InterviewGallery';
 import { iconTilePress } from '../components/icon-tile-press';
 import { dnsCase, dnsContents, dnsDecisions, type CaseFact, type CaseFigure, type CaseMetric } from '../data/dnsCase';
 import { dnsConfiguratorLink, dnsDemoLink, type ProjectImage } from '../data/projects';
-import { ComparisonDivider } from '../effects/comparison-divider/ComparisonDivider';
 import { RocketShot } from '../effects/rocket-shot/RocketShot';
 
 type Props = {
   jumpToHeading: (id: string) => void;
   renderScreenshot: (image: ProjectImage) => ReactNode;
+  renderComparison: (options: {
+    frames: readonly [CaseFigure, CaseFigure];
+    sliderLabel?: string;
+    highlightSpeech?: boolean;
+  }) => ReactNode;
+  interviewMedia: ReactNode;
   scenarioMedia: ReactNode;
   rocketActor?: RefObject<HTMLSpanElement | null>;
 };
 
-function DnsHeading({ id, as, hideNote }: {
+function DnsHeading({ id, as }: {
   id: string;
   as?: 'h2' | 'h3';
-  hideNote?: boolean;
 }) {
   const entry = dnsContents.find((item) => item.id === id);
   if (!entry) return null;
 
-  return <CaseHeading id={id} as={as} note={hideNote ? undefined : entry.note}>{entry.label}</CaseHeading>;
+  return <CaseHeading id={id} as={as}>{entry.label}</CaseHeading>;
 }
 
 function renderFact({ title, detail, context, comment, highlight }: Omit<CaseFact, 'detail'> & {
@@ -62,37 +66,38 @@ function renderMetric({ value, label, detail, comment, highlight }: CaseMetric) 
 }
 
 function DnsComparison({ frames, headingId, highlightSpeech, sliderLabel,
-  renderScreenshot, ground }: Pick<Props, 'renderScreenshot'> & {
+  renderComparison, ground }: Pick<Props, 'renderComparison'> & {
   frames: readonly [CaseFigure, CaseFigure];
   headingId: string;
   highlightSpeech?: boolean;
   sliderLabel?: string;
   ground?: RefObject<HTMLCanvasElement | null>;
 }) {
-  const [before, after] = frames;
+  const [, after] = frames;
 
   return (
     <figure className={ground ? 'dns-case-figure rocket-shot-debris' : 'dns-case-figure'}
       aria-labelledby={headingId} data-mascot-comment={after.comment}>
-      <ComparisonDivider before={renderScreenshot({ ...before, comparisonLabels: 'before' })}
-        after={renderScreenshot({ ...after, comparisonLabels: 'after' })}
-        sliderLabel={sliderLabel} highlightSpeech={highlightSpeech} />
+      {renderComparison({ frames, sliderLabel, highlightSpeech })}
       {ground && (
         <span className="rocket-shot-ground" aria-hidden="true">
           <canvas ref={ground} hidden />
         </span>
       )}
       <figcaption className="dns-case-frames">
-        <span>{before.caption}</span>
-        <span>{after.caption}</span>
+        {frames.map(({ src, label, caption }) => (
+          <span key={src}>
+            {label && <strong>{label}</strong>}
+            {caption}
+          </span>
+        ))}
       </figcaption>
     </figure>
   );
 }
 
-export function DnsCase({ jumpToHeading, renderScreenshot, scenarioMedia, rocketActor }: Props) {
+export function DnsCase({ jumpToHeading, renderScreenshot, renderComparison, interviewMedia, scenarioMedia, rocketActor }: Props) {
   const { decisionsTitle, research, summary, comparison, scenario, test, reflection } = dnsCase;
-  const reflectionNote = dnsContents.find((item) => item.id === 'dns-next-test')?.note;
   const toggleCaption = useRef<HTMLElement>(null);
   const groundCanvas = useRef<HTMLCanvasElement>(null);
 
@@ -127,7 +132,7 @@ export function DnsCase({ jumpToHeading, renderScreenshot, scenarioMedia, rocket
           </div>
         </div>
         <CaseCard as="section" className="dns-case-summary" aria-labelledby="dns-summary" comment="intro">
-          <DnsHeading as="h2" id="dns-summary" hideNote />
+          <DnsHeading as="h2" id="dns-summary" />
           <p className="dns-summary-context">{renderCaseText(summary.context)}</p>
           <dl>
             <div><dt>Проблема</dt><dd>{renderCaseText(summary.problem)}</dd></div>
@@ -192,6 +197,7 @@ export function DnsCase({ jumpToHeading, renderScreenshot, scenarioMedia, rocket
           </div>
           <div className="dns-case-block" data-mascot-comment="comparison-search">
             <InterviewGallery label={research.framesTitle}>
+              {interviewMedia}
               {research.frames.map((figure) => renderFigure(figure))}
             </InterviewGallery>
           </div>
@@ -200,12 +206,8 @@ export function DnsCase({ jumpToHeading, renderScreenshot, scenarioMedia, rocket
           <div className="dns-case-block">
             <DnsHeading id="dns-competitors" />
             <p>{research.competitors.action}</p>
+            <p>{research.competitors.findings}</p>
             <p>{renderCaseText(research.competitors.conclusion)}</p>
-          </div>
-          <div className="dns-case-block">
-            <CaseCardList aria-label="Наблюдения по конкурентам">
-              {research.competitors.findings.map(renderFact)}
-            </CaseCardList>
           </div>
           <div className="dns-case-block">
             <InterviewGallery label={research.competitors.title}>
@@ -244,7 +246,7 @@ export function DnsCase({ jumpToHeading, renderScreenshot, scenarioMedia, rocket
               </div>
               <div className="dns-case-block" data-mascot-comment={decision.comment}>
                 <DnsComparison frames={decision.comparison} headingId={decision.id}
-                  highlightSpeech={decision.id === 'dns-return'} renderScreenshot={renderScreenshot} />
+                  highlightSpeech={decision.id === 'dns-return'} renderComparison={renderComparison} />
               </div>
               <CaseDecisionCopy hypothesisNumber={decision.hypothesis} hypothesis={(
                 <blockquote cite={test.journalSource}>
@@ -267,15 +269,12 @@ export function DnsCase({ jumpToHeading, renderScreenshot, scenarioMedia, rocket
                       {renderFigure(comparison.iteration.differencesFigure)}
                     </div>
                     <DnsComparison frames={comparison.iteration.frames} headingId="dns-comparison-iteration"
-                      sliderLabel="Разделитель «Было / Стало» для сравнения по наведению" renderScreenshot={renderScreenshot}
+                      sliderLabel="Разделитель «Было / Стало» для сравнения по наведению" renderComparison={renderComparison}
                       ground={groundCanvas} />
                     {rocketActor && <RocketShot target={toggleCaption} actor={rocketActor} ground={groundCanvas} />}
                   </section>
                   <section className="dns-case-block">
-                    <h4 className="dns-case-labeled-heading">
-                      <span>Результат</span>
-                      <span className="dns-case-heading-label">{comparison.iteration.label}</span>
-                    </h4>
+                    <h4>Результат</h4>
                     <CaseCardList layout="strip" aria-label="Результат раннего теста">
                       {renderFact(comparison.iteration.fact)}
                     </CaseCardList>
@@ -305,8 +304,7 @@ export function DnsCase({ jumpToHeading, renderScreenshot, scenarioMedia, rocket
           <p>{renderCaseText(test.conclusion)}</p>
           <CaseTestAccounting text={test.accounting} journalHref={test.journalSource} />
         </section>
-        <CaseSection as="h3" id="dns-next-test" sectionId="dns-reflection" title={reflection.title}
-          variant="labeled" note={reflectionNote}>
+        <CaseSection as="h3" id="dns-next-test" sectionId="dns-reflection" title={reflection.title} variant="labeled">
           <CaseCardList aria-label="Итоги проверки">
             {reflection.takeaways.map(({ detail, ...fact }) => renderFact({
               ...fact,

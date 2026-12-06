@@ -69,8 +69,9 @@ export function createFlight(source: HTMLElement, resizeImages = false) {
         return;
       }
       container.append(image);
-      const visibility = target.style.visibility;
-      target.style.visibility = 'hidden';
+      const conceal = target.contains(document.activeElement) ? 'opacity' : 'visibility';
+      const previous = target.style[conceal];
+      target.style[conceal] = conceal === 'opacity' ? '0' : 'hidden';
       const timing = { duration: 390, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'both' } as const;
       const animation = image.animate([
         {
@@ -97,7 +98,7 @@ export function createFlight(source: HTMLElement, resizeImages = false) {
 
       function cleanup() {
         image.remove();
-        target.style.visibility = visibility;
+        target.style[conceal] = previous;
         animation.cancel();
         imageResizes.forEach((resize) => resize?.cancel());
       }

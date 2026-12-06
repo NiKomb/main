@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type Ref, type RefObject, type TouchEvent } from 'react';
-import { flushSync } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { CaseContents, type CaseContentsItem } from '../components/CaseContents';
 import { CaseCoverGallery } from '../components/CaseCoverGallery';
 import { ContactButtons } from '../components/ContactButtons';
@@ -15,6 +15,8 @@ import dnsZoomArrow from '../data/screens/dns-zoom-arrow.png';
 import financePreview from '../data/screens/portfolio-finance-preview.webp';
 import { site } from '../data/site';
 import { viCase, viContents, viMascotComments } from '../data/vseinstrumentiCase';
+import { ComparisonDivider } from '../effects/comparison-divider/ComparisonDivider';
+import { createComparisonPosition } from '../effects/comparison-divider/use-comparison-position';
 import { replaceGallerySlide } from '../effects/gallery-slide/transition';
 import { Mascot, ViewportMascot } from '../effects/mascot/Mascot';
 import { CaseMascot } from '../effects/mascot/CaseMascot';
@@ -269,6 +271,22 @@ function CaseVideoTile({ video, videoRef, coverId, playback, onOpen }: {
   );
 }
 
+function InterviewVideoTile({ video, enabled, onOpen }: {
+  video: CaseVideo & { caption: string };
+  enabled: boolean;
+  onOpen: (trigger: HTMLButtonElement) => void;
+}) {
+  const [preview, setPreview] = useState<HTMLVideoElement | null>(null);
+  useCoverPlayback(preview, enabled);
+
+  return (
+    <figure className="dns-case-figure">
+      <CaseVideoTile video={video} videoRef={setPreview} onOpen={onOpen} />
+      <figcaption>{video.caption}</figcaption>
+    </figure>
+  );
+}
+
 function formatVideoTime(seconds: number) {
   const total = Math.floor(seconds);
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
@@ -332,30 +350,88 @@ function GalleryArrow({ direction, onMove }: { direction: -1 | 1; onMove: (direc
   );
 }
 
+const comparisonLabels = { before: 'Было', after: 'Стало' } as const;
+
+function screenshotAlt(image: ProjectImage) {
+  const layout = image.comparisonLabels;
+  return layout === 'before' || layout === 'after' ? `${comparisonLabels[layout]}. ${image.alt}` : image.alt;
+}
+
+function CaseScreenshotMedia({ image, expanded }: {
+  image: ProjectImage;
+  expanded?: boolean;
+}) {
+  const layout = image.comparisonLabels;
+  const portraitPreview = !image.previewCrop && image.height > image.width;
+  const attributes = screenshotAttributes(image);
+  return (
+    <span className="case-cover case-screenshot-media" {...attributes}
+      data-portrait-preview={portraitPreview ? '' : undefined}
+      data-fit-width-preview={portraitPreview && image.original ? '' : undefined}
+      data-expanded={expanded && image.previewCrop ? '' : undefined}>
+      <CaseScreenshotFrame image={{ ...image, alt: screenshotAlt(image) }} loading={expanded ? undefined : 'lazy'} />
+      {layout && (
+        <span className="case-comparison-labels" data-layout={layout} aria-hidden="true">
+          {layout !== 'after' && <span className="case-comparison-label" data-side="before">{comparisonLabels.before}</span>}
+          {layout !== 'before' && <span className="case-comparison-label" data-side="after">{comparisonLabels.after}</span>}
+        </span>
+      )}
+    </span>
+  );
+}
+
 function CaseScreenshot({ image, onOpen }: {
   image: ProjectImage;
   onOpen: (trigger: HTMLButtonElement) => void;
 }) {
-  const layout = image.comparisonLabels;
-  const labels = { before: 'Было', after: 'Стало' } as const;
-  const singleLabel = layout === 'before' || layout === 'after' ? labels[layout] : undefined;
-  const alt = singleLabel ? `${singleLabel}. ${image.alt}` : image.alt;
   return (
-    <button type="button" className="case-zoom-trigger case-screenshot" aria-label={`Увеличить: ${alt}`}
+    <button type="button" className="case-zoom-trigger case-screenshot" aria-label={`Увеличить: ${screenshotAlt(image)}`}
       data-mascot-surface="screen"
       data-original-src={image.original?.src} data-original-alt={image.original?.alt}
       onClick={(event) => onOpen(event.currentTarget)}>
-      <span className="case-cover case-screenshot-media" {...screenshotAttributes(image)}
-        data-portrait-preview={!image.previewCrop && image.height > image.width ? '' : undefined}>
-        <CaseScreenshotFrame image={singleLabel ? { ...image, alt } : image} loading="lazy" />
-        {layout && (
-          <span className="case-comparison-labels" data-layout={layout} aria-hidden="true">
-            {layout !== 'after' && <span className="case-comparison-label" data-side="before">{labels.before}</span>}
-            {layout !== 'before' && <span className="case-comparison-label" data-side="after">{labels.after}</span>}
-          </span>
-        )}
-      </span>
+      <CaseScreenshotMedia image={image} />
     </button>
+  );
+}
+
+type ComparisonMedia = {
+  frames: readonly [ProjectImage, ProjectImage];
+  sliderLabel?: string;
+  model: ReturnType<typeof createComparisonPosition>;
+};
+
+function CaseComparisonScreens({ comparison, zoomTrigger, highlightSpeech, paused }: {
+  comparison: ComparisonMedia;
+  zoomTrigger?: ReactNode;
+  highlightSpeech?: boolean;
+  paused?: boolean;
+}) {
+  const { frames: [before, after], model, sliderLabel } = comparison;
+  const frame = (image: ProjectImage, side: keyof typeof comparisonLabels) => (
+    <CaseScreenshotMedia image={{ ...image, alt: `${comparisonLabels[side]}. ${image.alt}`,
+      comparisonLabels: undefined, zoomArrows: undefined }} expanded={!zoomTrigger} />
+  );
+  return (
+    <ComparisonDivider model={model} sliderLabel={sliderLabel} highlightSpeech={highlightSpeech} paused={paused} zoomTrigger={zoomTrigger}
+      before={frame(before, 'before')} after={frame(after, 'after')} />
+  );
+}
+
+function CaseComparison({ frames, sliderLabel, highlightSpeech, expandedModel, register, onOpen }: Omit<ComparisonMedia, 'model'> & {
+  highlightSpeech?: boolean;
+  expandedModel?: ComparisonMedia['model'];
+  register: (trigger: HTMLButtonElement, comparison: ComparisonMedia) => void;
+  onOpen: (trigger: HTMLButtonElement) => void;
+}) {
+  const [model] = useState(createComparisonPosition);
+  const comparison = { frames, sliderLabel, model };
+
+  return (
+    <CaseComparisonScreens comparison={comparison} highlightSpeech={highlightSpeech} paused={expandedModel === model} zoomTrigger={(
+      <button type="button" className="case-zoom-trigger comparison-zoom-trigger" aria-label="Увеличить сравнение «Было / Стало»"
+        aria-haspopup="dialog"
+        ref={(trigger) => { if (trigger) register(trigger, comparison); }} onClick={(event) => onOpen(event.currentTarget)} />
+    )} />
   );
 }
 
@@ -391,8 +467,6 @@ function createMedia(source: HTMLElement) {
   const media = source.cloneNode(true) as HTMLElement;
   media.removeAttribute('data-cover');
   if (media.hasAttribute('data-preview-crop') || media.querySelector('.case-cover-strip')) media.dataset.expanded = '';
-  const comparison = source.closest('[data-side]')?.closest('[data-media-gallery]');
-  if (comparison?.querySelector('[data-arrow-gutter]')) media.dataset.arrowGutter = '';
   media.style.removeProperty('visibility');
   media.querySelector('img')?.removeAttribute('loading');
   const video = media.querySelector('video');
@@ -408,6 +482,7 @@ type Gallery = {
   index: number;
   origin: HTMLButtonElement;
   video: HTMLVideoElement | null;
+  comparison?: { media: ComparisonMedia; mount: HTMLElement };
 };
 
 export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTMLElement | null>; startupComplete: boolean }) {
@@ -427,6 +502,7 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
   const caseBack = useRef<HTMLAnchorElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const dialogContent = useRef<HTMLDivElement>(null);
+  const comparisonSlides = useRef(new WeakMap<HTMLButtonElement, ComparisonMedia>());
   const originalViewport = useRef<HTMLDivElement>(null);
   const originalTrigger = useRef<HTMLButtonElement>(null);
   const mediaTouch = useRef<(MediaTap & { id: number; onTile: boolean; scrollLeft: number; scrollLimit: number }) | null>(null);
@@ -689,17 +765,26 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
   function openMedia(trigger: HTMLButtonElement) {
     const viewer = dialog.current;
     const content = dialogContent.current;
-    const source = trigger.firstElementChild;
-    if (!viewer || !content || !(source instanceof HTMLElement)) return;
+    if (!viewer || !content || viewer.open) return;
+    const source = mediaSource(trigger);
+    if (!source) return;
     const slides = slidesInGallery(trigger);
     const index = slides.indexOf(trigger);
     if (index < 0) return;
+    const comparison = comparisonSlides.current.get(trigger);
     mediaTransition.current?.();
     const flight = createFlight(source, source.matches(resizeScreensOnZoom));
-    const media = createMedia(source);
+    const media = comparison ? document.createElement('div') : createMedia(source);
+    if (comparison) {
+      const [frame] = comparison.frames;
+      media.className = 'gallery-comparison';
+      media.style.setProperty('--screenshot-ratio', String(frame.width / frame.height));
+    }
     content.replaceChildren(media);
     const video = media.querySelector('video');
-    setGallery({ slides, index, origin: trigger, video });
+    const next = { slides, index, origin: trigger, video, comparison: comparison ? { media: comparison, mount: media } : undefined };
+    if (comparison) flushSync(() => setGallery(next));
+    else setGallery(next);
     viewer.showModal();
     content.focus({ preventScroll: true });
     const playVideo = () => void video?.play().catch(() => {});
@@ -728,6 +813,11 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
     void video?.play().catch(() => {});
   }
 
+  function mediaSource(trigger: HTMLButtonElement) {
+    const source = comparisonSlides.current.has(trigger) ? trigger.parentElement : trigger.firstElementChild;
+    if (source instanceof HTMLElement) return source;
+  }
+
   function saveGalleryPlaybackPosition() {
     if (!gallery?.video) return;
     const preview = gallery.slides[gallery.index].querySelector('video');
@@ -751,8 +841,8 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
     const content = dialogContent.current;
     if (!dialog.current?.open || !gallery || !content) return;
     mediaTransition.current?.();
-    const target = gallery.origin.firstElementChild;
-    if (!(target instanceof HTMLElement)) {
+    const target = mediaSource(gallery.origin);
+    if (!target) {
       dismissMedia();
       return;
     }
@@ -775,7 +865,8 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
     mediaTransition.current = undefined;
     const zoom = !heightZoom;
     flushSync(() => setHeightZoom(zoom));
-    content.scrollLeft = zoom ? (content.scrollWidth - content.clientWidth) / 2 : 0;
+    const position = (gallery.comparison?.media.model.read() ?? 50) / 100;
+    content.scrollLeft = zoom ? content.scrollWidth * position - content.clientWidth / 2 : 0;
   }
 
   function cancelMediaTouch() {
@@ -787,7 +878,7 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
     suppressMediaClick.current = false;
     const target = event.target;
     if (event.touches.length !== 1 || showingOriginal || !(target instanceof Element) ||
-      target.closest('.gallery-actions, .video-controls')) {
+      target.closest('.gallery-actions, .gallery-original-trigger, .video-controls, .comparison-control')) {
       cancelMediaTouch();
       return;
     }
@@ -896,7 +987,13 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
             <div className={detailedContents ? 'case-body dns-case-body' : 'case-body'} data-arrived={arrived}>
               {isDns ? (
                 <DnsCase jumpToHeading={jumpToHeading} rocketActor={arrived ? viewportMascot : undefined}
+                  interviewMedia={dnsCase.research.interviewVideos.map((video) => (
+                    <InterviewVideoTile key={video.src} video={video} enabled={arrived && !viewingMedia} onOpen={openMedia} />
+                  ))}
                   scenarioMedia={scenarioMedia}
+                  renderComparison={(options) => <CaseComparison {...options} onOpen={openMedia}
+                    expandedModel={gallery?.comparison?.media.model}
+                    register={(trigger, comparison) => comparisonSlides.current.set(trigger, comparison)} />}
                   renderScreenshot={(image) => <CaseScreenshot image={image} onOpen={openMedia} />} />
               ) : isVseinstrumenti ? (
                 <VseinstrumentiCase jumpToHeading={jumpToHeading} scenarioMedia={scenarioMedia}
@@ -1029,9 +1126,11 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
         onClick={(event) => { if (event.target === event.currentTarget) closeMedia(); }}>
         <div className="gallery-preview" inert={showingOriginal}>
           <div ref={dialogContent} className="gallery-media-full" tabIndex={-1} />
+          {gallery?.comparison && createPortal(<CaseComparisonScreens comparison={gallery.comparison.media} />,
+            gallery.comparison.mount)}
           {gallery?.video && <VideoControls video={gallery.video} placement="gallery" />}
           {original?.originalSrc && !showingOriginal && (
-            <button ref={originalTrigger} type="button" className="case-zoom-trigger gallery-original-trigger"
+            <button ref={originalTrigger} type="button" className="icon-tile gallery-original-trigger" {...iconTilePress}
               aria-label="Показать оригинал в масштабе 100%"
               aria-disabled={originalView === 'loading'}
               onClick={() => {
@@ -1047,11 +1146,8 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
             </button>
           )}
           <span className="gallery-original-status" role="status">
-            {original?.originalSrc && originalView === 'preview' && (
-              <span className="gallery-original-hint" aria-hidden="true">Нажмите, чтобы увеличить до 100%</span>
-            )}
             {originalView === 'loading' && 'Загрузка оригинала…'}
-            {originalView === 'error' && 'Не удалось загрузить оригинал. Нажмите, чтобы повторить'}
+            {originalView === 'error' && 'Не удалось загрузить оригинал. Нажмите на лупу, чтобы повторить'}
           </span>
         </div>
         {original?.originalSrc && (originalView === 'loading' || showingOriginal) && (

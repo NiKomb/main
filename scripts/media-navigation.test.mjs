@@ -18,20 +18,31 @@ test('a gallery keeps the order of its own screenshots and skips nested gallerie
   assert.deepEqual(slidesInGallery(nested), [nested]);
 });
 
-test('zoom groups separate strips and both comparison frames within their own section', () => {
-  const section = { querySelectorAll: () => [detail, before, after, iteration] };
-  const subsection = { querySelectorAll: () => [iteration] };
+test('a comparison and the screenshots in its section open in separate galleries', () => {
+  const section = { querySelectorAll: () => [detail, secondDetail, comparison, iteration, iterationComparison] };
+  const subsection = { querySelectorAll: () => [iteration, iterationComparison] };
   const strip = {};
-  const comparison = {};
-  const detail = { closest: (selector) => selector === '[data-media-section]' ? section : strip };
-  const before = { closest: (selector) => selector === '[data-media-section]' ? section : comparison };
-  const after = { closest: before.closest };
-  const iteration = { closest: (selector) => selector === '[data-media-section]' ? subsection : strip };
+  const comparisonTile = { querySelectorAll: () => [comparison] };
+  const iterationTile = { querySelectorAll: () => [iterationComparison] };
+  const screenshot = (scope) => ({ closest: (selector) => ({
+    '[data-media-section]': scope,
+    '[data-media-gallery]': strip,
+  })[selector] });
+  const comparisonTrigger = (scope, tile) => ({ closest: (selector) => ({
+    '[data-media-section]': scope,
+    '[data-media-gallery="separate"]': tile,
+  })[selector] });
+  const detail = screenshot(section);
+  const secondDetail = screenshot(section);
+  const comparison = comparisonTrigger(section, comparisonTile);
+  const iteration = screenshot(subsection);
+  const iterationComparison = comparisonTrigger(subsection, iterationTile);
 
-  assert.deepEqual(slidesInGallery(detail), [detail, before, after]);
-  assert.deepEqual(slidesInGallery(before), [detail, before, after]);
-  assert.deepEqual(slidesInGallery(after), [detail, before, after]);
+  assert.deepEqual(slidesInGallery(detail), [detail, secondDetail]);
+  assert.deepEqual(slidesInGallery(secondDetail), [detail, secondDetail]);
+  assert.deepEqual(slidesInGallery(comparison), [comparison]);
   assert.deepEqual(slidesInGallery(iteration), [iteration]);
+  assert.deepEqual(slidesInGallery(iterationComparison), [iterationComparison]);
 });
 
 test('slide navigation wraps at both ends', () => {

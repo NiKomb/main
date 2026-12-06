@@ -7,6 +7,12 @@ import sessionCheck from './screens/dns-session-check.webp';
 import sessionSave from './screens/dns-session-save.webp';
 import interviewEvidence from './screens/dns-interview-evidence.webp';
 import interviewEvidenceFull from './screens/dns-interview-evidence-full.webp';
+import interviewComparison from './screens/dns-interview-comparison.mp4';
+import interviewComparisonPoster from './screens/dns-interview-comparison.webp';
+import interviewMemory from './screens/dns-interview-memory.mp4';
+import interviewMemoryPoster from './screens/dns-interview-memory.webp';
+import interviewComparisonList from './screens/dns-interview-comparison-list.mp4';
+import interviewComparisonListPoster from './screens/dns-interview-comparison-list.webp';
 import prioritizationEvidenceFull from './screens/dns-prioritization-evidence-full.webp';
 import competitorCitilink from './screens/dns-competitor-citilink.webp';
 import competitorRegard from './screens/dns-competitor-regard.webp';
@@ -64,7 +70,7 @@ export const dnsCase = {
   subtitle: '**50%** открыли сравнение деталей и **88%** после обзоров продолжили сборку',
   role: 'Изучил, как покупатели выбирают комплектующие, спроектировал изменения в конфигураторе и проверил их с пользователями',
   status: 'Рабочая демоверсия',
-  decisionsTitle: 'проектирование',
+  decisionsTitle: 'Проектирование',
   summary: {
     title: 'Контекст',
     context: 'В конфигураторе DNS покупатель открывает **каталог**, чтобы добавить или заменить деталь в сборке ПК. Из совместимых моделей он выбирает ту, что подходит под его задачу и бюджет',
@@ -72,7 +78,7 @@ export const dnsCase = {
     solution: 'Вынес **кнопку сравнения** к **фильтрам**, показал **обзоры Клуба DNS** над списком товаров и добавил в обзоры **возврат к текущей сборке**',
   },
   research: {
-    title: 'исследование',
+    title: 'Исследование',
     discussionsTitle: 'Кабинетное исследование',
     discussionAction: 'Проверил открытые чаты в Telegram и ветки Клуба DNS. Разобрал переписку в чате канала Happy PC за год и посчитал обсуждения по уникальным сборкам',
     discussionConclusion: 'В переписке **сравнивали модели и искали тесты**, которых не хватало для выбора. Эти две задачи выбрал для проверки на интервью и в тестах',
@@ -103,9 +109,9 @@ export const dnsCase = {
       },
     ],
     auditConclusion: 'В DNS характеристики сверяют в отдельной таблице, а **результаты тестов ищут в обзорах**. В прототипе я вынес вход в сравнение и ссылки на обзоры ближе к товарам, а из обзора сделал возврат к текущей сборке',
-    interviewTitle: 'Интервью и юзабилити‑задание',
-    interviewAction: 'Провёл шесть интервью и посмотрел несколько стримов с подбором деталей в конфигураторе DNS. Участники рассказали, на что смотрят при выборе, поделились пожеланиями и вспомнили, как подбирали детали в последний раз',
-    interviewConclusion: 'Участникам было **трудно найти таблицу сравнения** и понять, какие результаты тестов помогут выбрать деталь',
+    interviewTitle: 'Интервью',
+    interviewAction: 'Провёл шесть интервью и посмотрел несколько стримов с подбором деталей в конфигураторе DNS. На интервью рассказывали, на что смотрят при выборе, делились пожеланиями и вспоминали, как подбирали детали в последний раз',
+    interviewConclusion: 'Было **трудно найти таблицу сравнения** и понять, какие результаты тестов помогут выбрать деталь',
     interviewPrompt: 'На нескольких интервью просил сравнить детали. Если за минуту таблицу не находили, спрашивал, где искали и чего не хватало для выбора. Отдельно посмотрел запись подбора деталей профессиональным сборщиком',
     interviewFindings: [
       {
@@ -131,68 +137,84 @@ export const dnsCase = {
     interviewQuotes: [
       {
         title: 'Сравнение видеокарт',
-        detail: 'Участник хотел понять, с какой видеокартой игра пойдёт лучше',
+        detail: 'Вопрос был в том, как игра будет работать на разных видеокартах',
         quote: '«Я не знаю что мне даст больший выхлоп в игре: турбочастота либо число текстурных блоков. **Цифры красивые, но вывод я сделать не могу**»',
       },
       {
         title: 'Выбор процессора',
-        detail: 'Участники спрашивали о потреблении под нагрузкой, 3D V-Cache и расчёте оценки',
+        detail: 'Спрашивали о потреблении под нагрузкой, 3D V-Cache и расчёте оценки',
         quote: '«Вот есть у них разница такая, а что это за разница, **мне надо идти искать на другом сайте**. Ладно.»',
       },
       {
         title: 'Возврат к сборке',
-        detail: 'В таблице сравнения участник нажал «В корзину» у видеокарты',
+        detail: 'Один из собеседников нажал «В корзину» у видеокарты в таблице сравнения',
         quote: '«А подожди, а почему она просто добавилась в корзину? **Отсюда я в конструктор интересно могу вернуться?**»',
-        followUp: 'Другой участник вернулся в конфигуратор и добавил видеокарту из каталога',
+        followUp: 'Другой вернулся в конфигуратор и добавил видеокарту из каталога',
       },
     ],
-    framesTitle: 'Материалы интервью и кадры подбора деталей',
-    frames: [
+    framesTitle: 'Видеозаписи интервью и скриншоты',
+    interviewVideos: [
       {
-        src: interviewEvidence, width: 3110, height: 774, showFull: true,
-        alt: 'Таблица с заданиями и цитатами из шести интервью и отдельного подбора деталей сборщиком',
-        caption: 'Условия заданий, профили и реплики из шести интервью и отдельного прохода сборщика',
-        original: { src: interviewEvidenceFull, alt: 'Полная таблица с заданиями и цитатами из интервью' },
+        src: interviewComparison,
+        poster: interviewComparisonPoster,
+        title: 'Поиск сравнения в каталоге видеокарт',
+        caption: '«Сравнить» сначала искали в фильтрах. Отметку в карточке видеокарты долго не замечали',
       },
+      {
+        src: interviewMemory,
+        poster: interviewMemoryPoster,
+        title: 'Выбор оперативной памяти',
+        caption: 'Карточку памяти открыли в отдельной вкладке, чтобы посмотреть отзывы и аналоги',
+      },
+      {
+        src: interviewComparisonList,
+        poster: interviewComparisonListPoster,
+        title: 'Работа со списком сравнения',
+        caption: 'Видеокарту хотели добавить в сборку. Кнопка в таблице отправила её в корзину',
+      },
+    ],
+    frames: [
       {
         src: researchCatalog, width: 1427, height: 922, showFull: true, roundedCorners: 6, cropInset: 2,
         alt: 'Каталог процессоров Ryzen с отметкой «Сравнить» под названиями моделей',
-        caption: 'Отметка «Сравнить» находится в карточке модели',
+        caption: 'В каталоге процессоров отметка «Сравнить» терялась рядом с рейтингом и отзывами',
       },
       {
         src: sessionCheck, width: 1377, height: 960, showFull: true, roundedCorners: 6, cropInset: 2,
         alt: 'Конфигуратор со списком выбранных деталей и состоянием совместимости',
-        caption: 'На экране сборки видны цены деталей и статус совместимости',
+        caption: 'По статусу «Несовместимо» было непонятно, почему не подходит память',
       },
       {
         src: sessionGpu, width: 1909, height: 1234, showFull: true, roundedCorners: 6, cropInset: 2,
         alt: 'Каталог видеокарт DNS с фильтрами, характеристиками и ценами',
-        caption: 'Выбор видеокарты. Характеристики и цены видны в списке моделей',
+        caption: 'По характеристикам было сложно понять, с какой видеокартой игра пойдёт плавнее',
       },
       {
         src: sessionMotherboard, width: 1906, height: 899, showFull: true, roundedCorners: 6, cropInset: 2,
         alt: 'Список материнских плат с включённым фильтром совместимости',
-        caption: 'Выбор материнской платы. Фильтр сужает список до совместимых моделей',
+        caption: 'Фильтр сузил выбор материнских плат. Число слотов M.2 проверяли отдельно',
       },
       {
         src: sessionCase, width: 1338, height: 926, showFull: true, roundedCorners: 6, cropInset: 2,
         alt: 'Карточка корпуса DeepCool с фотографией, характеристиками и ценой',
-        caption: 'Выбор корпуса. Отдельная карточка показывает фотографии и подробности модели',
+        caption: 'Чтобы перепроверить габариты, пришлось вернуться в карточку корпуса',
       },
       {
         src: sessionSave, width: 1499, height: 924, showFull: true, roundedCorners: 6, cropInset: 2,
         alt: 'Собранный список комплектующих и кнопка «Сохранить» справа',
-        caption: 'Состав и сохранение. Действие «Сохранить» находится справа от списка деталей',
+        caption: 'После выбора всех деталей сборку не всегда сохраняли',
+      },
+      {
+        src: interviewEvidence, width: 960, height: 1976, showFull: true,
+        alt: 'Таблица с заданиями и цитатами из шести интервью и отдельного подбора деталей сборщиком',
+        caption: 'На интервью было трудно понять, какие тесты помогут выбрать деталь',
+        original: { src: interviewEvidenceFull, alt: 'Полная таблица с заданиями и цитатами из интервью' },
       },
     ],
     competitors: {
       title: 'Конкурентный анализ',
       action: 'Посмотрел, что видно при выборе детали в трёх конфигураторах ПК',
-      findings: [
-        { title: 'Ситилинк', detail: 'Клубная цена видна сразу при выборе детали' },
-        { title: 'Регард', detail: 'Поиск по точной модели и активные фильтры помогают уточнить список товаров' },
-        { title: 'X-core.by', detail: 'Рядом с подбором видны общая цена, прогресс сборки и результаты проверки совместимости' },
-      ],
+      findings: 'В Ситилинке сразу видна клубная цена. В Регарде можно найти модель по названию и сузить список фильтрами. В X-core.by видно, сколько стоит сборка, что уже выбрано и подходят ли детали друг к другу',
       conclusion: 'В каждом конфигураторе часть данных для решения видна прямо во время подбора. Для DNS я взял тот же принцип. **Кнопка сравнения и обзоры должны быть рядом со списком деталей**, где человек решает, что добавить в сборку',
       frames: [
         {
@@ -219,7 +241,7 @@ export const dnsCase = {
     },
   },
   test: {
-    title: 'немодерируемый UX-тест',
+    title: 'Немодерируемый UX-тест',
     action: 'Дал участникам задание самостоятельно подобрать пять комплектующих и сохранить сборку. Все проходили одну версию рабочего веб‑прототипа',
     comparison: comparisonResult,
     counts: testCounts,
@@ -229,7 +251,7 @@ export const dnsCase = {
       { value: ratio(testCounts.assembled, testCounts.started), label: 'Подобрали все пять комплектующих' },
       { value: ratio(testCounts.saved, testCounts.started), label: 'Сохранили полную сборку', comment: 'builds-saved', highlight: true },
     ],
-    conclusion: `**В ${testCounts.assembled - testCounts.saved} прохождениях все детали подобрали, но сборку не сохранили**. В следующем тесте отдельно посмотрю, что происходит после выбора последней детали. Чтобы понять, стало ли проще найти сравнение, нужен сопоставимый замер в исходном интерфейсе`,
+    conclusion: `**В ${testCounts.assembled - testCounts.saved} прохождениях все детали подобрали, но сборку не сохранили**. В следующем тесте отдельно посмотрю, что происходит после выбора последней детали. В исходном интерфейсе ещё нужно замерить, как часто покупатели находят сравнение и сколько времени на это уходит`,
     journalSource: 'https://nikomb.github.io/dns-prototype/journal/?task=task-3',
   },
   reflection: {
@@ -265,7 +287,7 @@ export const dnsCase = {
           { x: 3309, y: 840, rotation: 180, mirrored: true },
         ],
         alt: 'Процессоры отмечены оранжевой иконкой сравнения рядом с избранным в карточках. У фильтров виден счётчик «2»',
-        caption: 'Те же модели отмечены. Кнопка со счётчиком «2» рядом с фильтрами открывает таблицу',
+        caption: 'Покупатель отмечает два процессора в списке и нажимает кнопку со счётчиком «2», чтобы сравнить их',
       },
     ] as const,
     detailFrames: [
@@ -284,7 +306,7 @@ export const dnsCase = {
           ],
         },
         alt: 'Две карточки Ryzen 7 7800X3D. Сверху старая карточка с чекбоксом «Сравнить», снизу новая с иконкой сравнения рядом с избранным',
-        caption: 'Чекбокс «Сравнить» заменили иконкой рядом с избранным',
+        caption: 'Поставил иконку сравнения рядом с избранным, чтобы покупатель мог отмечать подходящие модели прямо в списке товаров',
       },
       {
         src: filterPanelComparison, width: 1692, height: 2400, showFull: true, label: 'Панель фильтров',
@@ -298,12 +320,11 @@ export const dnsCase = {
           ],
         },
         alt: 'Старая панель с полем поиска и новая панель с кнопкой сравнения и счётчиком рядом с поиском. В зуме старая слева, новая справа',
-        caption: 'Справа от поиска появилась кнопка сравнения. Счётчик на ней показывает, сколько товаров отмечено',
+        caption: 'Вынес кнопку сравнения к поиску, чтобы открыть таблицу прямо из каталога. Счётчик показывает, сколько деталей отмечено',
       },
     ] satisfies readonly CaseFigure[],
     iteration: {
       title: 'Почему убрал сравнение по наведению',
-      label: 'Ранняя итерация',
       shotComment: 'Пятеро сравнивали детали ещё раз. Никто из них не включил этот режим. Поэтому я оставил сравнение в таблице',
       fact: {
         title: '0 из 5 включили режим',
@@ -322,11 +343,11 @@ export const dnsCase = {
         {
           src: hoverModalWithoutSwitch, width: 4140, height: 2430, label: 'Стало',
           alt: 'Тот же каталог без переключателя сравнения по наведению, с обычными характеристиками в карточке Ryzen 7 5700X',
-          caption: 'Переключатель убран. Карточка Ryzen 7 5700X показывает обычные характеристики',
+          caption: 'Переключатель убран. Карточка показывает характеристики самого Ryzen 7 5700X',
         },
       ] as const,
       toggleFigure: {
-        src: hoverTogglePanels, width: 3120, height: 1080, showFull: true,
+        src: hoverTogglePanels, width: 3120, height: 1080, showFull: true, label: 'Переключатель сравнения',
         previewCrop: {
           top: 568, height: 244, horizontal: { left: 1022, width: 929 },
           contextMask: [
@@ -335,19 +356,18 @@ export const dnsCase = {
           ],
         },
         alt: 'Сверху панель с выключенным переключателем «Различия при наведении», снизу панель с активным переключателем «Сравнение с AMD Ryzen 7 9800X3D»',
-        caption: 'При повторном входе в категорию режим можно было включить переключателем. В подписи было видно, с какой деталью из сборки сравниваются модели',
+        caption: 'В ранней версии добавил переключатель, чтобы сравнить новую модель с деталью из сборки. В подписи было видно, с какой именно',
       },
       differencesFigure: {
-        src: hoverCardDifferences, width: 2464, height: 584,
+        src: hoverCardDifferences, width: 2464, height: 584, label: 'Различия при наведении',
         previewCrop: { top: 32, height: 520, horizontal: { left: 500, width: 1000 } },
         alt: 'Карточка AMD Ryzen 7 5700X с блоком «Различие» и характеристиками AMD Ryzen 7 9800X3D',
-        caption: 'При наведении карточка показывала, чем процессор отличается от уже выбранного',
+        caption: 'При наведении карточка показывала, чем модель отличается от уже выбранной. Так можно было понять, что изменится при замене',
       },
     },
   },
   scenario: {
     label: 'Сценарий',
-    title: 'Выбор процессора',
     action: 'Покупатель открывает обзор из каталога и возвращается к подбору',
     result: 'Добавляет Ryzen 7 7800X3D в сборку и переходит к выбору материнской платы',
     video: {
@@ -386,22 +406,22 @@ export const dnsDecisions: readonly Decision[] = [
     detailFrames: [
       ...dnsCase.comparison.detailFrames,
       {
-        src: compareTable, width: 2760, height: 2044,
+        src: compareTable, width: 2760, height: 2044, label: 'Таблица сравнения',
         previewCrop: {
           top: 40, height: 760, horizontal: { left: 40, width: 1680 },
           contextMask: [{ left: 40, top: 40, width: 1680, height: 760, radius: 28 }],
         },
         alt: 'Таблица сравнения Ryzen 7 7800X3D, 9800X3D и 9700X в режиме «Только различия»',
-        caption: 'Перед выбором детали для сборки здесь можно сверить цены и отличия в характеристиках отмеченных моделей',
+        caption: 'Добавил таблицу сравнения. В ней можно сверить цены и характеристики отмеченных деталей',
       },
       {
-        src: compareTableExpanded, width: 2760, height: 2044,
+        src: compareTableExpanded, width: 2760, height: 2044, label: 'Добавление модели',
         previewCrop: {
           top: 536, height: 552, horizontal: { left: 40, width: 1680 },
           contextMask: [{ left: 40, top: 536, width: 1680, height: 552, radius: 28 }],
         },
         alt: 'Таблица сравнения процессоров с раскрытой лентой «Добавить». Под выбранными моделями видны другие процессоры с ценами',
-        caption: 'Кнопка «Добавить» раскрывает ленту моделей с ценами. Нажатие на «+» в карточке добавляет модель в сравнение',
+        caption: 'По кнопке «Добавить» открывается список моделей с ценами. Нажатие на «+» добавляет ещё одну модель прямо в сравнение',
       },
     ],
     comparison: dnsCase.comparison.frames,
@@ -434,13 +454,13 @@ export const dnsDecisions: readonly Decision[] = [
         zoomArrows: [{ x: 196, y: 215, rotation: 90, mirrored: true }],
         previewCrop: { top: 0, height: 1200 },
         alt: 'Сверху широкая панель сборки, снизу компактная над результатами тестирования. В обеих слева есть кнопка «В конфигуратор»',
-        caption: 'Сверху — панель при открытии статьи. Снизу — компактная панель, которая остаётся над текстом при прокрутке',
+        caption: 'Закрепил над текстом панель с деталями и общей ценой, чтобы покупатель видел свою сборку, пока читает обзор',
       },
       {
         src: quickChoice, width: 2052, height: 876, showFull: true, label: 'Выбор прямо в сборке',
         previewCrop: { top: 0, height: 876, horizontal: { left: 414, width: 1638 } },
         alt: 'Строка «Процессор» на всю ширину сборки. Сверху лента свёрнута, снизу раскрыта и показывает модели с ценами',
-        caption: 'Сверху — свёрнутая строка. Снизу — модели с ценами после нажатия на стрелку рядом с «Добавить»',
+        caption: 'Стрелка рядом с «Добавить» раскрывает список моделей с ценами. Так можно выбрать деталь прямо в сборке',
       },
     ],
     comparison: [
@@ -454,7 +474,7 @@ export const dnsDecisions: readonly Decision[] = [
         zoomArrows: [{ x: 534, y: 169, rotation: 180, mirrored: true }],
         alt: 'Над результатами тестирования закреплена панель с выбранным процессором, суммой и кнопкой «В конфигуратор»',
         comment: 'return-caption',
-        caption: 'При прокрутке панель остаётся видна. Кнопка «В конфигуратор» возвращает к текущей сборке',
+        caption: 'Оставил кнопку «В конфигуратор» на виду при прокрутке, чтобы после обзора покупатель мог вернуться к той же сборке и продолжить выбор',
       },
     ],
   },
@@ -462,7 +482,7 @@ export const dnsDecisions: readonly Decision[] = [
     id: 'dns-articles',
     contentsLabel: 'Обзоры деталей',
     hypothesis: testHypotheses.recommendation,
-    hypothesisText: ['Если при выборе или сравнении ', 'показать подходящие материалы Клуба, объясняющие различия и условия тестов', ', пользователю будет легче обосновать выбор между вариантами.'],
+    hypothesisText: ['Если при выборе или сравнении ', 'показать подходящие материалы Клуба, объясняющие различия и условия тестов', ', покупатель сможет опереться на результаты тестов при выборе детали.'],
     comment: 'article-skipped',
     solution: 'Показал над товарами **обзоры Клуба DNS**. **Метка на обложке** связывает статью с моделью в каталоге',
     metrics: [
@@ -482,24 +502,24 @@ export const dnsDecisions: readonly Decision[] = [
     ],
     detailFrames: [
       {
-        src: catalogArticlesDetail, width: 2328, height: 1560,
+        src: catalogArticlesDetail, width: 2328, height: 1560, label: 'Метки на обложках',
         zoomArrows: [{ x: 2336, y: 787 }],
         previewCrop: {
           top: 516, height: 464, horizontal: { left: 1140, width: 1040 },
           contextMask: [{ left: 640, top: 516, width: 1648, height: 464 }],
         },
         alt: 'Три обзора процессоров с оранжевыми метками моделей между фильтрами и выдачей каталога',
-        caption: 'Метки на обложках показывают, о каких процессорах рассказывают обзоры над выдачей',
+        caption: 'Указал модели процессоров на обложках. По названию можно выбрать обзор нужной модели',
       },
       {
-        src: buildRecommendedArticles, width: 2760, height: 1956, showFull: true,
+        src: buildRecommendedArticles, width: 2760, height: 1956, showFull: true, label: 'Статьи рядом со сборкой',
         zoomArrows: [{ x: 2781, y: 588 }],
         previewCrop: {
           top: 422, height: 480, horizontal: { left: 2060, width: 700 },
           contextMask: [{ left: 2060, top: 422, width: 700, height: 1534 }],
         },
         alt: 'Слева панель сборки ПК, справа подсказки и три статьи Клуба DNS о выборе комплектующих',
-        caption: 'Если по выбранным деталям нет подходящих обзоров, справа от сборки показываются общие материалы по выбору комплектующих',
+        caption: 'Если обзора нужной детали нет, рядом со сборкой показываю статьи о том, на что смотреть при выборе',
       },
     ],
     comparison: [
@@ -512,28 +532,27 @@ export const dnsDecisions: readonly Decision[] = [
         src: catalogArticlesAfter, width: 2048, height: 1152, label: 'Стало',
         zoomArrows: [{ x: 2056, y: 580 }],
         alt: 'Над списком процессоров появилась лента обзоров Клуба DNS с оранжевыми метками моделей',
-        caption: 'Над товарами появилась лента обзоров. Метка «AMD Ryzen 7 9800X3D» связывает обзор с моделью в выдаче',
+        caption: 'Поставил обзоры Клуба DNS над списком товаров, чтобы покупатель мог посмотреть тесты до выбора детали',
       },
     ],
   },
 ];
 
 export const dnsContents = [
-  { id: 'dns-summary', label: dnsCase.summary.title, note: 'Проблема и решение' },
+  { id: 'dns-summary', label: dnsCase.summary.title },
   { id: 'dns-desk-research', label: dnsCase.research.discussionsTitle, divider: dnsCase.research.title },
-  { id: 'dns-audit', label: dnsCase.research.auditTitle, note: 'выбора детали' },
+  { id: 'dns-audit', label: dnsCase.research.auditTitle },
   { id: 'dns-interview-task', label: dnsCase.research.interviewTitle },
-  { id: 'dns-competitors', label: 'Конкуренты', note: 'Три конфигуратора' },
-  { id: 'dns-prioritization', label: 'Отбор гипотез', note: 'Что вошло в прототип' },
-  ...dnsDecisions.map(({ id, contentsLabel, hypothesis }, index) => ({
+  { id: 'dns-competitors', label: 'Конкуренты' },
+  { id: 'dns-prioritization', label: 'Отбор гипотез' },
+  ...dnsDecisions.map(({ id, contentsLabel }, index) => ({
     id,
     label: contentsLabel,
-    note: `Гипотеза ${hypothesis}`,
     divider: index === 0 ? dnsCase.decisionsTitle : undefined,
   })),
-  { id: 'dns-scenario', label: dnsCase.scenario.label, note: dnsCase.scenario.title, divider: dnsCase.test.title },
-  { id: 'dns-test-overview', label: 'UX‑тест', note: `${testCounts.started} прохождений веб‑прототипа` },
-  { id: 'dns-next-test', label: dnsCase.reflection.title, note: 'Что понял по итогам', divider: null },
+  { id: 'dns-scenario', label: dnsCase.scenario.label, divider: dnsCase.test.title },
+  { id: 'dns-test-overview', label: 'UX‑тест' },
+  { id: 'dns-next-test', label: dnsCase.reflection.title, divider: null },
 ];
 
 export const dnsMascotComments: Readonly<Record<string, string>> = {

@@ -1,16 +1,26 @@
 .comparison-tile {
-  --comparison-handle-size: 44px;
-  --comparison-edge: calc(var(--comparison-handle-size) / 2 + 4px);
-  --comparison-position: calc(100% * var(--comparison-progress));
+  --comparison-handle-width: 36px;
+  --comparison-handle-height: 48px;
+  --comparison-thumb-width: 44px;
+  --comparison-edge: calc(var(--comparison-handle-width) / 2 + 4px);
+  --comparison-progress: .5;
   --cover: var(--color-cover-matte);
   container-type: inline-size;
   isolation: isolate;
 }
 .comparison-frame { position: absolute; inset: 0; }
-.comparison-frame[data-side="before"] { clip-path: inset(0 calc(100% - var(--comparison-position)) 0 0); }
-.comparison-frame[data-side="after"] { clip-path: inset(0 0 0 var(--comparison-position)); }
-.comparison-frame button:focus-visible { outline-offset: -3px; }
-.comparison-tile > :is(.comparison-control, .comparison-handle) {
+.comparison-frame[data-side="before"] {
+  --comparison-shift: calc(100% * (1 - var(--comparison-progress)));
+  overflow: clip;
+  transform: translateX(calc(-1 * var(--comparison-shift)));
+}
+.comparison-frame[data-side="after"] { z-index: -1; }
+.comparison-frame > .case-screenshot-media { width: 100%; height: 100%; }
+/* Move the crop window while keeping the screenshot aligned with the background. */
+.comparison-frame[data-side="before"] > .case-screenshot-media { transform: translateX(var(--comparison-shift)); }
+.comparison-zoom-trigger { position: absolute; inset: 0; }
+.comparison-zoom-trigger:focus-visible { outline-offset: -3px; }
+.comparison-tile > :is(.comparison-control, .comparison-handle, .comparison-divider) {
   --comparison-thumb-x: calc(100cqi * var(--comparison-progress));
   --comparison-handle-x: clamp(var(--comparison-edge), var(--comparison-thumb-x), calc(100cqi - var(--comparison-edge)));
 }
@@ -18,9 +28,9 @@
   position: absolute;
   z-index: 1;
   top: 50%;
-  left: calc(var(--comparison-handle-size) / -2);
-  width: calc(100% + var(--comparison-handle-size));
-  height: var(--comparison-handle-size);
+  left: calc(var(--comparison-thumb-width) / -2);
+  width: calc(100% + var(--comparison-thumb-width));
+  height: var(--comparison-handle-height);
   margin: 0;
   padding: 0;
   border: 0;
@@ -34,16 +44,16 @@
   --comparison-thumb-offset: calc(var(--comparison-handle-x) - var(--comparison-thumb-x));
 }
 .comparison-control::-webkit-slider-thumb {
-  width: var(--comparison-handle-size);
-  height: var(--comparison-handle-size);
+  width: var(--comparison-thumb-width);
+  height: var(--comparison-handle-height);
   border: 0;
   appearance: none;
   pointer-events: auto;
   transform: translateX(var(--comparison-thumb-offset));
 }
 .comparison-control::-moz-range-thumb {
-  width: var(--comparison-handle-size);
-  height: var(--comparison-handle-size);
+  width: var(--comparison-thumb-width);
+  height: var(--comparison-handle-height);
   border: 0;
   pointer-events: auto;
   transform: translateX(var(--comparison-thumb-offset));
@@ -53,32 +63,53 @@
   z-index: 2;
   pointer-events: none;
   top: 50%;
-  left: var(--comparison-handle-x);
-  display: grid;
-  grid-auto-flow: column;
-  place-content: center;
-  align-items: center;
-  gap: var(--space-6);
-  width: var(--comparison-handle-size);
-  height: 36px;
-  transform: translate(-50%, -50%);
+  left: 0;
+  width: var(--comparison-handle-width);
+  height: var(--comparison-handle-height);
+  transform: translate(calc(var(--comparison-handle-x) - 50%), -50%);
 }
 .comparison-control:focus-visible ~ .comparison-handle {
   outline: 2px solid var(--color-headers);
   outline-offset: var(--space-2);
 }
 .comparison-divider {
+  --comparison-line-width: calc(2 * var(--pixel-step));
+  --comparison-line-color: #fff;
   position: absolute;
   z-index: 2;
   inset-block: 0;
-  left: var(--comparison-position);
-  inline-size: var(--pixel-step);
-  background: var(--color-background);
-  transform: translateX(-50%);
+  left: 0;
+  inline-size: var(--comparison-line-width);
+  background: var(--comparison-line-color);
+  transform: translateX(calc(var(--comparison-thumb-x) - 50%));
   pointer-events: none;
 }
 
+.comparison-tile:has(.comparison-control:is(:focus, [data-touch-pressed]))
+  :is(.comparison-frame[data-side="before"], .comparison-frame[data-side="before"] > .case-screenshot-media,
+    .comparison-divider, .comparison-handle) {
+  will-change: transform;
+}
+
 @media (forced-colors: none) {
+  .comparison-divider::after {
+    --fade-outer: color-mix(in srgb, var(--cover) 15%, transparent);
+    --fade-inner: color-mix(in srgb, var(--cover) 90%, transparent);
+    --line-start: calc(50% - var(--comparison-line-width) / 2);
+    --line-end: calc(50% + var(--comparison-line-width) / 2);
+    position: absolute;
+    inset-block: 0;
+    left: 50%;
+    inline-size: clamp(48px, 8cqi, 120px);
+    translate: -50% 0;
+    background: linear-gradient(to right,
+      transparent, var(--fade-outer) 16%, var(--fade-inner) 36%,
+      var(--cover) var(--line-start), var(--comparison-line-color) var(--line-start) var(--line-end), var(--cover) var(--line-end),
+      var(--fade-inner) 64%, var(--fade-outer) 84%, transparent
+    );
+    content: "";
+  }
+
   .comparison-divider::before {
     --comparison-core-color: var(--case-accent, var(--color-accent));
     position: absolute;

@@ -17,8 +17,8 @@ export const viCase = {
   },
   role: 'Разобрал, где покупатели узнают условия доставки тяжёлых товаров. Спроектировал и собрал веб‑прототип, провёл UX‑тест и уточнил подсказки по его итогам',
   status: 'Рабочий веб‑прототип',
-  researchTitle: 'исследование',
-  decisionsTitle: 'проектирование',
+  researchTitle: 'Исследование',
+  decisionsTitle: 'Проектирование',
   reviews: {
     introduction: 'Сначала разобрал пять отзывов о доставке тяжёлых заказов. Хотел понять, можно ли ещё до оформления узнать, когда привезут заказ, **кто его разгрузит** и сколько это будет стоить',
     findings: [
@@ -61,7 +61,7 @@ export const viCase = {
     result: 'Покупатель отправляет запрос на согласование доставки через ТК. Цену, срок, разгрузку и подъём ещё предстоит согласовать',
   },
   test: {
-    title: 'немодерируемый UX‑тест',
+    title: 'Немодерируемый UX‑тест',
     date: '7 ноября 2026',
     runs: 7,
     success: 4,
@@ -107,15 +107,15 @@ type Decision = {
 
 const pickupRestricted: CaseFigure = {
   ...viPickupScreen,
-  label: 'Самовывоз недоступен',
-  caption: 'Для тяжёлого товара видны ограничение и доступные альтернативы',
+  label: 'Ограничение самовывоза',
+  caption: 'Показал, что в пункте выдачи можно забрать товар весом до 35 кг. Для тяжёлого товара предложил курьера или транспортную компанию',
 };
 
 const courierSelected: CaseFigure = {
   ...viCourierScreen,
   previewCrop: { top: 230, height: 735 },
   label: 'Выбран курьер',
-  caption: 'Можно указать адрес и проверить условия получения заказа',
+  caption: 'Добавил строку «Поднять на этаж», чтобы покупатель мог проверить подъём до оформления заказа',
 };
 
 const carrierQuote: CaseFigure = {
@@ -123,7 +123,7 @@ const carrierQuote: CaseFigure = {
   previewCrop: { top: 940, height: 840 },
   label: 'Запрос расчёта',
   alt: 'Пояснение о согласовании цены и срока, стоимость товаров и кнопка «Запросить расчёт»',
-  caption: 'Видны цена товаров и кнопка «Запросить расчёт». После теста пояснил, что с покупателем свяжутся',
+  caption: 'Показал цену товаров отдельно и добавил кнопку «Запросить расчёт», чтобы покупатель мог узнать цену доставки до подтверждения заказа',
 };
 
 const comparisonArrowX = viMobileScreen.width + 9;
@@ -149,6 +149,7 @@ export const viDecisions: readonly Decision[] = [
       },
       {
         ...pickupRestricted,
+        label: 'Стало',
         zoomArrows: [{ x: comparisonArrowX, y: 919 }],
         comment: 'pickup-solution',
       },
@@ -180,23 +181,23 @@ export const viDecisions: readonly Decision[] = [
         caption: 'Чтобы узнать условия подъёма, нужно открыть отдельную ссылку',
       },
       {
-        ...viCourierLiftScreen, label: 'Подъём доступен',
+        ...viCourierLiftScreen, label: 'Стало',
         zoomArrows: [{ x: comparisonArrowX, y: 871, mirrored: true }],
-        caption: 'В сводке виден подъём на второй этаж на лифте и доплата 150 ₽',
+        caption: 'Показал этаж, способ подъёма и доплату на экране доставки. Здесь курьер поднимет заказ на второй этаж на лифте за 150 ₽',
         comment: 'courier-solution',
       },
     ],
     scenario: [
-      { ...courierSelected, caption: 'Покупатель выбирает курьера и открывает условия подъёма' },
+      courierSelected,
       {
         ...viLiftingUnavailableScreen,
         label: 'Подъём недоступен',
-        caption: 'Покупатель видит ограничение по весу и подсказку уточнить стоимость и возможность подъёма у ТК',
+        caption: 'Показал, что курьер поднимает заказы до 30 кг. Этот заказ покупатель разгружает сам. Про подъём можно спросить у транспортной компании',
       },
       {
         ...carrierQuote,
-        label: 'Выбрана ТК',
-        caption: 'Покупатель может запросить расчёт, чтобы уточнить условия доставки и подъёма',
+        label: 'Транспортная компания',
+        caption: 'Показал, что после запроса с покупателем свяжутся. Он сможет уточнить цену и срок доставки и спросить про подъём',
       },
     ],
     scenarioComment: 'followup',
@@ -226,6 +227,7 @@ export const viDecisions: readonly Decision[] = [
       },
       {
         ...carrierQuote,
+        label: 'Стало',
         zoomArrows: [{ x: comparisonArrowX, y: 1689 }],
         comment: 'carrier-solution',
       },
@@ -235,7 +237,7 @@ export const viDecisions: readonly Decision[] = [
       {
         ...viRequestScreen,
         label: 'Запрос отправлен',
-        caption: 'Прототип сообщает, что цену, срок, разгрузку и подъём ещё нужно согласовать',
+        caption: 'Показал подтверждение отправки запроса. Дальше с покупателем свяжутся, чтобы обсудить цену, срок, разгрузку и подъём',
       },
     ],
     scenarioComment: 'scenario-request',
@@ -248,20 +250,19 @@ export const viDecisions: readonly Decision[] = [
 ];
 
 export const viContents = [
-  { id: 'vi-summary', label: 'Контекст', note: 'Проблема и решение' },
-  { id: 'vi-reviews', label: 'Отзывы о доставке', note: undefined, divider: viCase.researchTitle },
-  { id: 'vi-audit', label: 'Проверка оформления', note: undefined },
-  { id: 'vi-competitors', label: 'Другие магазины', note: undefined },
-  { id: 'vi-hypotheses', label: 'Что решил проверить', note: undefined },
+  { id: 'vi-summary', label: 'Контекст' },
+  { id: 'vi-reviews', label: 'Отзывы о доставке', divider: viCase.researchTitle },
+  { id: 'vi-audit', label: 'Проверка оформления' },
+  { id: 'vi-competitors', label: 'Другие магазины' },
+  { id: 'vi-hypotheses', label: 'Что решил проверить' },
   ...viDecisions.map(({ id, label }, index) => ({
     id,
     label,
-    note: `Гипотеза ${index + 1}`,
     divider: index === 0 ? viCase.decisionsTitle : undefined,
   })),
-  { id: 'vi-scenario', label: 'Сценарий', note: 'Доставка стиральной машины', divider: viCase.test.title },
-  { id: 'vi-test', label: 'UX‑тест', note: `${viCase.test.runs} прохождений веб‑прототипа` },
-  { id: 'vi-followup', label: 'Рефлексия', note: 'Что понял по итогам', divider: null },
+  { id: 'vi-scenario', label: 'Сценарий', divider: viCase.test.title },
+  { id: 'vi-test', label: 'UX‑тест' },
+  { id: 'vi-followup', label: 'Рефлексия', divider: null },
 ] as const;
 
 export const viMascotComments: Readonly<Record<string, string>> = {

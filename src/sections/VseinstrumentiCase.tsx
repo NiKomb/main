@@ -21,11 +21,11 @@ type Props = {
   scenarioMedia: ReactNode;
 };
 
-function ViHeading({ id, as, hideNote }: { id: string; as?: 'h2' | 'h3'; hideNote?: boolean }) {
+function ViHeading({ id, as }: { id: string; as?: 'h2' | 'h3' }) {
   const entry = viContents.find((item) => item.id === id);
   if (!entry) return null;
 
-  return <CaseHeading id={id} as={as} note={hideNote ? undefined : entry.note}>{entry.label}</CaseHeading>;
+  return <CaseHeading id={id} as={as}>{entry.label}</CaseHeading>;
 }
 
 function renderDecisionText(parts: readonly [string, string, string]) {
@@ -63,7 +63,7 @@ export function VseinstrumentiCase({ jumpToHeading, renderScreenshot, renderScen
           </div>
         </div>
         <CaseCard as="section" className="dns-case-summary" aria-labelledby="vi-summary" comment="intro">
-          <ViHeading id="vi-summary" as="h2" hideNote />
+          <ViHeading id="vi-summary" as="h2" />
           <p className="dns-summary-context">{renderCaseText(summary.context)}</p>
           <dl>
             <div><dt>Проблема</dt><dd>{renderCaseText(summary.problem)}</dd></div>
@@ -142,7 +142,10 @@ export function VseinstrumentiCase({ jumpToHeading, renderScreenshot, renderScen
                 {comparison.map((frame, frameIndex) => (
                   <figure className="dns-case-figure" key={frame.src} data-mascot-comment={frame.comment}>
                     {renderScreenshot({ ...frame, comparisonLabels: frameIndex === 0 ? 'before' : 'after' })}
-                    <figcaption>{frame.caption}</figcaption>
+                    <figcaption>
+                      {frame.label && <strong>{frame.label}</strong>}
+                      {frame.caption}
+                    </figcaption>
                   </figure>
                 ))}
               </div>
@@ -205,8 +208,7 @@ export function VseinstrumentiCase({ jumpToHeading, renderScreenshot, renderScen
           <p>{test.criteria}</p>
           <CaseTestAccounting text={test.accounting} journalHref={viJournalLink.href} />
         </section>
-        <CaseSection id="vi-followup" as="h3" title={reflectionHeading?.label ?? 'Рефлексия'}
-          variant="labeled" note={reflectionHeading?.note}>
+        <CaseSection id="vi-followup" as="h3" title={reflectionHeading?.label ?? 'Рефлексия'} variant="labeled">
           <div className="dns-case-block">
             <p>{reflection.summary}</p>
             <CaseCardList aria-labelledby="vi-followup">

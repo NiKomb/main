@@ -1,8 +1,9 @@
 const gallerySelector = '[data-media-gallery]';
+const separateGallerySelector = '[data-media-gallery="separate"]';
 const mediaSectionSelector = '[data-media-section]';
 
 function mediaGalleryFor(trigger: HTMLButtonElement) {
-  return trigger.closest(mediaSectionSelector) ?? trigger.closest(gallerySelector);
+  return trigger.closest(separateGallerySelector) ?? trigger.closest(mediaSectionSelector) ?? trigger.closest(gallerySelector);
 }
 
 export function slidesInGallery(trigger: HTMLButtonElement) {
