@@ -3,7 +3,7 @@ export const site = {
   profile: {
     name: 'Николай Комбин',
     role: 'Продуктовый дизайнер.',
-    practice: 'Рисую интерфейсы с опорой на исследования. вайбокод. прототипы. тесты.',
+    practice: 'Рисую интерфейсы с опорой на исследования. Вайбокод. Прототипы. Тесты.',
     socialLinks: [
       { id: 'telegram', label: 'Telegram', href: 'https://t.me/nikomb' },
       { id: 'email', label: 'Почта', address: '5362798@gmail.com' },
