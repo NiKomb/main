@@ -9,7 +9,7 @@ import { CaseHeading } from '../components/CaseHeading';
 import { CaseHypotheses } from '../components/CaseHypotheses';
 import { CaseTestAccounting } from '../components/CaseTestAccounting';
 import { GridIcon } from '../components/GridIcon';
-import { InterviewGallery } from '../components/InterviewGallery';
+import { ScrollGallery } from '../components/ScrollGallery';
 import { iconTilePress } from '../components/icon-tile-press';
 import { dnsCase, dnsContents, dnsDecisions, type CaseFact, type CaseFigure, type CaseMetric } from '../data/dnsCase';
 import { dnsConfiguratorLink, dnsDemoLink, type ProjectImage } from '../data/projects';
@@ -196,10 +196,10 @@ export function DnsCase({ jumpToHeading, renderScreenshot, renderComparison, int
             </CaseResults>
           </div>
           <div className="dns-case-block" data-mascot-comment="comparison-search">
-            <InterviewGallery label={research.framesTitle}>
+            <ScrollGallery label={research.framesTitle} stripClassName="interview-gallery-scroll" showProgress>
               {interviewMedia}
               {research.frames.map((figure) => renderFigure(figure))}
-            </InterviewGallery>
+            </ScrollGallery>
           </div>
         </CaseEvidence>
         <section className="dns-case-group" aria-labelledby="dns-competitors">
@@ -210,9 +210,9 @@ export function DnsCase({ jumpToHeading, renderScreenshot, renderComparison, int
             <p>{renderCaseText(research.competitors.conclusion)}</p>
           </div>
           <div className="dns-case-block">
-            <InterviewGallery label={research.competitors.title}>
+            <ScrollGallery label={research.competitors.title} stripClassName="interview-gallery-scroll" showProgress>
               {research.competitors.frames.map((figure) => renderFigure(figure))}
-            </InterviewGallery>
+            </ScrollGallery>
           </div>
         </section>
         <section className="dns-case-group" aria-labelledby="dns-prioritization">

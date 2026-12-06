@@ -2,7 +2,12 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { GalleryStrip } from './GalleryStrip';
 import { clampGalleryScroll } from './gallery-scroll';
 
-export function InterviewGallery({ label, children }: { label: string; children: ReactNode }) {
+export function ScrollGallery({ label, stripClassName, showProgress = false, children }: {
+  label: string;
+  stripClassName: string;
+  showProgress?: boolean;
+  children: ReactNode;
+}) {
   const strip = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState<number | null>(null);
 
@@ -21,14 +26,13 @@ export function InterviewGallery({ label, children }: { label: string; children:
   }, []);
 
   return (
-    <div className="interview-gallery" data-overflow={progress !== null ? '' : undefined}
-      data-at-start={progress === 0 ? '' : undefined} data-at-end={progress === 1 ? '' : undefined}>
-      <GalleryStrip ref={strip} className="interview-gallery-scroll" role="region" aria-label={label} tabIndex={0}
+    <div className="scroll-gallery" data-overflow={progress !== null ? '' : undefined}>
+      <GalleryStrip ref={strip} className={stripClassName} role="region" aria-label={label} tabIndex={0}
         onScroll={(event) => measure(event.currentTarget)}>
         {children}
       </GalleryStrip>
-      {progress !== null && (
-        <span className="interview-gallery-progress" aria-hidden="true">
+      {showProgress && progress !== null && (
+        <span className="scroll-gallery-progress" aria-hidden="true">
           <span style={{ transform: `translateX(${40 * progress}px)` }} />
         </span>
       )}

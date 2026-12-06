@@ -4,6 +4,7 @@ import { CaseContents, type CaseContentsItem } from '../components/CaseContents'
 import { CaseCoverGallery } from '../components/CaseCoverGallery';
 import { ContactButtons } from '../components/ContactButtons';
 import { GridIcon } from '../components/GridIcon';
+import { ScrollGallery } from '../components/ScrollGallery';
 import { connectCoverPlayback } from '../components/cover-playback';
 import { iconTilePress } from '../components/icon-tile-press';
 import { adjacentSlide, canPanMedia, isMediaDoubleTap, slidesInGallery, swipeDirection, type MediaTap } from '../components/media-navigation';
@@ -1071,22 +1072,14 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
                 </article>
               );
             })}
-            <section className="home-concept" aria-label="Концепты">
-              <button className="tile-layout--sign home-preview-trigger tile-layout--cover-only" {...iconTilePress} type="button"
-                aria-label="Зажечь экран концепта">
-                <CaseListCoverArtwork />
-              </button>
-              <div className="home-concept-signs" role="group" aria-label="Дополнительные вывески концепта">
-                {['Зажечь верхнюю вывеску', 'Зажечь нижнюю вывеску'].map((label) => (
-                  <button className="tile-layout--sign home-preview-trigger" {...iconTilePress} key={label} type="button"
-                    aria-label={label}>
-                    <span className="case-sign-copy case-crt" data-mascot-surface="card" aria-hidden="true">
-                      <span className="case-sign-scanlines" />
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </section>
+            <ScrollGallery label="Телевизоры концептов" stripClassName="home-concept">
+              {[1, 2, 3].map((number) => (
+                <button className="tile-layout--sign home-preview-trigger" {...iconTilePress} key={number} type="button"
+                  aria-label={`Зажечь телевизор ${number}`}>
+                  <CaseListCoverArtwork />
+                </button>
+              ))}
+            </ScrollGallery>
             <article className="case-tile case-tile-placeholder" data-section-id="project-preview">
               <div className="tile-layout--sign">
                 <CaseSignCopy title={previewCase.title} summary={previewCase.summary} />
@@ -1099,10 +1092,6 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
                   onClick={replayPreview} />
               </div>
             </article>
-            <button className="tile-layout--sign home-preview-trigger tile-layout--cover-only" {...iconTilePress} type="button"
-              aria-label="Зажечь большой экран концепта">
-              <CaseListCoverArtwork />
-            </button>
             {startupComplete && <Mascot resumeRoute={returnedFromCase} results={projectResults} />}
           </div>
           <PixelViewportEdges root={page} targetSelector=".case-tile" />

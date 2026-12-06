@@ -42,6 +42,7 @@ export function Mascot({ resumeRoute, results }: { resumeRoute: boolean; results
       const project = tile.closest('.case-tile');
       return {
         tile,
+        clip: tile.closest('[data-mascot-clip]'),
         group: project ?? tile.closest('.home-concept') ?? tile,
         control: tile.closest(homeControl),
         id: project?.getAttribute('data-section-id') ?? null,
@@ -203,8 +204,15 @@ export function Mascot({ resumeRoute, results }: { resumeRoute: boolean; results
       layer.dataset.visible = String(visible);
 
       const routes = surfaces.flatMap((entry) => {
-        const { tile, id, chevron } = entry;
-        const box = tile.getBoundingClientRect();
+        const { tile, clip, id, chevron } = entry;
+        let box = tile.getBoundingClientRect();
+        if (clip) {
+          const viewport = clip.getBoundingClientRect();
+          const left = Math.max(box.left, viewport.left);
+          const right = Math.min(box.right, viewport.right);
+          if (right - left < spriteWidth) return [];
+          box = new DOMRect(left, box.top, right - left, box.height);
+        }
         if (!box.width || !box.height) return [];
         const surface = {
           ...readSurface(tile, bounds, box, minDashDistance),
@@ -399,6 +407,7 @@ export function Mascot({ resumeRoute, results }: { resumeRoute: boolean; results
         subtree: true,
       });
     }
+    grid.addEventListener('scroll', onScroll, { capture: true, passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('wheel', handleWheel, { passive: true });
     window.addEventListener('keydown', handleScrollKey);
@@ -425,6 +434,7 @@ export function Mascot({ resumeRoute, results }: { resumeRoute: boolean; results
       cancelAnimationFrame(frame);
       resize.disconnect();
       layoutChanges.disconnect();
+      grid.removeEventListener('scroll', onScroll, true);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('wheel', handleWheel);
       window.removeEventListener('keydown', handleScrollKey);
