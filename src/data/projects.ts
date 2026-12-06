@@ -73,7 +73,7 @@ export type Project = {
 export const dnsConfiguratorLink: ProjectLink = {
   id: 'dns-prototype',
   kind: 'prototype',
-  label: 'Собрать ПК',
+  label: 'Веб‑прототип',
   href: 'https://nikomb.github.io/dns-prototype/',
 };
 
@@ -87,7 +87,7 @@ export const dnsDemoLink: ProjectLink = {
 export const viPrototypeLink: ProjectLink = {
   id: 'vi-prototype',
   kind: 'prototype',
-  label: 'Прототип',
+  label: 'Веб‑прототип',
   href: 'https://nikomb.github.io/vseinstrumenti-prototype/',
 };
 

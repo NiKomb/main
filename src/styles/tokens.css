@@ -1,3 +1,12 @@
+/* Geist Sans from geist 1.9.2 (font revision 1.900). */
+@font-face {
+  font-family: Geist;
+  src: url("/fonts/geist/Geist-Variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 @font-face {
   font-family: "Departure Mono";
   src: url("/fonts/departure-mono/DepartureMono-Regular.woff2") format("woff2");
@@ -10,7 +19,10 @@
   color-scheme: dark;
   --color-background: #121212;
   --color-surface: #1a1a1a;
-  --color-text: #f2f2f2;
+  --color-text: hsl(0 0% 80% / 1);
+  --color-headers: #fff;
+  --color-headers-secondary: #bbb;
+  --color-button-text: #f2f2f2;
   --color-muted: #bbb;
   --color-muted-dim: #888;
   --color-border: #262626;
@@ -19,8 +31,6 @@
   --color-dns-accent: #ff9b49;
   --color-dns-button-face: #ffa218;
   --color-dns-button-shadow: #fc8507;
-  --color-concept-tide-sign: #6597ff;
-  --color-concept-battery-sign: #20df5f;
   --color-vi-brand: #d60000;
   --color-vi-on-brand: #fff;
   --color-vi-accent: color-mix(in srgb, var(--color-vi-brand), var(--color-vi-on-brand) 25%);
@@ -34,7 +44,6 @@
   --text-h1: 20px / 24px var(--font-accent);
   --text-h2: 16px / 20px var(--font-accent);
   --text-h3: 16px / 20px var(--font-accent);
-  --text-h4: 14px / 18px var(--font-accent);
   --text-profile-heading: 16px / 22px var(--font-accent);
   --text-body: 16px / 24px var(--font-body);
   --text-small: 14px / 20px var(--font-body);

@@ -25,7 +25,7 @@
   overscroll-behavior: contain;
   touch-action: none;
   background: var(--color-background);
-  color: var(--color-text);
+  color: var(--color-headers);
   visibility: hidden;
   animation: site-preloader-wait var(--preloader-wait) ease-out var(--preloader-delay) forwards;
 }
@@ -79,8 +79,7 @@ html:has(.site-preloader) {
     site-preloader-look 1800ms steps(1, end) calc(var(--preloader-delay) + var(--preloader-wait)) infinite;
 }
 
-.site-preloader__mascot::after,
-.concept-mascot .mascot[data-pose="run"]::after {
+.site-preloader__mascot::after {
   content: '';
   position: absolute;
   right: 50%;
@@ -134,13 +133,6 @@ html:has(.site-preloader) {
 @keyframes site-preloader-trail {
   from { background-position-x: 0; opacity: .55; }
   to { background-position-x: -800px; opacity: .2; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .concept-mascot .mascot[data-pose="run"]::after {
-    z-index: -1;
-    animation: site-preloader-trail 480ms steps(8, end) infinite;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

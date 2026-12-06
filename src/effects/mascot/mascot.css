@@ -136,16 +136,6 @@
   image-rendering: pixelated;
 }
 
-.concept-mascot,
-.concept-mascot__stage { position: absolute; inset: 0; }
-.concept-mascot { pointer-events: none; }
-.concept-mascot__stage { inset-inline-end: auto; inset-block-end: auto; transform-origin: top left; }
-@media (prefers-reduced-motion: no-preference) {
-  .concept-mascot .mascot[data-pose="wait"] .mascot__sprite {
-    animation: mascot-idle 5s steps(1, end);
-  }
-}
-
 .mascot-speech {
   --speech-corner: calc(2 * var(--pixel-step));
   --speech-far-step: calc(100% - var(--pixel-step));

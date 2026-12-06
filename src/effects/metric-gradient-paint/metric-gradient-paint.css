@@ -49,5 +49,5 @@
 }
 
 .dns-case-metric[data-gradient-revealing] p {
-  color: var(--color-text);
+  color: var(--color-headers);
 }

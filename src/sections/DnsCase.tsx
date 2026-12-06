@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { useRef, type ReactNode, type RefObject } from 'react';
 import { CaseEvidence } from '../components/CaseEvidence';
 import { CaseCard } from '../components/CaseCard';
 import { CaseCardList, CaseResults } from '../components/CaseCardList';
@@ -13,8 +13,7 @@ import { InterviewGallery } from '../components/InterviewGallery';
 import { iconTilePress } from '../components/icon-tile-press';
 import { dnsCase, dnsContents, dnsDecisions, type CaseFact, type CaseFigure, type CaseMetric } from '../data/dnsCase';
 import { dnsConfiguratorLink, dnsDemoLink, type ProjectImage } from '../data/projects';
-import { useComparisonPosition } from '../effects/comparison-divider/use-comparison-position';
-import '../effects/comparison-divider/comparison-divider.css';
+import { ComparisonDivider } from '../effects/comparison-divider/ComparisonDivider';
 import { RocketShot } from '../effects/rocket-shot/RocketShot';
 
 type Props = {
@@ -24,14 +23,15 @@ type Props = {
   rocketActor?: RefObject<HTMLSpanElement | null>;
 };
 
-function DnsHeading({ id, as }: {
+function DnsHeading({ id, as, hideNote }: {
   id: string;
   as?: 'h2' | 'h3';
+  hideNote?: boolean;
 }) {
   const entry = dnsContents.find((item) => item.id === id);
   if (!entry) return null;
 
-  return <CaseHeading id={id} as={as} note={entry.note}>{entry.label}</CaseHeading>;
+  return <CaseHeading id={id} as={as} note={hideNote ? undefined : entry.note}>{entry.label}</CaseHeading>;
 }
 
 function renderFact({ title, detail, context, comment, highlight }: Omit<CaseFact, 'detail'> & {
@@ -61,7 +61,7 @@ function renderMetric({ value, label, detail, comment, highlight }: CaseMetric) 
   );
 }
 
-function DnsComparison({ frames, headingId, highlightSpeech = false, sliderLabel = 'Разделитель «Было / Стало»',
+function DnsComparison({ frames, headingId, highlightSpeech, sliderLabel,
   renderScreenshot, ground }: Pick<Props, 'renderScreenshot'> & {
   frames: readonly [CaseFigure, CaseFigure];
   headingId: string;
@@ -69,34 +69,14 @@ function DnsComparison({ frames, headingId, highlightSpeech = false, sliderLabel
   sliderLabel?: string;
   ground?: RefObject<HTMLCanvasElement | null>;
 }) {
-  const tile = useRef<HTMLDivElement>(null);
-  const { position, moveTo, startDrag, stopCoast } = useComparisonPosition(tile);
-  const displayedPosition = Math.round(position);
   const [before, after] = frames;
-  const style = { '--comparison-position': `${position}%` } as CSSProperties;
 
   return (
     <figure className={ground ? 'dns-case-figure rocket-shot-debris' : 'dns-case-figure'}
       aria-labelledby={headingId} data-mascot-comment={after.comment}>
-      <div ref={tile} className="case-cover dns-comparison-tile" data-media-gallery data-mascot-surface="screen"
-        data-mascot-highlight-speech={highlightSpeech ? '' : undefined} style={style}>
-        <input className="dns-comparison-control" {...iconTilePress} type="range" min="0" max="100" value={displayedPosition}
-          aria-label={sliderLabel}
-          aria-valuetext={`Было — ${displayedPosition}%, стало — ${100 - displayedPosition}%`}
-          onChange={(event) => moveTo(event.currentTarget.valueAsNumber)}
-          onPointerDown={startDrag} onKeyDown={stopCoast} onBlur={stopCoast} />
-        <div className="dns-comparison-frame" data-side="before" hidden={position === 0}>
-          {renderScreenshot({ ...before, comparisonLabels: 'before' })}
-        </div>
-        <div className="dns-comparison-frame" data-side="after" hidden={position === 100}>
-          {renderScreenshot({ ...after, comparisonLabels: 'after' })}
-        </div>
-        <span className="dns-comparison-divider" aria-hidden="true" />
-        <span className="icon-tile icon-tile--secondary dns-comparison-handle" aria-hidden="true">
-          <GridIcon name="left" />
-          <GridIcon name="right" />
-        </span>
-      </div>
+      <ComparisonDivider before={renderScreenshot({ ...before, comparisonLabels: 'before' })}
+        after={renderScreenshot({ ...after, comparisonLabels: 'after' })}
+        sliderLabel={sliderLabel} highlightSpeech={highlightSpeech} />
       {ground && (
         <span className="rocket-shot-ground" aria-hidden="true">
           <canvas ref={ground} hidden />
@@ -135,25 +115,27 @@ export function DnsCase({ jumpToHeading, renderScreenshot, scenarioMedia, rocket
       <header className="case-text dns-case-overview">
         <p className="dns-case-project">DNS Конфигуратор ПК</p>
         <h1 id="projects-heading" tabIndex={-1}>{dnsCase.title}</h1>
-        <dl className="dns-case-meta">
-          <div><dt>Мой вклад</dt><dd>{dnsCase.role}</dd></div>
-          <div><dt>Статус</dt><dd>{dnsCase.status}</dd></div>
-        </dl>
+        <p className="dns-case-subtitle">{renderCaseText(dnsCase.subtitle)}</p>
+        <div className="dns-case-meta">
+          <div>
+            <h2>Мой вклад</h2>
+            <p>{dnsCase.role}</p>
+          </div>
+          <div>
+            <h2>Статус</h2>
+            <p>{dnsCase.status}</p>
+          </div>
+        </div>
         <CaseCard as="section" className="dns-case-summary" aria-labelledby="dns-summary" comment="intro">
-          <DnsHeading as="h2" id="dns-summary" />
+          <DnsHeading as="h2" id="dns-summary" hideNote />
           <p className="dns-summary-context">{renderCaseText(summary.context)}</p>
           <dl>
             <div><dt>Проблема</dt><dd>{renderCaseText(summary.problem)}</dd></div>
             <div><dt>Решение</dt><dd>{renderCaseText(summary.solution)}</dd></div>
-            <div><dt>Эффект</dt><dd>{summary.effect}</dd></div>
-            <div><dt>Ограничения</dt><dd>{summary.limits}</dd></div>
           </dl>
           <div className="dns-summary-actions">
             <button className="icon-tile icon-tile--labeled icon-tile--secondary" {...iconTilePress} type="button" onClick={() => jumpToHeading('dns-decisions')}>
               <span className="icon-tile-label">К решениям</span>
-            </button>
-            <button className="icon-tile icon-tile--labeled icon-tile--secondary" {...iconTilePress} type="button" onClick={() => jumpToHeading('dns-results')}>
-              <span className="icon-tile-label">К результатам</span>
             </button>
             <a className="icon-tile icon-tile--labeled icon-tile--lit dns-summary-configurator" {...iconTilePress}
               href={dnsDemoLink.href} target="_blank" rel="noopener" data-track-id={dnsDemoLink.id}>
@@ -168,34 +150,34 @@ export function DnsCase({ jumpToHeading, renderScreenshot, scenarioMedia, rocket
           <div className="dns-case-block">
             <DnsHeading id="dns-desk-research" />
             <p>{research.discussionAction}</p>
+            <p>{renderCaseText(research.discussionConclusion)}</p>
           </div>
           <div className="dns-case-block">
             <CaseCardList aria-label="Наблюдения из обсуждений сборок" comment="external-review">
               {research.deskMetrics.map(renderMetric)}
             </CaseCardList>
-            <p>{renderCaseText(research.discussionConclusion)}</p>
           </div>
         </section>
         <section className="dns-case-group" aria-labelledby="dns-audit">
           <div className="dns-case-block">
             <DnsHeading id="dns-audit" />
             <p>{research.auditAction}</p>
+            <p>{renderCaseText(research.auditConclusion)}</p>
           </div>
           <div className="dns-case-block">
-            <h4 id="dns-audit-problems">{research.auditProblemsTitle}</h4>
-            <CaseCardList aria-labelledby="dns-audit-problems">
+            <CaseCardList aria-label="Наблюдения UX-аудита">
               {research.auditProblems.map(renderFact)}
             </CaseCardList>
-            <p>{renderCaseText(research.auditConclusion)}</p>
           </div>
         </section>
         <CaseEvidence id="dns-interviews" headingId="dns-interview-task" heading={<DnsHeading id="dns-interview-task" />}
-          introduction={research.interviewAction} panelId="dns-interview-quotes" panelTitle={research.interviewDetailsTitle}
+          introduction={research.interviewAction} conclusion={renderCaseText(research.interviewConclusion)} toggleLabel="Цитаты"
+          panelId="dns-interview-quotes" panelTitle={research.interviewDetailsTitle}
           evidence={<>
             {research.interviewQuotes.map(({ title, detail, quote, followUp }) => (
               <div className="case-evidence-entry" key={title}>
                 <h5>{title}</h5>
-                <blockquote><p>{quote}</p></blockquote>
+                <blockquote><p>{renderCaseText(quote)}</p></blockquote>
                 <p>{detail}</p>
                 {followUp && <p>{followUp}</p>}
               </div>
@@ -204,10 +186,9 @@ export function DnsCase({ jumpToHeading, renderScreenshot, scenarioMedia, rocket
             <p>{research.interviewResultsLimit}</p>
           </>}>
           <div className="dns-case-block" id="dns-interview-results">
-            <CaseResults aria-label="Наблюдения из сессий">
+            <CaseResults aria-label="Наблюдения из интервью">
               {research.interviewFindings.map(renderMetric)}
             </CaseResults>
-            <p>{renderCaseText(research.interviewConclusion)}</p>
           </div>
           <div className="dns-case-block" data-mascot-comment="comparison-search">
             <InterviewGallery label={research.framesTitle}>
@@ -219,12 +200,12 @@ export function DnsCase({ jumpToHeading, renderScreenshot, scenarioMedia, rocket
           <div className="dns-case-block">
             <DnsHeading id="dns-competitors" />
             <p>{research.competitors.action}</p>
+            <p>{renderCaseText(research.competitors.conclusion)}</p>
           </div>
           <div className="dns-case-block">
             <CaseCardList aria-label="Наблюдения по конкурентам">
               {research.competitors.findings.map(renderFact)}
             </CaseCardList>
-            <p>{renderCaseText(research.competitors.conclusion)}</p>
           </div>
           <div className="dns-case-block">
             <InterviewGallery label={research.competitors.title}>
@@ -235,19 +216,18 @@ export function DnsCase({ jumpToHeading, renderScreenshot, scenarioMedia, rocket
         <section className="dns-case-group" aria-labelledby="dns-prioritization">
           <div className="dns-case-block">
             <DnsHeading id="dns-prioritization" />
-            <p>{research.prioritization.rationale}</p>
+            <p>{renderCaseText(research.prioritization.introduction)}</p>
           </div>
-          <CaseHypotheses items={dnsDecisions.map(({ id, contentsLabel, hypothesisText }) => ({
-            id, label: contentsLabel, text: hypothesisText,
-          }))} />
           <div className="dns-case-block dns-prioritization-matrix">
-            <p>{research.prioritization.caption}</p>
+            <p>{research.prioritization.limitations}</p>
             <a className="icon-tile icon-tile--labeled icon-tile--secondary" {...iconTilePress}
               href={research.prioritization.matrix} target="_blank" rel="noopener" aria-label="Матрица отбора">
               <span className="icon-tile-label">Матрица<GridIcon name="link" /></span>
             </a>
-            <p>{research.prioritization.limitations}</p>
           </div>
+          <CaseHypotheses items={dnsDecisions.map(({ id, contentsLabel, hypothesisText }) => ({
+            id, label: contentsLabel, text: hypothesisText,
+          }))} />
         </section>
       </CaseSection>
 

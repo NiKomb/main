@@ -7,24 +7,16 @@ import { GridIcon } from '../components/GridIcon';
 import { connectCoverPlayback } from '../components/cover-playback';
 import { iconTilePress } from '../components/icon-tile-press';
 import { adjacentSlide, canPanMedia, isMediaDoubleTap, slidesInGallery, swipeDirection, type MediaTap } from '../components/media-navigation';
+import { renderCaseText } from '../components/renderCaseText';
 import { dnsCase, dnsContents, dnsMascotComments } from '../data/dnsCase';
-import { projectCoverMetrics, projectResults } from '../data/projectResults';
+import { projectResults } from '../data/projectResults';
 import { projects, type PreviewMaskRegion, type Project, type ProjectImage } from '../data/projects';
-import conceptTide from '../data/screens/concept-tide.png';
-import conceptBattery from '../data/screens/concept-battery.png';
-import conceptDelivery from '../data/screens/concept-delivery.png';
-import conceptHydration from '../data/screens/concept-hydration.png';
-import conceptLamp from '../data/screens/concept-lamp.png';
-import conceptNoiseLevel from '../data/screens/concept-noise-level.png';
-import conceptPulse from '../data/screens/concept-pulse.png';
-import conceptJournal from '../data/screens/concept-journal.png';
 import dnsZoomArrow from '../data/screens/dns-zoom-arrow.png';
 import financePreview from '../data/screens/portfolio-finance-preview.webp';
 import { site } from '../data/site';
-import { viContents, viMascotComments } from '../data/vseinstrumentiCase';
+import { viCase, viContents, viMascotComments } from '../data/vseinstrumentiCase';
 import { replaceGallerySlide } from '../effects/gallery-slide/transition';
 import { Mascot, ViewportMascot } from '../effects/mascot/Mascot';
-import { ConceptMascot } from '../effects/mascot/ConceptMascot';
 import { CaseMascot } from '../effects/mascot/CaseMascot';
 import { createFlight } from '../effects/shared-cover/flight';
 import { PixelViewportEdges } from '../effects/viewport-edges/PixelViewportEdges';
@@ -40,31 +32,9 @@ const previewCase: Project = {
   links: [],
 };
 const cases: readonly Project[] = [...projects, previewCase];
-const conceptSignArtworks = [
-  { src: conceptTide, label: 'Зажечь вывеску «Прилив». Уровень воды 5,6 м и растёт' },
-  { src: conceptBattery, label: 'Зажечь вывеску «Батарея». Заряд 80 %' },
-];
-const conceptWidgetScreens: readonly ProjectImage[] = [
-  { src: conceptDelivery, width: 416, height: 200, alt: 'Отслеживание доставки Pro Display XDR' },
-  { src: conceptHydration, width: 416, height: 220, alt: 'Недельный график потребления воды' },
-  { src: conceptLamp, width: 416, height: 220, alt: 'Управление яркостью и таймером лампы' },
-];
-const conceptCoverScreens = [
-  { src: conceptNoiseLevel, alt: 'Экран уровня шума с текущим замером и статистикой за день' },
-  { src: conceptPulse, alt: 'Экран с графиком пульса и стенограммой разговора' },
-  { src: conceptJournal, alt: 'Экран дневника с подборками прочитанного, прослушанного и сделанного' },
-].map((image) => ({ ...image, width: 804, height: 1748 }));
-const caseCardCopy: Partial<Record<string, { title: ReactNode; summary: string; personalProject?: boolean }>> = {
-  dns: {
-    title: <>Упростил сравнение и возврат в <span className="case-sign-delayed-word">конфигуратор</span></>,
-    summary: 'Показал обзоры Клуба с тестами при выборе деталей',
-    personalProject: true,
-  },
-  vseinstrumenti: {
-    title: <>Прояснил доставку и добавил запрос <span className="case-sign-delayed-word">расчёта</span></>,
-    summary: 'Условия разгрузки и подъёма видны до заказа',
-    personalProject: true,
-  },
+const caseCardCopy: Partial<Record<string, { title: string; subtitle: string }>> = {
+  dns: dnsCase,
+  vseinstrumenti: viCase,
 };
 const resizeScreensOnZoom = '[data-portrait-preview], [data-preview-crop], :has(> .case-cover-strip)';
 const mobileViewerQuery = '(width < 560px)';
@@ -238,49 +208,25 @@ function useCoverPlayback(video: HTMLVideoElement | null, enabled: boolean) {
   return () => controller.current?.toggle();
 }
 
-function CaseSignCopy({ title, brand, summary, metrics, personalProject, children, screen = false, mascotStop = false }: {
-  title: ReactNode;
-  brand?: string;
+function CaseSignCopy({ title, summary, chevron = false }: {
+  title: string;
   summary?: string;
-  metrics?: readonly { value: string; label: string }[];
-  personalProject?: boolean;
-  children?: ReactNode;
-  screen?: boolean;
-  mascotStop?: boolean;
+  chevron?: boolean;
 }) {
-  const Container = screen ? 'span' : 'div';
-  const Title = screen ? 'span' : 'h2';
+  const lastWordStart = title.search(/\S+$/u);
 
   return (
-    <Container className={screen ? 'case-sign-copy case-crt' : 'case-sign-copy'} data-mascot-surface={mascotStop ? 'card' : undefined}>
-      <Container className="case-sign-heading">
-        {brand && <p className="case-sign-brand">{brand}</p>}
-        <Title className={screen ? 'case-sign-label' : undefined}>{title}</Title>
-        {summary && <p className="case-sign-summary">{summary}</p>}
-      </Container>
-      {metrics && (
-        <>
-          <ul className="case-sign-metrics" role="list">
-            {metrics.map(({ value, label }) => (
-              <li key={label}><p><strong>{value}</strong> {label}</p></li>
-            ))}
-          </ul>
-          <div className="case-sign-aside">
-            {personalProject && (
-              <div className="case-sign-format">
-                <p>Личный проект</p>
-                <p>Codex · Figma</p>
-              </div>
-            )}
-            <span className="case-sign-arrow" aria-hidden="true">
-              <span className="icon-tile"><GridIcon name="right" /></span>
-            </span>
-          </div>
-        </>
+    <div className="case-sign-copy">
+      <div className="case-sign-heading">
+        <h2>{chevron ? <>{title.slice(0, lastWordStart)}<span className="case-sign-delayed-word">{title.slice(lastWordStart)}</span></> : title}</h2>
+        {summary && <p className="case-sign-summary">{renderCaseText(summary)}</p>}
+      </div>
+      {chevron && (
+        <span className="case-sign-arrow" aria-hidden="true">
+          <span className="icon-tile icon-tile--chevron"><GridIcon name="right" /></span>
+        </span>
       )}
-      {children}
-      {screen && <span className="case-sign-scanlines" aria-hidden="true" />}
-    </Container>
+    </div>
   );
 }
 
@@ -1023,8 +969,7 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
                     history.pushState({ fromCaseList: true }, '', `#case-${entry.id}`);
                     transition(entry.id);
                   }}>
-                    <CaseSignCopy title={copy?.title ?? entry.summary} brand={entry.title} summary={copy?.summary}
-                      metrics={projectCoverMetrics[entry.id]} personalProject={copy?.personalProject} />
+                    <CaseSignCopy title={copy?.title ?? entry.summary} summary={copy?.subtitle} chevron />
                     <CaseListCoverArtwork project={entry} enabled={arrived && !viewingMedia} />
                   </a>
                 </article>
@@ -1032,30 +977,23 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
             })}
             <section className="home-concept" aria-label="Концепты">
               <button className="tile-layout--sign home-preview-trigger tile-layout--cover-only" {...iconTilePress} type="button"
-                aria-label="Зажечь экран с виджетами доставки, воды и освещения">
-                <CaseListCoverArtwork>
-                  <span className="home-concept-widgets">
-                    {conceptWidgetScreens.map((image) => (
-                      <CaseScreenshotImage key={image.src} image={image} decorative loading="lazy" />
-                    ))}
-                  </span>
-                </CaseListCoverArtwork>
+                aria-label="Зажечь экран концепта">
+                <CaseListCoverArtwork />
               </button>
               <div className="home-concept-signs" role="group" aria-label="Дополнительные вывески концепта">
-                {conceptSignArtworks.map(({ src, label }) => (
-                  <button className="tile-layout--sign home-preview-trigger" {...iconTilePress} key={src} type="button"
+                {['Зажечь верхнюю вывеску', 'Зажечь нижнюю вывеску'].map((label) => (
+                  <button className="tile-layout--sign home-preview-trigger" {...iconTilePress} key={label} type="button"
                     aria-label={label}>
-                    <CaseSignCopy title={null} screen mascotStop>
-                      <img className="home-concept-sign-artwork" src={src} width={416} height={496}
-                        alt="" loading="lazy" decoding="async" draggable={false} />
-                    </CaseSignCopy>
+                    <span className="case-sign-copy case-crt" data-mascot-surface="card" aria-hidden="true">
+                      <span className="case-sign-scanlines" />
+                    </span>
                   </button>
                 ))}
               </div>
             </section>
             <article className="case-tile case-tile-placeholder" data-section-id="project-preview">
               <div className="tile-layout--sign">
-                <CaseSignCopy title={previewCase.title} brand="Альфа" summary={previewCase.summary} />
+                <CaseSignCopy title={previewCase.title} summary={previewCase.summary} />
                 <CaseListCoverArtwork project={previewCase}>
                   <span className="case-cover-frame">
                     <img src={financePreview} width={1700} height={2012} alt="" loading="lazy" />
@@ -1065,17 +1003,9 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
                   onClick={replayPreview} />
               </div>
             </article>
-            <button className="tile-layout--sign home-preview-trigger tile-layout--cover-only home-mascot-cover" {...iconTilePress}
-              type="button" aria-label="Зажечь экран с маскотом">
-              <CaseListCoverArtwork>
-                <span className="home-concept-mascot"><ConceptMascot /></span>
-              </CaseListCoverArtwork>
-            </button>
             <button className="tile-layout--sign home-preview-trigger tile-layout--cover-only" {...iconTilePress} type="button"
-              aria-label="Зажечь экран с концептами уровня шума, пульса и дневника">
-              <CaseListCoverArtwork>
-                <CaseCoverStrip images={conceptCoverScreens} decorative loading="lazy" />
-              </CaseListCoverArtwork>
+              aria-label="Зажечь большой экран концепта">
+              <CaseListCoverArtwork />
             </button>
             {startupComplete && <Mascot resumeRoute={returnedFromCase} results={projectResults} />}
           </div>

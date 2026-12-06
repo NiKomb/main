@@ -1,4 +1,73 @@
-.dns-comparison-divider {
+.comparison-tile {
+  --comparison-handle-size: 44px;
+  --comparison-edge: calc(var(--comparison-handle-size) / 2 + 4px);
+  --comparison-position: calc(100% * var(--comparison-progress));
+  --cover: var(--color-cover-matte);
+  container-type: inline-size;
+  isolation: isolate;
+}
+.comparison-frame { position: absolute; inset: 0; }
+.comparison-frame[data-side="before"] { clip-path: inset(0 calc(100% - var(--comparison-position)) 0 0); }
+.comparison-frame[data-side="after"] { clip-path: inset(0 0 0 var(--comparison-position)); }
+.comparison-frame button:focus-visible { outline-offset: -3px; }
+.comparison-tile > :is(.comparison-control, .comparison-handle) {
+  --comparison-thumb-x: calc(100cqi * var(--comparison-progress));
+  --comparison-handle-x: clamp(var(--comparison-edge), var(--comparison-thumb-x), calc(100cqi - var(--comparison-edge)));
+}
+.comparison-control {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: calc(var(--comparison-handle-size) / -2);
+  width: calc(100% + var(--comparison-handle-size));
+  height: var(--comparison-handle-size);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  transform: translateY(-50%);
+  appearance: none;
+  pointer-events: none;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  /* Match the visible handle at the edges without changing the native drag range. */
+  --comparison-thumb-offset: calc(var(--comparison-handle-x) - var(--comparison-thumb-x));
+}
+.comparison-control::-webkit-slider-thumb {
+  width: var(--comparison-handle-size);
+  height: var(--comparison-handle-size);
+  border: 0;
+  appearance: none;
+  pointer-events: auto;
+  transform: translateX(var(--comparison-thumb-offset));
+}
+.comparison-control::-moz-range-thumb {
+  width: var(--comparison-handle-size);
+  height: var(--comparison-handle-size);
+  border: 0;
+  pointer-events: auto;
+  transform: translateX(var(--comparison-thumb-offset));
+}
+.comparison-tile > .comparison-handle {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  top: 50%;
+  left: var(--comparison-handle-x);
+  display: grid;
+  grid-auto-flow: column;
+  place-content: center;
+  align-items: center;
+  gap: var(--space-6);
+  width: var(--comparison-handle-size);
+  height: 36px;
+  transform: translate(-50%, -50%);
+}
+.comparison-control:focus-visible ~ .comparison-handle {
+  outline: 2px solid var(--color-headers);
+  outline-offset: var(--space-2);
+}
+.comparison-divider {
   position: absolute;
   z-index: 2;
   inset-block: 0;
@@ -10,8 +79,8 @@
 }
 
 @media (forced-colors: none) {
-  .dns-comparison-divider::before {
-    --comparison-core-color: var(--case-accent, var(--color-dns-accent));
+  .comparison-divider::before {
+    --comparison-core-color: var(--case-accent, var(--color-accent));
     position: absolute;
     inset-block: 12.5%;
     inset-inline: var(--pixel-step);
@@ -22,23 +91,23 @@
     content: none;
   }
 
-  .dns-comparison-control:is(:focus-visible, :active, [data-touch-pressed]) ~ .dns-comparison-divider::before {
+  .comparison-control:is(:focus-visible, :active, [data-touch-pressed]) ~ .comparison-divider::before {
     --comparison-core-lit: 1;
   }
 
   @media (hover: hover) {
-    .dns-comparison-control:hover ~ .dns-comparison-divider::before {
+    .comparison-control:hover ~ .comparison-divider::before {
       --comparison-core-lit: 1;
     }
   }
 
   @media (prefers-reduced-motion: no-preference) and (hover: hover) {
-    .dns-comparison-control:hover:not(:active, :focus-visible) ~ .dns-comparison-divider::before {
+    .comparison-control:hover:not(:active, :focus-visible) ~ .comparison-divider::before {
       --case-sign-light-opacity: 0;
       animation: var(--case-sign-startup) forwards;
     }
 
-    .dns-comparison-control:not(:hover, :active, :focus-visible, [data-touch-pressed]) ~ .dns-comparison-divider::before {
+    .comparison-control:not(:hover, :active, :focus-visible, [data-touch-pressed]) ~ .comparison-divider::before {
       --case-sign-light-opacity: 1;
       --icon-tile-visibility: 0;
       transition: --icon-tile-visibility var(--case-sign-startup-duration);
@@ -47,5 +116,5 @@
 }
 
 @media (forced-colors: active) {
-  .dns-comparison-divider { background: CanvasText; }
+  .comparison-divider { background: CanvasText; }
 }

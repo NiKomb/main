@@ -36,7 +36,7 @@ export function Mascot({ resumeRoute, results }: { resumeRoute: boolean; results
     const avatar = main?.querySelector('.portfolio-avatar');
     const speechObstacles = Array.from((main ?? grid).querySelectorAll(
       '.portfolio-avatar, .portfolio-profile-section > *, .portfolio-socials .icon-tile, ' +
-      '.case-sign-heading > *, .case-sign-metrics p, .case-sign-format, .case-sign-arrow, [data-mascot-surface]',
+      '.case-sign-heading > *, .case-sign-arrow, [data-mascot-surface]',
     ));
     const surfaces = Array.from(grid.querySelectorAll(homeSurface), (tile) => {
       const project = tile.closest('.case-tile');

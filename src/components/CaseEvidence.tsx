@@ -7,6 +7,8 @@ type Props = {
   headingId: string;
   heading: ReactNode;
   introduction: ReactNode;
+  conclusion?: ReactNode;
+  toggleLabel?: string;
   panelId: string;
   panelTitle: string;
   evidence: ReactNode;
@@ -32,12 +34,13 @@ function positionPanel(panel: HTMLElement, toggle: HTMLButtonElement) {
   panel.setAttribute('data-above', '');
 }
 
-export function CaseEvidence({ id, headingId, heading, introduction, panelId, panelTitle, evidence, children }: Props) {
+export function CaseEvidence({ id, headingId, heading, introduction, conclusion, toggleLabel, panelId, panelTitle, evidence, children }: Props) {
   const [open, setOpen] = useState(false);
   const blockRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const panelHeadingId = `${panelId}-heading`;
+  const toggleStyle = toggleLabel ? 'icon-tile--labeled icon-tile--secondary' : 'icon-tile--lit';
 
   useLayoutEffect(() => {
     const block = blockRef.current;
@@ -81,12 +84,13 @@ export function CaseEvidence({ id, headingId, heading, introduction, panelId, pa
       }}>
       <div className="dns-case-block">
         {heading}
+        {conclusion && <p>{introduction}</p>}
         <div className="case-evidence-intro">
-          <p>{introduction}</p>
-          <button ref={toggleRef} className="icon-tile icon-tile--lit case-evidence-toggle" {...iconTilePress} type="button"
+          <p>{conclusion ?? introduction}</p>
+          <button ref={toggleRef} className={`icon-tile case-evidence-toggle ${toggleStyle}`} {...iconTilePress} type="button"
             aria-label={panelTitle} aria-expanded={open} aria-controls={panelId} data-mascot-finish-button=""
             onClick={() => open ? close() : setOpen(true)}>
-            <GridIcon name={open ? 'left' : 'right'} />
+            {toggleLabel ? <span className="icon-tile-label">{toggleLabel}</span> : <GridIcon name={open ? 'left' : 'right'} />}
           </button>
         </div>
       </div>

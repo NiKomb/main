@@ -21,11 +21,11 @@ type Props = {
   scenarioMedia: ReactNode;
 };
 
-function ViHeading({ id, as }: { id: string; as?: 'h2' | 'h3' }) {
+function ViHeading({ id, as, hideNote }: { id: string; as?: 'h2' | 'h3'; hideNote?: boolean }) {
   const entry = viContents.find((item) => item.id === id);
   if (!entry) return null;
 
-  return <CaseHeading id={id} as={as} note={entry.note}>{entry.label}</CaseHeading>;
+  return <CaseHeading id={id} as={as} note={hideNote ? undefined : entry.note}>{entry.label}</CaseHeading>;
 }
 
 function renderDecisionText(parts: readonly [string, string, string]) {
@@ -51,28 +51,27 @@ export function VseinstrumentiCase({ jumpToHeading, renderScreenshot, renderScen
       <header className="case-text dns-case-overview">
         <p className="dns-case-project">ВсеИнструменты Мобильное оформление</p>
         <h1 id="projects-heading" tabIndex={-1}>{viCase.title}</h1>
-        <dl className="dns-case-meta">
-          <div><dt>Мой вклад</dt><dd>{viCase.role}</dd></div>
-          <div><dt>Статус</dt><dd>{viCase.status}</dd></div>
-        </dl>
+        <p className="dns-case-subtitle">{renderCaseText(viCase.subtitle)}</p>
+        <div className="dns-case-meta">
+          <div>
+            <h2>Мой вклад</h2>
+            <p>{viCase.role}</p>
+          </div>
+          <div>
+            <h2>Статус</h2>
+            <p>{viCase.status}</p>
+          </div>
+        </div>
         <CaseCard as="section" className="dns-case-summary" aria-labelledby="vi-summary" comment="intro">
-          <ViHeading id="vi-summary" as="h2" />
+          <ViHeading id="vi-summary" as="h2" hideNote />
           <p className="dns-summary-context">{renderCaseText(summary.context)}</p>
           <dl>
             <div><dt>Проблема</dt><dd>{renderCaseText(summary.problem)}</dd></div>
             <div><dt>Решение</dt><dd>{renderCaseText(summary.solution)}</dd></div>
-            <div>
-              <dt>UX-тест</dt>
-              <dd>{ratio(test.success)} участников оформили все товары с подходящим способом получения</dd>
-            </div>
-            <div><dt>Ограничения</dt><dd>{summary.limits}</dd></div>
           </dl>
           <div className="dns-summary-actions">
             <button className="icon-tile icon-tile--labeled icon-tile--secondary" {...iconTilePress} type="button" onClick={() => jumpToHeading('vi-solutions')}>
               <span className="icon-tile-label">К решениям</span>
-            </button>
-            <button className="icon-tile icon-tile--labeled icon-tile--secondary" {...iconTilePress} type="button" onClick={() => jumpToHeading('vi-test')}>
-              <span className="icon-tile-label">К результатам</span>
             </button>
             <a className="icon-tile icon-tile--labeled icon-tile--lit dns-summary-configurator" {...iconTilePress}
               href={viAfterLink.href} target="_blank" rel="noopener" data-track-id={viAfterLink.id}>
@@ -84,11 +83,12 @@ export function VseinstrumentiCase({ jumpToHeading, renderScreenshot, renderScen
 
       <CaseSection id="vi-research" title={viCase.researchTitle}>
         <CaseEvidence headingId="vi-reviews" heading={<ViHeading id="vi-reviews" />}
-          introduction={renderCaseText(reviews.introduction)} panelId="vi-review-quotes" panelTitle="Фрагменты пяти отзывов"
+          introduction={renderCaseText(reviews.introduction)} toggleLabel="Цитаты"
+          panelId="vi-review-quotes" panelTitle="Цитаты из пяти отзывов"
           evidence={reviews.quotes.map(({ title, quote }) => (
             <div className="case-evidence-entry" key={title}>
               <h5>{title}</h5>
-              <blockquote><p>{quote}</p></blockquote>
+              <blockquote><p>{renderCaseText(quote)}</p></blockquote>
             </div>
           ))}>
           <div className="dns-case-block">
@@ -101,30 +101,30 @@ export function VseinstrumentiCase({ jumpToHeading, renderScreenshot, renderScen
           <div className="dns-case-block">
             <ViHeading id="vi-audit" />
             <p>{audit.introduction}</p>
+            <p>{renderCaseText(audit.conclusion)}</p>
           </div>
           <div className="dns-case-block">
-            <h4 id="vi-audit-problems">Где приходилось искать условия</h4>
-            <CaseResults aria-labelledby="vi-audit-problems">
+            <CaseResults aria-label="Что заметил при оформлении заказа">
               {audit.problems.map(renderFact)}
             </CaseResults>
-            <p>{renderCaseText(audit.conclusion)}</p>
           </div>
         </section>
         <section className="dns-case-group" aria-labelledby="vi-competitors">
           <div className="dns-case-block">
             <ViHeading id="vi-competitors" />
             <p>{competitors.introduction}</p>
+            <p>{renderCaseText(competitors.conclusion)}</p>
           </div>
           <div className="dns-case-block">
             <CaseResults aria-label="Наблюдения по конкурентам">
               {competitors.findings.map(renderFact)}
             </CaseResults>
-            <p>{renderCaseText(competitors.conclusion)}</p>
           </div>
         </section>
         <section className="dns-case-block" aria-labelledby="vi-hypotheses">
           <ViHeading id="vi-hypotheses" />
-          <p>{viCase.prioritization}</p>
+          <p>{renderCaseText(viCase.prioritization.introduction)}</p>
+          <p>{viCase.prioritization.limitations}</p>
           <CaseHypotheses items={viDecisions.map(({ id, label, hypothesis, highlightHypothesis, hypothesisComment }) => ({
             id, label, text: hypothesis, highlight: highlightHypothesis, comment: hypothesisComment,
           }))} />
