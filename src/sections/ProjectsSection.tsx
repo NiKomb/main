@@ -18,6 +18,7 @@ import conceptLamp from '../data/screens/concept-lamp.png';
 import conceptNoiseLevel from '../data/screens/concept-noise-level.png';
 import conceptPulse from '../data/screens/concept-pulse.png';
 import conceptJournal from '../data/screens/concept-journal.png';
+import dnsZoomArrow from '../data/screens/dns-zoom-arrow.png';
 import financePreview from '../data/screens/portfolio-finance-preview.webp';
 import { site } from '../data/site';
 import { viContents, viMascotComments } from '../data/vseinstrumentiCase';
@@ -107,6 +108,7 @@ function screenshotAttributes(image: ProjectImage) {
     'data-preview-crop': image.previewCrop ? '' : undefined,
     'data-preview-context': image.previewCrop?.contextMask ? '' : undefined,
     'data-fit': image.showFull ? '' : undefined,
+    'data-arrow-gutter': image.zoomArrows?.some(({ x }) => x > image.width) ? '' : undefined,
     style: {
       '--screenshot-ratio': image.width / image.height,
       ...previewCropStyle(image),
@@ -132,6 +134,24 @@ function CaseScreenshotImage({ image, decorative, loading, cropPreview }: CaseSc
     }} />;
 }
 
+function CaseZoomArrows({ image }: Pick<CaseScreenshotProps, 'image'>) {
+  return (
+    <span className="case-zoom-arrows" aria-hidden="true">
+      {image.zoomArrows?.map(({ x, y, rotation = 0, mirrored }) => (
+        <svg key={`${x}-${y}`} className="case-zoom-arrow" viewBox="0 0 100 100"
+          data-mirrored={mirrored ? '' : undefined}
+          style={{
+            left: `${100 * x / image.width}%`,
+            top: `${100 * y / image.height}%`,
+            '--zoom-arrow-rotation': `${rotation}deg`,
+          } as CSSProperties}>
+          <image href={dnsZoomArrow} width="100%" height="100%" />
+        </svg>
+      ))}
+    </span>
+  );
+}
+
 function CaseScreenshotFrame({ image, decorative, loading }: CaseScreenshotProps) {
   const { width, height } = image.previewCrop?.contextMask?.[0] ?? image;
   const shiftedRegions = image.previewCrop?.contextMask?.filter(({ previewShift }) => previewShift);
@@ -147,6 +167,7 @@ function CaseScreenshotFrame({ image, decorative, loading }: CaseScreenshotProps
             '--preview-shift-y': `${(region.previewShift?.y ?? 0) / image.height * 100}%`,
           } as CSSProperties} />
       ))}
+      {image.zoomArrows && <CaseZoomArrows image={image} />}
     </span>
   );
 }
@@ -369,14 +390,24 @@ function CaseScreenshot({ image, onOpen }: {
   image: ProjectImage;
   onOpen: (trigger: HTMLButtonElement) => void;
 }) {
+  const layout = image.comparisonLabels;
+  const labels = { before: 'Было', after: 'Стало' } as const;
+  const singleLabel = layout === 'before' || layout === 'after' ? labels[layout] : undefined;
+  const alt = singleLabel ? `${singleLabel}. ${image.alt}` : image.alt;
   return (
-    <button type="button" className="case-zoom-trigger case-screenshot" aria-label={`Увеличить: ${image.alt}`}
+    <button type="button" className="case-zoom-trigger case-screenshot" aria-label={`Увеличить: ${alt}`}
       data-mascot-surface="screen"
       data-original-src={image.original?.src} data-original-alt={image.original?.alt}
       onClick={(event) => onOpen(event.currentTarget)}>
       <span className="case-cover case-screenshot-media" {...screenshotAttributes(image)}
         data-portrait-preview={!image.previewCrop && image.height > image.width ? '' : undefined}>
-        <CaseScreenshotFrame image={image} loading="lazy" />
+        <CaseScreenshotFrame image={singleLabel ? { ...image, alt } : image} loading="lazy" />
+        {layout && (
+          <span className="case-comparison-labels" data-layout={layout} aria-hidden="true">
+            {layout !== 'after' && <span className="case-comparison-label" data-side="before">{labels.before}</span>}
+            {layout !== 'before' && <span className="case-comparison-label" data-side="after">{labels.after}</span>}
+          </span>
+        )}
       </span>
     </button>
   );
@@ -414,6 +445,8 @@ function createMedia(source: HTMLElement) {
   const media = source.cloneNode(true) as HTMLElement;
   media.removeAttribute('data-cover');
   if (media.hasAttribute('data-preview-crop') || media.querySelector('.case-cover-strip')) media.dataset.expanded = '';
+  const comparison = source.closest('[data-side]')?.closest('[data-media-gallery]');
+  if (comparison?.querySelector('[data-arrow-gutter]')) media.dataset.arrowGutter = '';
   media.style.removeProperty('visibility');
   media.querySelector('img')?.removeAttribute('loading');
   const video = media.querySelector('video');

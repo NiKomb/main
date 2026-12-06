@@ -134,18 +134,15 @@ export function VseinstrumentiCase({ jumpToHeading, renderScreenshot, renderScen
       <CaseSection id="vi-solutions" title={viCase.decisionsTitle}>
         {viDecisions.map(({ id, title, hypothesis, highlightHypothesis, solution,
           comparison, scenario: steps, scenarioComment, result }, index) => (
-          <section className="dns-case-group" key={id} aria-labelledby={id}>
+          <section className="dns-case-group" key={id} aria-labelledby={id} data-media-section="">
             <div className="dns-case-block">
               <ViHeading id={id} />
               <div className="dns-case-frames case-card-strip" role="group" aria-label="Было и стало"
                 tabIndex={0} data-media-gallery data-mascot-clip="">
                 {comparison.map((frame, frameIndex) => (
                   <figure className="dns-case-figure" key={frame.src} data-mascot-comment={frame.comment}>
-                    {renderScreenshot(frame)}
-                    <figcaption>
-                      <strong>{frameIndex === 0 ? 'Было' : <>Стало<GridIcon name="check" /></>}</strong>
-                      {frame.caption}
-                    </figcaption>
+                    {renderScreenshot({ ...frame, comparisonLabels: frameIndex === 0 ? 'before' : 'after' })}
+                    <figcaption>{frame.caption}</figcaption>
                   </figure>
                 ))}
               </div>

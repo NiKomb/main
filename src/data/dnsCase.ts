@@ -257,18 +257,28 @@ export const dnsCase = {
     frames: [
       {
         src: compareBefore, width: 4020, height: 2400, label: 'Было',
+        zoomArrows: [{ x: 1755, y: 895, rotation: 90 }],
         alt: 'Прототип до изменений. Отметки «Сравнить» в карточках Ryzen 7 7800X3D и 9800X3D',
         caption: 'Ryzen 7 7800X3D и 9800X3D можно отметить для сравнения в карточках',
       },
       {
         src: compareSelection, width: 4020, height: 2400, label: 'Стало',
-        alt: 'Те же процессоры отмечены для сравнения. Рядом с фильтрами виден счётчик «2»',
+        zoomArrows: [
+          { x: 794, y: 142, rotation: 90 },
+          { x: 3309, y: 840, rotation: 180, mirrored: true },
+        ],
+        alt: 'Процессоры отмечены оранжевой иконкой сравнения рядом с избранным в карточках. У фильтров виден счётчик «2»',
         caption: 'Те же модели отмечены. Кнопка со счётчиком «2» рядом с фильтрами открывает таблицу',
       },
     ] as const,
     detailFrames: [
       {
         src: productCardComparison, width: 2080, height: 992, showFull: true, label: 'Карточка товара',
+        comparisonLabels: 'rows',
+        zoomArrows: [
+          { x: 629, y: 177, rotation: 270, mirrored: true },
+          { x: 1604, y: 714, rotation: 180, mirrored: true },
+        ],
         previewCrop: {
           top: 124, height: 543, horizontal: { left: 789, width: 967 },
           contextMask: [
@@ -281,6 +291,8 @@ export const dnsCase = {
       },
       {
         src: filterPanelComparison, width: 1692, height: 2400, showFull: true, label: 'Панель фильтров',
+        comparisonLabels: 'columns',
+        zoomArrows: [{ x: 1714, y: 58, mirrored: true }],
         previewCrop: {
           top: -209, height: 538, horizontal: { left: 368, width: 956 },
           contextMask: [
@@ -291,7 +303,7 @@ export const dnsCase = {
         alt: 'Старая панель с полем поиска и новая панель с кнопкой сравнения и счётчиком рядом с поиском. В зуме старая слева, новая справа',
         caption: 'Справа от поиска появилась кнопка сравнения. Счётчик на ней показывает, сколько товаров отмечено',
       },
-    ],
+    ] satisfies readonly CaseFigure[],
     iteration: {
       title: 'Почему убрал сравнение по наведению',
       label: 'Ранняя итерация',
@@ -306,6 +318,7 @@ export const dnsCase = {
       frames: [
         {
           src: hoverModalWithSwitch, width: 4140, height: 2430, label: 'Было',
+          zoomArrows: [{ x: 2883, y: 636 }],
           alt: 'Каталог с активным переключателем «Сравнение с AMD Ryzen 7 9800X3D» и карточкой Ryzen 7 5700X, показывающей различия',
           caption: 'Включён переключатель «Сравнение с AMD Ryzen 7 9800X3D». При наведении карточка показывает отличия по сокету, частотам и тепловыделению',
         },
@@ -421,8 +434,9 @@ export const dnsDecisions: readonly Decision[] = [
     detailFrames: [
       {
         src: articlePanelStates, width: 2248, height: 1692, label: 'Панель сборки в обзоре',
+        zoomArrows: [{ x: 196, y: 215, rotation: 90, mirrored: true }],
         previewCrop: { top: 0, height: 1200 },
-        alt: 'Сверху широкая панель сборки отдельно, снизу компактная панель над результатами тестирования процессоров',
+        alt: 'Сверху широкая панель сборки, снизу компактная над результатами тестирования. В обеих слева есть кнопка «В конфигуратор»',
         caption: 'Сверху — панель при открытии статьи. Снизу — компактная панель, которая остаётся над текстом при прокрутке',
       },
       {
@@ -440,6 +454,7 @@ export const dnsDecisions: readonly Decision[] = [
       },
       {
         src: articlePanelAfter, width: 1920, height: 1120, label: 'Стало',
+        zoomArrows: [{ x: 534, y: 169, rotation: 180, mirrored: true }],
         alt: 'Над результатами тестирования закреплена панель с выбранным процессором, суммой и кнопкой «В конфигуратор»',
         comment: 'return-caption',
         caption: 'При прокрутке панель остаётся видна. Кнопка «В конфигуратор» возвращает к текущей сборке',
@@ -471,6 +486,7 @@ export const dnsDecisions: readonly Decision[] = [
     detailFrames: [
       {
         src: catalogArticlesDetail, width: 2328, height: 1560,
+        zoomArrows: [{ x: 2336, y: 787 }],
         previewCrop: {
           top: 516, height: 464, horizontal: { left: 1140, width: 1040 },
           contextMask: [{ left: 640, top: 516, width: 1648, height: 464 }],
@@ -480,6 +496,7 @@ export const dnsDecisions: readonly Decision[] = [
       },
       {
         src: buildRecommendedArticles, width: 2760, height: 1956, showFull: true,
+        zoomArrows: [{ x: 2781, y: 588 }],
         previewCrop: {
           top: 422, height: 480, horizontal: { left: 2060, width: 700 },
           contextMask: [{ left: 2060, top: 422, width: 700, height: 1534 }],
@@ -496,6 +513,7 @@ export const dnsDecisions: readonly Decision[] = [
       },
       {
         src: catalogArticlesAfter, width: 2048, height: 1152, label: 'Стало',
+        zoomArrows: [{ x: 2056, y: 580 }],
         alt: 'Над списком процессоров появилась лента обзоров Клуба DNS с оранжевыми метками моделей',
         caption: 'Над товарами появилась лента обзоров. Метка «AMD Ryzen 7 9800X3D» связывает обзор с моделью в выдаче',
       },

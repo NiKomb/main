@@ -86,10 +86,10 @@ function DnsComparison({ frames, headingId, highlightSpeech = false, sliderLabel
           onChange={(event) => moveTo(event.currentTarget.valueAsNumber)}
           onPointerDown={startDrag} onKeyDown={stopCoast} onBlur={stopCoast} />
         <div className="dns-comparison-frame" data-side="before" hidden={position === 0}>
-          {renderScreenshot(before)}
+          {renderScreenshot({ ...before, comparisonLabels: 'before' })}
         </div>
         <div className="dns-comparison-frame" data-side="after" hidden={position === 100}>
-          {renderScreenshot(after)}
+          {renderScreenshot({ ...after, comparisonLabels: 'after' })}
         </div>
         <span className="dns-comparison-divider" aria-hidden="true" />
         <span className="icon-tile icon-tile--secondary dns-comparison-handle" aria-hidden="true">
@@ -103,8 +103,8 @@ function DnsComparison({ frames, headingId, highlightSpeech = false, sliderLabel
         </span>
       )}
       <figcaption className="dns-case-frames">
-        <span><strong>{before.label}</strong>{before.caption}</span>
-        <span><strong>{after.label}<GridIcon name="check" /></strong>{after.caption}</span>
+        <span>{before.caption}</span>
+        <span>{after.caption}</span>
       </figcaption>
     </figure>
   );
@@ -254,7 +254,7 @@ export function DnsCase({ jumpToHeading, renderScreenshot, scenarioMedia, rocket
       <CaseSection id="dns-decisions" title={decisionsTitle}>
         {dnsDecisions.map((decision) => {
           return (
-            <section className="dns-case-group" key={decision.id} aria-labelledby={decision.id}>
+            <section className="dns-case-group" key={decision.id} aria-labelledby={decision.id} data-media-section="">
               <div className="dns-case-block">
                 <DnsHeading id={decision.id} />
                 <div className="dns-case-frames case-card-strip" role="group" aria-label="Скриншоты решения"
@@ -279,7 +279,7 @@ export function DnsCase({ jumpToHeading, renderScreenshot, scenarioMedia, rocket
               </section>
               {decision.id === 'dns-comparison' && (
                 <>
-                  <section className="dns-case-block" aria-labelledby="dns-comparison-iteration">
+                  <section className="dns-case-block" aria-labelledby="dns-comparison-iteration" data-media-section="">
                     <h4 id="dns-comparison-iteration">{comparison.iteration.title}</h4>
                     <div className="dns-case-frames case-card-strip" role="group" aria-label="Скриншоты ранней итерации"
                       tabIndex={0} data-media-gallery data-mascot-clip="">

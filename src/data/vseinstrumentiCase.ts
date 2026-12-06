@@ -123,6 +123,8 @@ const carrierQuote: CaseFigure = {
   caption: 'Видны цена товаров и кнопка «Запросить расчёт». После теста пояснил, что с покупателем свяжутся',
 };
 
+const comparisonArrowX = viMobileScreen.width + 9;
+
 export const viDecisions: readonly Decision[] = [
   {
     id: 'vi-pickup-solution',
@@ -137,11 +139,16 @@ export const viDecisions: readonly Decision[] = [
     comparison: [
       {
         ...viMobileScreen, src: pickupBefore, label: 'Было',
+        zoomArrows: [{ x: comparisonArrowX, y: 742, mirrored: true }],
         previewCrop: { top: 378, height: 488 },
         alt: 'Тяжёлый генератор в оформлении с доступным выбором самовывоза',
         caption: 'Пункт выдачи можно выбрать. Ограничение по весу рядом не показано',
       },
-      { ...pickupRestricted, comment: 'pickup-solution' },
+      {
+        ...pickupRestricted,
+        zoomArrows: [{ x: comparisonArrowX, y: 919 }],
+        comment: 'pickup-solution',
+      },
     ],
     scenario: [pickupRestricted, courierSelected],
     result: {
@@ -164,12 +171,14 @@ export const viDecisions: readonly Decision[] = [
     comparison: [
       {
         ...viMobileScreen, src: courierBefore, label: 'Было',
+        zoomArrows: [{ x: comparisonArrowX, y: 1056, mirrored: true }],
         previewCrop: { top: 746, height: 392 },
         alt: 'Условия подъёма доступны по отдельной ссылке в оформлении доставки',
         caption: 'Чтобы узнать условия подъёма, нужно открыть отдельную ссылку',
       },
       {
         ...viCourierLiftScreen, label: 'Подъём доступен',
+        zoomArrows: [{ x: comparisonArrowX, y: 871, mirrored: true }],
         caption: 'В сводке виден подъём на второй этаж на лифте и доплата 150 ₽',
         comment: 'courier-solution',
       },
@@ -208,10 +217,15 @@ export const viDecisions: readonly Decision[] = [
     comparison: [
       {
         ...viMobileScreen, src: carrierBefore, label: 'Было', previewCrop: { top: 940, height: 840 },
+        zoomArrows: [{ x: comparisonArrowX, y: 1689 }],
         alt: 'Оформление с транспортной компанией и кнопкой «Заказать» при неизвестной цене доставки',
         caption: 'Стоимость доставки ещё неизвестна, а кнопка предлагает заказать',
       },
-      { ...carrierQuote, comment: 'carrier-solution' },
+      {
+        ...carrierQuote,
+        zoomArrows: [{ x: comparisonArrowX, y: 1689 }],
+        comment: 'carrier-solution',
+      },
     ],
     scenario: [
       carrierQuote,

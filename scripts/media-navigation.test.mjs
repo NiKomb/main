@@ -10,12 +10,28 @@ test('a screenshot outside a gallery opens by itself', () => {
 test('a gallery keeps the order of its own screenshots and skips nested galleries', () => {
   const gallery = { querySelectorAll: () => [first, nested, last] };
   const nestedGallery = { querySelectorAll: () => [nested] };
-  const first = { closest: () => gallery };
-  const nested = { closest: () => nestedGallery };
-  const last = { closest: () => gallery };
+  const first = { closest: (selector) => selector === '[data-media-gallery]' ? gallery : null };
+  const nested = { closest: (selector) => selector === '[data-media-gallery]' ? nestedGallery : null };
+  const last = { closest: (selector) => selector === '[data-media-gallery]' ? gallery : null };
 
   assert.deepEqual(slidesInGallery(last), [first, last]);
   assert.deepEqual(slidesInGallery(nested), [nested]);
+});
+
+test('zoom groups separate strips and both comparison frames within their own section', () => {
+  const section = { querySelectorAll: () => [detail, before, after, iteration] };
+  const subsection = { querySelectorAll: () => [iteration] };
+  const strip = {};
+  const comparison = {};
+  const detail = { closest: (selector) => selector === '[data-media-section]' ? section : strip };
+  const before = { closest: (selector) => selector === '[data-media-section]' ? section : comparison };
+  const after = { closest: before.closest };
+  const iteration = { closest: (selector) => selector === '[data-media-section]' ? subsection : strip };
+
+  assert.deepEqual(slidesInGallery(detail), [detail, before, after]);
+  assert.deepEqual(slidesInGallery(before), [detail, before, after]);
+  assert.deepEqual(slidesInGallery(after), [detail, before, after]);
+  assert.deepEqual(slidesInGallery(iteration), [iteration]);
 });
 
 test('slide navigation wraps at both ends', () => {

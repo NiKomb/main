@@ -1,11 +1,16 @@
 const gallerySelector = '[data-media-gallery]';
+const mediaSectionSelector = '[data-media-section]';
+
+function mediaGalleryFor(trigger: HTMLButtonElement) {
+  return trigger.closest(mediaSectionSelector) ?? trigger.closest(gallerySelector);
+}
 
 export function slidesInGallery(trigger: HTMLButtonElement) {
-  const gallery = trigger.closest(gallerySelector);
+  const gallery = mediaGalleryFor(trigger);
   if (!gallery) return [trigger];
 
   return Array.from(gallery.querySelectorAll<HTMLButtonElement>('.case-zoom-trigger'))
-    .filter((slide) => slide.closest(gallerySelector) === gallery);
+    .filter((slide) => mediaGalleryFor(slide) === gallery);
 }
 
 export function adjacentSlide(index: number, count: number, direction: -1 | 1) {
