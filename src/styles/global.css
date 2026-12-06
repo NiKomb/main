@@ -334,7 +334,7 @@ h3, h4, h5 { font: var(--text-h3); }
   container-type: inline-size;
   position: relative;
   display: grid;
-  gap: var(--space-60);
+  gap: var(--space-40);
 }
 .case-preview-replay {
   display: none;
@@ -1926,7 +1926,7 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   .page {
     width: min(560px, 100% - 48px);
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-32);
+    gap: var(--space-40);
   }
   .portfolio-profile {
     position: static;

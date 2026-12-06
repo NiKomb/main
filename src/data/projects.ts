@@ -111,7 +111,7 @@ export const projects = [
     title: 'DNS',
     year: 2026,
     summary: 'Конфигуратор ПК: выбор комплектующих и материалы исследования',
-    tileSummary: 'Сравнение деталей для сборки ПК',
+    tileSummary: '**50%** сравнили детали и **88%** после обзоров продолжили сборку',
     tileIllustration: dnsMotherboard,
     coverVideo: { src: dnsShowreel, poster: dnsShowreelPoster, title: 'Добавление детали в сборку DNS' },
     screens: [
@@ -159,7 +159,7 @@ export const projects = [
     title: 'ВсеИнструменты',
     year: 2026,
     summary: 'Мобильный прототип выбора доставки тяжелых товаров',
-    tileSummary: 'Выбор доставки тяжёлых товаров',
+    tileSummary: '**57%** выбрали способ доставки и **43%** указали расчёт для товара',
     tileIllustration: viHeavyDelivery,
     coverVideo: { src: viShowreel, poster: viShowreelPoster, title: 'Выбор доставки в мобильном оформлении заказа' },
     coverImages: [viPickupScreen, viCourierScreen].map((image) => ({

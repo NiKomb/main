@@ -34,9 +34,9 @@ const previewCase: Project = {
   links: [],
 };
 const cases: readonly Project[] = [...projects, previewCase];
-const caseCardCopy: Partial<Record<string, { title: string; subtitle: string }>> = {
-  dns: dnsCase,
-  vseinstrumenti: viCase,
+const caseCardTitles: Partial<Record<string, string>> = {
+  dns: dnsCase.title,
+  vseinstrumenti: viCase.title,
 };
 const resizeScreensOnZoom = '[data-portrait-preview], [data-preview-crop], :has(> .case-cover-strip)';
 const mobileViewerQuery = '(width < 560px)';
@@ -1056,8 +1056,7 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
       ) : (
         <>
           <div className="case-grid">
-            {projects.map((entry) => {
-              const copy = caseCardCopy[entry.id];
+            {projects.map((entry: Project) => {
               return (
                 <article className="case-tile" key={entry.id} data-section-id={`project-${entry.id}`}>
                   <a className="tile-layout--sign" {...iconTilePress} href={`#case-${entry.id}`} onClick={(event) => {
@@ -1066,7 +1065,7 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
                     history.pushState({ fromCaseList: true }, '', `#case-${entry.id}`);
                     transition(entry.id);
                   }}>
-                    <CaseSignCopy title={copy?.title ?? entry.summary} summary={copy?.subtitle} chevron />
+                    <CaseSignCopy title={caseCardTitles[entry.id] ?? entry.summary} summary={entry.tileSummary} chevron />
                     <CaseListCoverArtwork project={entry} enabled={arrived && !viewingMedia} />
                   </a>
                 </article>
