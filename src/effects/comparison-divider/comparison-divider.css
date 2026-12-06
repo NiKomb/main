@@ -10,14 +10,11 @@
 }
 .comparison-frame { position: absolute; inset: 0; }
 .comparison-frame[data-side="before"] {
-  --comparison-shift: calc(100% * (1 - var(--comparison-progress)));
-  overflow: clip;
-  transform: translateX(calc(-1 * var(--comparison-shift)));
+  /* Clip a stationary screenshot to avoid layer snapping at fractional zoom. */
+  clip-path: inset(0 calc(100% * (1 - var(--comparison-progress))) 0 0);
 }
 .comparison-frame[data-side="after"] { z-index: -1; }
 .comparison-frame > .case-screenshot-media { width: 100%; height: 100%; }
-/* Move the crop window while keeping the screenshot aligned with the background. */
-.comparison-frame[data-side="before"] > .case-screenshot-media { transform: translateX(var(--comparison-shift)); }
 .comparison-zoom-trigger { position: absolute; inset: 0; }
 .comparison-zoom-trigger:focus-visible { outline-offset: -3px; }
 .comparison-tile > :is(.comparison-control, .comparison-handle, .comparison-divider) {
@@ -86,8 +83,12 @@
 }
 
 .comparison-tile:has(.comparison-control:is(:focus, [data-touch-pressed]))
-  :is(.comparison-frame[data-side="before"], .comparison-frame[data-side="before"] > .case-screenshot-media,
-    .comparison-divider, .comparison-handle) {
+  .comparison-frame[data-side="before"] {
+  will-change: clip-path;
+}
+
+.comparison-tile:has(.comparison-control:is(:focus, [data-touch-pressed]))
+  :is(.comparison-frame[data-side="before"] > .case-screenshot-media, .comparison-divider, .comparison-handle) {
   will-change: transform;
 }
 
