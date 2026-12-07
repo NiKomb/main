@@ -507,7 +507,6 @@ h3, h4, h5 { font: var(--text-h3); }
 }
 @container (width < 580px) {
   .case-sign-copy:has(> .case-sign-arrow) {
-    --case-sign-chevron-space: 90px;
     --case-sign-column-gap: var(--space-8);
   }
 }
@@ -516,7 +515,6 @@ h3, h4, h5 { font: var(--text-h3); }
 }
 @container (width < 350px) {
   .case-sign-copy:has(> .case-sign-arrow) {
-    --case-sign-chevron-space: 96px;
     --case-sign-column-gap: var(--space-4);
   }
   .case-sign-heading h2 { font-size: 12px; line-height: 14px; }
@@ -1983,5 +1981,10 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   .portfolio-profile > .portfolio-profile-section { grid-column: 1 / -1; }
   .site-footer { width: calc(100% - 40px); }
   .page:has(.projects[data-case-open]) { width: calc(100% - 40px); }
+  .case-sign-arrow {
+    inset-block: var(--case-sign-padding) auto;
+    margin-block: 0;
+    block-size: var(--case-sign-chevron-space);
+  }
   .case-tile-placeholder { display: none; }
 }
