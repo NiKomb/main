@@ -525,12 +525,14 @@ export const dnsDecisions: readonly Decision[] = [
     comparison: [
       {
         src: catalogArticlesBefore, width: 2048, height: 1152, label: 'Было',
+        roundedCorners: 6, cropInset: 2,
         alt: 'В каталоге процессоров сразу под фильтрами начинаются карточки товаров',
         caption: 'Сразу под фильтрами — список процессоров',
       },
       {
         src: catalogArticlesAfter, width: 2048, height: 1152, label: 'Стало',
-        zoomArrows: [{ x: 2056, y: 580 }],
+        roundedCorners: 6, cropInset: 2,
+        zoomArrows: [{ x: 1928, y: 580 }],
         alt: 'Над списком процессоров появилась лента обзоров Клуба DNS с оранжевыми метками моделей',
         caption: 'Поставил обзоры Клуба DNS над списком товаров, чтобы покупатель мог посмотреть тесты до выбора детали',
       },

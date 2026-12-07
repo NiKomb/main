@@ -88,7 +88,7 @@
 }
 
 .comparison-tile:has(.comparison-control:is(:focus, [data-touch-pressed]))
-  :is(.comparison-frame[data-side="before"] > .case-screenshot-media, .comparison-divider, .comparison-handle) {
+  :is(.comparison-divider, .comparison-handle) {
   will-change: transform;
 }
 

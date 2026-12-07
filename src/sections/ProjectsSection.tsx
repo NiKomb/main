@@ -412,7 +412,8 @@ function CaseComparisonScreens({ comparison, zoomTrigger, highlightSpeech, pause
   const { frames: [before, after], model, sliderLabel } = comparison;
   const frame = (image: ProjectImage, side: keyof typeof comparisonLabels) => (
     <CaseScreenshotMedia image={{ ...image, alt: `${comparisonLabels[side]}. ${image.alt}`,
-      comparisonLabels: undefined, zoomArrows: undefined }} expanded={!zoomTrigger} />
+      comparisonLabels: undefined, zoomArrows: !zoomTrigger && side === 'after' ? image.zoomArrows : undefined }}
+      expanded={!zoomTrigger} />
   );
   return (
     <ComparisonDivider model={model} sliderLabel={sliderLabel} highlightSpeech={highlightSpeech} paused={paused} zoomTrigger={zoomTrigger}
