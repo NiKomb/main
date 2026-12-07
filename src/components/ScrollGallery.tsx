@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { GalleryStrip } from './GalleryStrip';
 import { clampGalleryScroll } from './gallery-scroll';
+import './ScrollGallery.css';
 
 export function ScrollGallery({ label, stripClassName, showProgress = false, children }: {
   label: string;

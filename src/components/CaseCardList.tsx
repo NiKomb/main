@@ -1,4 +1,5 @@
 import { Children, type HTMLAttributes } from 'react';
+import { observeGalleryFades } from './gallery-fades';
 
 type CaseCardListProps = HTMLAttributes<HTMLElement> & {
   as?: 'ul' | 'ol';
@@ -12,7 +13,8 @@ export function CaseCardList({ as: Tag = 'ul', layout = 'grid', comment, classNa
     .filter(Boolean).join(' ');
 
   return (
-    <Tag {...props} className={classes} tabIndex={tabIndex ?? (hasMultipleCards ? 0 : undefined)}
+    <Tag {...props} ref={hasMultipleCards ? observeGalleryFades : undefined}
+      className={classes} tabIndex={tabIndex ?? (hasMultipleCards ? 0 : undefined)}
       data-mascot-group="" data-mascot-comment={comment}>
       {children}
     </Tag>

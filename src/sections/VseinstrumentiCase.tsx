@@ -8,6 +8,7 @@ import { CaseHypotheses } from '../components/CaseHypotheses';
 import { CaseSection } from '../components/CaseSection';
 import { CaseTestAccounting } from '../components/CaseTestAccounting';
 import { GridIcon } from '../components/GridIcon';
+import { observeGalleryFades } from '../components/gallery-fades';
 import { iconTilePress } from '../components/icon-tile-press';
 import { renderCaseText } from '../components/renderCaseText';
 import type { CaseFact } from '../data/dnsCase';
@@ -137,7 +138,7 @@ export function VseinstrumentiCase({ jumpToHeading, renderScreenshot, renderScen
           <section className="dns-case-group" key={id} aria-labelledby={id} data-media-section="">
             <div className="dns-case-block">
               <ViHeading id={id} />
-              <div className="dns-case-frames case-card-strip" role="group" aria-label="Было и стало"
+              <div ref={observeGalleryFades} className="dns-case-frames case-card-strip" role="group" aria-label="Было и стало"
                 tabIndex={0} data-media-gallery data-mascot-clip="">
                 {comparison.map((frame, frameIndex) => (
                   <figure className="dns-case-figure" key={frame.src} data-mascot-comment={frame.comment}>

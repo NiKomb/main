@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type Ref, type RefObject, type TouchEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type Ref, type RefObject, type TouchEvent } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { CaseContents, type CaseContentsItem } from '../components/CaseContents';
 import { CaseCoverGallery } from '../components/CaseCoverGallery';
@@ -6,7 +6,6 @@ import { ContactButtons } from '../components/ContactButtons';
 import { GridIcon } from '../components/GridIcon';
 import { ScrollGallery } from '../components/ScrollGallery';
 import { connectCoverPlayback } from '../components/cover-playback';
-import { observeGalleryFades } from '../components/gallery-fades';
 import { iconTilePress } from '../components/icon-tile-press';
 import { adjacentSlide, canPanMedia, isMediaDoubleTap, slidesInGallery, swipeDirection, type MediaTap } from '../components/media-navigation';
 import { renderCaseText } from '../components/renderCaseText';
@@ -23,7 +22,6 @@ import { replaceGallerySlide } from '../effects/gallery-slide/transition';
 import { Mascot, ViewportMascot } from '../effects/mascot/Mascot';
 import { CaseMascot } from '../effects/mascot/CaseMascot';
 import { createFlight } from '../effects/shared-cover/flight';
-import { PixelViewportEdges } from '../effects/viewport-edges/PixelViewportEdges';
 import { DnsCase } from './DnsCase';
 import { VseinstrumentiCase } from './VseinstrumentiCase';
 import '../effects/case-pixels/case-pixels.css';
@@ -534,10 +532,6 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
   );
   const original = gallery?.slides[gallery.index].dataset;
   const showingOriginal = originalView === 'original';
-
-  useLayoutEffect(() => {
-    if (section.current) return observeGalleryFades(section.current);
-  }, [item]);
 
   function replayPreview({ currentTarget }: MouseEvent<HTMLButtonElement>) {
     const tile = currentTarget.parentElement;
@@ -1057,7 +1051,6 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
               </div>
             </footer>
           )}
-          {detailedContents && arrived && <PixelViewportEdges root={section} targetSelector=".case-covers, .dns-case-body > *" />}
         </article>
       ) : (
         <>
@@ -1077,14 +1070,6 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
                 </article>
               );
             })}
-            <ScrollGallery label="Телевизоры концептов" stripClassName="home-concept">
-              {[1, 2, 3].map((number) => (
-                <button className="tile-layout--sign home-preview-trigger" {...iconTilePress} key={number} type="button"
-                  aria-label={`Зажечь телевизор ${number}`}>
-                  <CaseListCoverArtwork />
-                </button>
-              ))}
-            </ScrollGallery>
             <article className="case-tile case-tile-placeholder" data-section-id="project-preview">
               <div className="tile-layout--sign">
                 <CaseSignCopy title={previewCase.title} summary={previewCase.summary} />
@@ -1097,9 +1082,19 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
                   onClick={replayPreview} />
               </div>
             </article>
+            <section className="tile-layout--sign home-concepts">
+              <CaseSignCopy title="Концепты" />
+              <ScrollGallery label="Телевизоры концептов" stripClassName="home-concept">
+                {[1, 2, 3, 4, 5].map((number) => (
+                  <button className="tile-layout--sign home-preview-trigger" {...iconTilePress} key={number} type="button"
+                    aria-label={`Зажечь телевизор ${number}`}>
+                    <CaseListCoverArtwork />
+                  </button>
+                ))}
+              </ScrollGallery>
+            </section>
             {startupComplete && <Mascot resumeRoute={returnedFromCase} results={projectResults} />}
           </div>
-          <PixelViewportEdges root={page} targetSelector=".case-tile" />
         </>
       )}
       <dialog ref={dialog} className="case-dialog" data-case-theme={item?.id} aria-label="Просмотр материалов"

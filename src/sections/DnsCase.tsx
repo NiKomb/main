@@ -10,6 +10,7 @@ import { CaseHypotheses } from '../components/CaseHypotheses';
 import { CaseTestAccounting } from '../components/CaseTestAccounting';
 import { GridIcon } from '../components/GridIcon';
 import { ScrollGallery } from '../components/ScrollGallery';
+import { observeGalleryFades } from '../components/gallery-fades';
 import { iconTilePress } from '../components/icon-tile-press';
 import { dnsCase, dnsContents, dnsDecisions, type CaseFact, type CaseFigure, type CaseMetric } from '../data/dnsCase';
 import { dnsConfiguratorLink, dnsDemoLink, type ProjectImage } from '../data/projects';
@@ -239,7 +240,7 @@ export function DnsCase({ jumpToHeading, renderScreenshot, renderComparison, int
             <section className="dns-case-group" key={decision.id} aria-labelledby={decision.id} data-media-section="">
               <div className="dns-case-block">
                 <DnsHeading id={decision.id} />
-                <div className="dns-case-frames case-card-strip" role="group" aria-label="Скриншоты решения"
+                <div ref={observeGalleryFades} className="dns-case-frames case-card-strip" role="group" aria-label="Скриншоты решения"
                   tabIndex={0} data-media-gallery data-mascot-clip="" data-mascot-comment={decision.comment}>
                   {decision.detailFrames.map((figure) => renderFigure(figure))}
                 </div>
@@ -263,7 +264,7 @@ export function DnsCase({ jumpToHeading, renderScreenshot, renderComparison, int
                 <>
                   <section className="dns-case-block" aria-labelledby="dns-comparison-iteration" data-media-section="">
                     <h4 id="dns-comparison-iteration">{comparison.iteration.title}</h4>
-                    <div className="dns-case-frames case-card-strip" role="group" aria-label="Скриншоты ранней итерации"
+                    <div ref={observeGalleryFades} className="dns-case-frames case-card-strip" role="group" aria-label="Скриншоты ранней итерации"
                       tabIndex={0} data-media-gallery data-mascot-clip="">
                       {renderFigure(comparison.iteration.toggleFigure, { captionTarget: toggleCaption })}
                       {renderFigure(comparison.iteration.differencesFigure)}

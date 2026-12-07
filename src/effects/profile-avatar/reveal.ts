@@ -1,7 +1,10 @@
-import { particleSeed } from '../case-pixels/particles';
-import { pixelSize } from '../case-pixels/pixel-swap';
-
+const pixelSize = 4;
 const duration = 750;
+
+function tileSeed(column: number, row: number) {
+  const hash = Math.imul(column + 1, 0x45d9f3b) ^ Math.imul(row, 0x119de1f3);
+  return (hash ^ (hash >>> 11)) >>> 0;
+}
 
 function easeOpacity(progress: number) {
   const fraction = Math.max(0, Math.min(progress, 1));
@@ -35,7 +38,7 @@ export function revealAvatar(
   const tiles = Array.from({ length: cellsAcross ** 2 }, (_, index) => {
     const column = index % cellsAcross;
     const row = Math.floor(index / cellsAcross);
-    const seed = particleSeed(column, row);
+    const seed = tileSeed(column, row);
     const wave = (Math.sin(column * .65 + phase) + Math.cos(row * .55 - phase) + 2) / 4;
     const appearAt = .42 * wave + (seed % 100) / 650;
     return { column, row, appearAt, sharpenAt: appearAt + .13 + (seed % 83) / 530 };

@@ -1,0 +1,32 @@
+.viewport-glass {
+  pointer-events: none;
+}
+
+.viewport-glass__filters {
+  position: absolute;
+}
+
+.viewport-glass__pane {
+  position: fixed;
+  z-index: 1;
+  inset-inline: 0;
+  block-size: var(--glass-depth);
+  backdrop-filter: var(--glass-refraction, none);
+}
+
+.viewport-glass__pane--top {
+  inset-block-start: 0;
+}
+
+.viewport-glass__pane--bottom {
+  inset-block-end: 0;
+}
+
+/* Keep keyboard focus clear and let the media dialog draw its own backdrop. */
+.page:has(:focus-visible, .case-dialog[open]) ~ .viewport-glass .viewport-glass__pane {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .viewport-glass__pane { display: none; }
+}

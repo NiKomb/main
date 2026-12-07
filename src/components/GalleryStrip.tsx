@@ -1,14 +1,20 @@
-import { useEffect, useRef, type ComponentPropsWithRef, type PointerEvent } from 'react';
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type ComponentPropsWithRef, type PointerEvent } from 'react';
+import { observeGalleryFades } from './gallery-fades';
 import { clampGalleryScroll, galleryScrollFrame } from './gallery-scroll';
+import './gallery-fades.css';
 
 type Drag = { pointer: number; startX: number; lastX: number; lastTime: number };
 
-export function GalleryStrip(props: ComponentPropsWithRef<'div'>) {
+export function GalleryStrip({ ref, ...props }: ComponentPropsWithRef<'div'>) {
+  const strip = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
   const motion = useRef({ target: 0, velocity: 0 });
   const frame = useRef<number | null>(null);
   const lastFrame = useRef(0);
   const suppressClick = useRef(false);
+
+  useImperativeHandle(ref, () => strip.current!, []);
+  useLayoutEffect(() => observeGalleryFades(strip.current), []);
 
   useEffect(() => () => {
     if (frame.current !== null) cancelAnimationFrame(frame.current);
@@ -94,7 +100,7 @@ export function GalleryStrip(props: ComponentPropsWithRef<'div'>) {
   }
 
   return (
-    <div {...props} data-media-gallery data-mascot-clip=""
+    <div {...props} ref={strip} data-media-gallery data-mascot-clip=""
       onWheel={cancelAnimation} onKeyDown={cancelAnimation} onFocusCapture={cancelAnimation}
       onPointerDown={startDrag} onPointerMove={moveDrag}
       onPointerUp={stopDrag} onPointerCancel={stopDrag} onLostPointerCapture={stopDrag}

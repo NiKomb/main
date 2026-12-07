@@ -1,0 +1,28 @@
+@media (forced-colors: none) {
+  :is([data-gallery-fade-start], [data-gallery-fade-end]) {
+    --gallery-mask-start: black;
+    --gallery-mask-end: black;
+    /* Ease into the full opacity at both content edges. */
+    mask-image: linear-gradient(to right,
+      var(--gallery-mask-start),
+      color-mix(in srgb, var(--gallery-mask-start) 96%, black) calc(var(--gallery-fade-start-width) * .125),
+      color-mix(in srgb, var(--gallery-mask-start) 85%, black) calc(var(--gallery-fade-start-width) * .25),
+      color-mix(in srgb, var(--gallery-mask-start) 69%, black) calc(var(--gallery-fade-start-width) * .375),
+      color-mix(in srgb, var(--gallery-mask-start), black) calc(var(--gallery-fade-start-width) * .5),
+      color-mix(in srgb, var(--gallery-mask-start) 31%, black) calc(var(--gallery-fade-start-width) * .625),
+      color-mix(in srgb, var(--gallery-mask-start) 15%, black) calc(var(--gallery-fade-start-width) * .75),
+      color-mix(in srgb, var(--gallery-mask-start) 4%, black) calc(var(--gallery-fade-start-width) * .875),
+      black var(--gallery-fade-start-width),
+      black calc(100% - var(--gallery-fade-end-width)),
+      color-mix(in srgb, var(--gallery-mask-end) 4%, black) calc(100% - var(--gallery-fade-end-width) * .875),
+      color-mix(in srgb, var(--gallery-mask-end) 15%, black) calc(100% - var(--gallery-fade-end-width) * .75),
+      color-mix(in srgb, var(--gallery-mask-end) 31%, black) calc(100% - var(--gallery-fade-end-width) * .625),
+      color-mix(in srgb, var(--gallery-mask-end), black) calc(100% - var(--gallery-fade-end-width) * .5),
+      color-mix(in srgb, var(--gallery-mask-end) 69%, black) calc(100% - var(--gallery-fade-end-width) * .375),
+      color-mix(in srgb, var(--gallery-mask-end) 85%, black) calc(100% - var(--gallery-fade-end-width) * .25),
+      color-mix(in srgb, var(--gallery-mask-end) 96%, black) calc(100% - var(--gallery-fade-end-width) * .125),
+      var(--gallery-mask-end));
+  }
+  [data-gallery-fade-start] { --gallery-mask-start: transparent; }
+  [data-gallery-fade-end] { --gallery-mask-end: transparent; }
+}

@@ -8,7 +8,7 @@ export function CaseCard({ as: Tag = 'div', comment, highlight, children, ...pro
   return (
     <Tag {...props} data-mascot-surface="card" data-mascot-comment={comment} data-mascot-highlight={highlight ? '' : undefined}>
       {children}
-      {highlight && <span className="case-fact-highlight" data-viewport-edge-overlay="" aria-hidden="true" />}
+      {highlight && <span className="case-fact-highlight" aria-hidden="true" />}
     </Tag>
   );
 }

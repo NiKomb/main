@@ -1,7 +1,5 @@
 import { canPanMedia } from './media-navigation';
 
-const gallerySelector = '.case-covers, .scroll-gallery > [data-media-gallery], .case-card-strip';
-
 function updateFades(gallery: HTMLElement) {
   const { scrollLeft, scrollWidth, clientWidth } = gallery;
   const limit = scrollWidth - clientWidth;
@@ -9,23 +7,28 @@ function updateFades(gallery: HTMLElement) {
   gallery.toggleAttribute('data-gallery-fade-end', canPanMedia(1, scrollLeft, limit));
 }
 
-export function observeGalleryFades(root: HTMLElement) {
-  const galleries = root.querySelectorAll<HTMLElement>(gallerySelector);
-  const observer = new ResizeObserver((entries) => {
-    for (const { target } of entries) updateFades(target as HTMLElement);
-  });
-  function onScroll(event: Event) {
-    updateFades(event.currentTarget as HTMLElement);
-  }
+export function observeGalleryFades(gallery: HTMLElement | null) {
+  if (!gallery) return;
 
-  for (const gallery of galleries) {
-    updateFades(gallery);
-    observer.observe(gallery);
-    gallery.addEventListener('scroll', onScroll, { passive: true });
+  const element = gallery;
+  const update = () => updateFades(element);
+  const resize = new ResizeObserver(update);
+  function observeContents() {
+    resize.disconnect();
+    resize.observe(element);
+    for (const child of element.children) resize.observe(child);
+    update();
   }
+  const contents = new MutationObserver(observeContents);
+  contents.observe(element, { childList: true });
+  element.addEventListener('scroll', update, { passive: true });
+  observeContents();
 
   return () => {
-    observer.disconnect();
-    for (const gallery of galleries) gallery.removeEventListener('scroll', onScroll);
+    resize.disconnect();
+    contents.disconnect();
+    element.removeEventListener('scroll', update);
+    element.removeAttribute('data-gallery-fade-start');
+    element.removeAttribute('data-gallery-fade-end');
   };
 }

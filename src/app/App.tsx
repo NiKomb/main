@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { PortfolioProfile } from '../components/PortfolioProfile';
 import { finishPreloader } from '../effects/preloader/finish';
+import { ViewportGlass } from '../effects/viewport-edges/ViewportGlass';
 import { ProjectsSection } from '../sections/ProjectsSection';
 
 export function App() {
@@ -27,6 +28,7 @@ export function App() {
         </div>
       </main>
       <footer className="site-footer" aria-hidden="true" />
+      <ViewportGlass />
     </>
   );
 }

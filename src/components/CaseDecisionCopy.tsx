@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { CaseCard } from './CaseCard';
+import { observeGalleryFades } from './gallery-fades';
 
 export function CaseCopyPair({ firstTitle, first, secondTitle, second, followRow, swipe }: {
   firstTitle: string;
@@ -14,7 +15,7 @@ export function CaseCopyPair({ firstTitle, first, secondTitle, second, followRow
   return (
     <div className="dns-decision-copy case-copy-pair" data-mascot-row={followRow ? '' : undefined}>
       <div className="case-copy-pair-label" aria-hidden="true">{title}</div>
-      <div className={swipe ? 'case-copy-pair-track case-card-strip' : 'case-copy-pair-track'}
+      <div ref={swipe ? observeGalleryFades : undefined} className={swipe ? 'case-copy-pair-track case-card-strip' : 'case-copy-pair-track'}
         role={swipe ? 'group' : undefined} aria-label={swipe ? title : undefined} tabIndex={swipe ? 0 : undefined}>
         <div className="dns-case-block">
           <h4>{firstTitle}</h4>

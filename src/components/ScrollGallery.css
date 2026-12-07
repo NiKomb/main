@@ -1,0 +1,34 @@
+.scroll-gallery { position: relative; min-width: 0; }
+.scroll-gallery > [data-media-gallery] {
+  --scroll-gallery-inset: var(--gallery-bleed, var(--space-20));
+  --gallery-fade-start-width: var(--scroll-gallery-inset);
+  --gallery-fade-end-width: var(--scroll-gallery-inset);
+  margin-inline: calc(-1 * var(--scroll-gallery-inset));
+  padding-inline: var(--scroll-gallery-inset);
+  scroll-padding-inline: var(--scroll-gallery-inset);
+}
+.scroll-gallery:has(> [data-media-gallery]:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+.scroll-gallery-progress {
+  position: absolute;
+  inset-block-end: -12px;
+  inset-inline-start: 0;
+  width: 64px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-border);
+  pointer-events: none;
+}
+.scroll-gallery-progress > span {
+  display: block;
+  width: 24px;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .scroll-gallery-progress { inset-inline: 0; margin-inline: auto; }
+  .scroll-gallery:not(:hover, :focus-within) .scroll-gallery-progress { visibility: hidden; }
+}
+@media (width < 560px) {
+  .scroll-gallery-progress { display: none; }
+}

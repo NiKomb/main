@@ -95,7 +95,7 @@ export function CaseEvidence({ id, headingId, heading, introduction, conclusion,
         </div>
       </div>
       <section className="dns-case-group case-evidence-panel" id={panelId}
-        aria-labelledby={panelHeadingId} hidden={!open} data-viewport-edge-overlay>
+        aria-labelledby={panelHeadingId} hidden={!open}>
         <header className="case-evidence-header">
           <h4 id={panelHeadingId}>{panelTitle}</h4>
         </header>
