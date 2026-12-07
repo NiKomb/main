@@ -282,7 +282,7 @@
 .mascot-case .mascot__actor { cursor: grab; touch-action: none; }
 .mascot-case[data-dragging] .mascot__actor { cursor: grabbing; user-select: none; }
 
-.mascot-case .mascot__parachute {
+.mascot__parachute {
   display: none;
   position: absolute;
   inset: -64px auto auto -36px;
@@ -293,9 +293,9 @@
   background: url('./rider-parachute-launch.png') no-repeat 0 0 / 1152px 720px;
 }
 
-.mascot-case [data-parachute] .mascot__sprite { visibility: hidden; }
-.mascot-case [data-parachute] .mascot__parachute { display: block; }
-.mascot-case [data-parachute="hover"] .mascot__parachute {
+.mascot[data-parachute] .mascot__sprite { visibility: hidden; }
+.mascot[data-parachute] .mascot__parachute { display: block; }
+.mascot[data-parachute="hover"] .mascot__parachute {
   background: url('./rider-parachute.png') no-repeat 0 0 / 1152px 144px;
   transform: rotate(var(--mascot-parachute-tilt, 0deg));
 }
@@ -303,7 +303,7 @@
 .mascot-case [data-parachute="hover"] .mascot__actor::after { inset: -56px -28px 4px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .mascot-case [data-parachute="hover"] .mascot__parachute {
+  .mascot[data-parachute="hover"] .mascot__parachute {
     animation: mascot-parachute-cels 1040ms steps(8, end) infinite;
   }
 }
@@ -397,6 +397,7 @@
 .mascot[data-viewport-finish] .mascot__facing { contain: paint; }
 .case-grid:has(> .mascot[data-viewport-finish]) > :is(.mascot, .mascot__movement) { z-index: 2; }
 .mascot[data-visible="true"][data-pose="idle"] .mascot__actor { pointer-events: auto; }
+.case-grid > .mascot[data-parachute] .mascot__actor { pointer-events: none; }
 .mascot-case .mascot[data-visible="true"][data-pose="idle"] .mascot__actor { pointer-events: none; }
 .mascot-case .mascot[data-visible="true"][data-pose="idle"] .mascot__actor::after {
   /* The feet are four pixels above the bottom of the sprite box. */
@@ -417,6 +418,6 @@
   to { background-position: -576px -72px; }
 }
 
-@media (width < 1040px) and (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) {
   .case-grid .mascot[data-pose] .mascot__sprite { animation: none; }
 }

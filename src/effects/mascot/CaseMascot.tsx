@@ -16,8 +16,8 @@ import { dampDragReaction, dragPull, type DragSample } from './drag-reaction';
 import { playGroundMovement, type BlinkDeparture } from './ground-movement';
 import { createMascotMovement, footOffset, mascotAttackChance, mascotAttackMessage, minDashDistance, onSurface, readSurface,
   spriteWidth, type Point, type Stop, type Surface } from './mascot-movement';
-import { createParachuteGlide, createParachuteTrack, createParachuteTrigger, noteParachuteScrollInput, parachuteCelSize, parachuteFrame,
-  parachuteGlideArea, parachuteSpriteOffset, stepParachuteGlide, visibleParachuteEdge,
+import { createParachuteGlide, createParachuteTrack, createParachuteTrigger, noteParachuteScrollInput, parachuteCelSize,
+  parachuteDepartureFrame, parachuteFrame, parachuteGlideArea, stepParachuteGlide, visibleParachuteEdge,
   type ParachuteGlide } from './parachute-flight';
 import { speechPosition, type SpeechPosition } from './speech-position';
 import { useSpeechInterruption } from './use-speech-interruption';
@@ -515,19 +515,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
 
     function parachuteDeparture(): BlinkDeparture | undefined {
       if (motion.matches) return;
-      const scale = 2;
-      const size = parachuteCelSize / scale;
-      const inset = -parachuteSpriteOffset.y / scale + 8;
-      const column = Math.round(-Number.parseFloat(getComputedStyle(chute).backgroundPositionX) / parachuteCelSize);
-      const frame = document.createElement('canvas');
-      frame.width = frame.height = spriteWidth / scale + inset * 2;
-      const ctx = frame.getContext('2d');
-      if (!ctx) return;
-      const tilt = Number.parseFloat(chute.style.getPropertyValue('--mascot-parachute-tilt')) || 0;
-      ctx.translate(inset + parachuteSpriteOffset.x / scale + size / 2, inset + parachuteSpriteOffset.y / scale + size / 2);
-      ctx.rotate(tilt * Math.PI / 180);
-      ctx.drawImage(parachuteImage, column * size, 0, size, size, -size / 2, -size / 2, size, size);
-      return { sprite: frame, inset, pixels: new Uint32Array(ctx.getImageData(0, 0, frame.width, frame.height).data.buffer) };
+      return parachuteDepartureFrame(chute, actor.dataset.parachute === 'launch' ? launchImage : parachuteImage);
     }
 
     function renderParachute(active: ParachuteFlight, delta: number) {

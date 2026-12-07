@@ -127,11 +127,12 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
 
 h1 { font-size: 21pt; font-weight: 650; line-height: 1.15; letter-spacing: -.025em; }
 .role, h3, h4, dt { color: var(--subheading); }
-.role { margin: 1.5mm 0 1mm; font-size: 12pt; }
+.role, h2 { font-size: 13pt; }
+.role { margin: 1.5mm 0 1mm; }
 .contacts { display: grid; justify-items: end; gap: .4mm; font-style: normal; }
 .muted { color: var(--muted); }
 
-h2 { margin-bottom: 2.5mm; font-size: 13pt; font-weight: 650; line-height: 1.2; letter-spacing: -.02em; }
+h2 { margin-bottom: 2.5mm; font-weight: 650; line-height: 1.2; letter-spacing: -.02em; }
 h3 { font-size: 11pt; font-weight: 650; line-height: 1.25; }
 h4, dt { font-size: inherit; font-weight: 550; }
 h3 + p { margin-top: .5mm; }

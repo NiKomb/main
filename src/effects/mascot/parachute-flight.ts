@@ -1,7 +1,27 @@
+import type { BlinkDeparture } from './ground-movement';
 import type { Point } from './mascot-movement';
 
 export const parachuteCelSize = 144;
 export const parachuteSpriteOffset = { x: -36, y: -64 };
+
+export function parachuteDepartureFrame(chute: HTMLElement, image: HTMLImageElement): BlinkDeparture | undefined {
+  if (!image.naturalWidth) return;
+  const scale = 2;
+  const size = parachuteCelSize / scale;
+  const inset = -parachuteSpriteOffset.y / scale + 8;
+  const { backgroundPositionX, backgroundPositionY } = getComputedStyle(chute);
+  const column = Math.min(7, Math.round(-Number.parseFloat(backgroundPositionX) / parachuteCelSize));
+  const row = Math.round(-Number.parseFloat(backgroundPositionY) / parachuteCelSize);
+  const frame = document.createElement('canvas');
+  frame.width = frame.height = size / 2 + inset * 2;
+  const context = frame.getContext('2d');
+  if (!context) return;
+  const tilt = Number.parseFloat(chute.style.getPropertyValue('--mascot-parachute-tilt')) || 0;
+  context.translate(inset + parachuteSpriteOffset.x / scale + size / 2, inset + parachuteSpriteOffset.y / scale + size / 2);
+  context.rotate(tilt * Math.PI / 180);
+  context.drawImage(image, column * size, row * size, size, size, -size / 2, -size / 2, size, size);
+  return { sprite: frame, inset, pixels: new Uint32Array(context.getImageData(0, 0, frame.width, frame.height).data.buffer) };
+}
 
 export function createParachuteTrigger() {
   let remainingClicks = 3;

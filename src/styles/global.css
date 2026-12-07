@@ -243,7 +243,7 @@ h3, h4, h5 { font: var(--text-h3); }
   --copy-wrap: balance;
   max-inline-size: var(--profile-column-width);
 }
-.portfolio-profile-practice { display: block; }
+.portfolio-profile-practice { display: block; white-space: pre-line; }
 .portfolio-socials {
   margin: 0;
   padding: 0;

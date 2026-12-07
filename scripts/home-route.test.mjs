@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { selectHomeHoverStop, selectHomeRoute } from '../src/effects/mascot/case-route.ts';
+import { homeGalleryWaypoint, selectHomeHoverStop, selectHomeRoute } from '../src/effects/mascot/case-route.ts';
 
 const dns = { tile: {}, group: {} };
 const vseinstrumenti = { tile: {}, group: {} };
@@ -50,6 +50,20 @@ test('home visits both concept signs sharing a top edge without alternating betw
   assert.equal(selectHomeRoute(covers, 800, 200, 1000, title.tile, false).cover, title);
   assert.equal(selectHomeRoute(covers, 800, 200, 1000, title.tile).cover, upperSign);
   assert.equal(selectHomeRoute(covers, 800, 200, 1000, upperSign.tile).cover, upperSign);
+});
+
+test('the slider is one home waypoint and retains its current tile until the tile is clipped', () => {
+  const clip = {};
+  const first = { tile: {}, group: clip, clip, top: 150, waypoint: true };
+  const second = { ...first, tile: {} };
+  const third = { ...first, tile: {} };
+  const after = { ...preview, clip: null, top: 650 };
+  assert.equal(homeGalleryWaypoint([first, second, after], undefined, false), first);
+  assert.equal(homeGalleryWaypoint([first, second, after], second.tile, false), second);
+  const replacement = homeGalleryWaypoint([second, third, after], first.tile, true);
+  assert.equal(replacement, third);
+  assert.equal(selectHomeRoute([replacement, after], 800, 200, 1000, third.tile).cover, third);
+  assert.equal(homeGalleryWaypoint([after], first.tile, true), undefined);
 });
 
 test('home visits visible waypoints before moving beyond them or finishing at the bottom', () => {

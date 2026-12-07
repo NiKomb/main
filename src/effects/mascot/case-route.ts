@@ -132,6 +132,12 @@ export function selectRouteSurface<T extends RouteCandidate>(surfaces: readonly 
     (!best.hasOwnComment || current.hasOwnComment) ? current : best;
 }
 
+export function homeGalleryWaypoint<T extends RouteCandidate & { clip: Element | null }>(covers: readonly T[],
+  currentTile: Element | undefined, reappearing: boolean) {
+  const visible = covers.filter(({ clip }) => clip);
+  return visible.find(({ tile }) => tile === currentTile) ?? (reappearing ? visible.at(-1) : visible[0]);
+}
+
 export function selectHomeRoute<T extends RouteCandidate & { waypoint?: boolean }>(covers: readonly T[], viewportHeight: number,
   scrollY: number, scrollLimit: number, currentTile?: Element, reachedCurrent = true) {
   const atBottom = scrollLimit > 0 && scrollY > 0 && scrollY >= scrollLimit - 1;
