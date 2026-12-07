@@ -3,15 +3,18 @@ import test from 'node:test';
 import { replaceGallerySlide } from '../src/effects/gallery-slide/transition.ts';
 
 function setup() {
+  const view = new EventTarget();
   const content = {
     children: [],
     get firstElementChild() { return this.children[0]; },
     prepend(slide) { this.children.unshift(slide); },
     replaceChildren(slide) { this.children = [slide]; },
   };
-  function slide(video) {
+  function slide(video, size) {
     return {
       attributes: new Map(),
+      ownerDocument: { defaultView: view },
+      getBoundingClientRect: () => size,
       setAttribute(name, value) { this.attributes.set(name, value); },
       querySelector: () => video,
       animate(keyframes) {
@@ -20,7 +23,7 @@ function setup() {
       remove() { content.children = content.children.filter((child) => child !== this); },
     };
   }
-  return { content, slide };
+  return { content, slide, view };
 }
 
 test('switching covers keeps the new slide first and removes the outgoing slide when the effect ends', () => {
@@ -61,4 +64,33 @@ test('an interrupted transition clears the outgoing slide before an immediate re
   assert.equal(replaceGallerySlide(content, last), undefined);
   assert.deepEqual(content.children, [last]);
   assert.equal(last.animation, undefined);
+});
+
+test('switching from a wide cover to a square cover animates both frame dimensions', () => {
+  const { content, slide, view } = setup();
+  const next = slide(undefined, { width: 640, height: 640 });
+  content.replaceChildren(slide());
+
+  replaceGallerySlide(content, next, 1, { width: 960, height: 540 });
+
+  assert.deepEqual(content.children, [next]);
+  assert.deepEqual(next.animation.keyframes, [
+    { width: '960px', height: '540px' },
+    { width: '640px', height: '640px' },
+  ]);
+  view.dispatchEvent(new Event('resize'));
+  assert.equal(next.animation.cancelled, true);
+});
+
+test('switching aspect ratios in height zoom keeps the scrollable layout at the new size', () => {
+  const { content, slide } = setup();
+  const next = slide(undefined, { width: 960, height: 540 });
+  content.replaceChildren(slide());
+
+  const cancel = replaceGallerySlide(content, next, undefined, { width: 540, height: 540 });
+
+  assert.deepEqual(content.children, [next]);
+  assert.deepEqual(next.animation.keyframes, [{ scale: '0.5625 1' }, { scale: '1' }]);
+  cancel();
+  assert.equal(next.animation.cancelled, true);
 });

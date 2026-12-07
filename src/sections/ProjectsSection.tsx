@@ -172,7 +172,7 @@ function CaseVideoArtwork({ video: { src, poster, title }, videoRef, preload = '
   preload?: 'none' | 'metadata';
 }) {
   return (
-    <span className="case-cover-frame case-cover-video">
+    <span className="case-cover-frame case-cover-frame--inset case-cover-video">
       <video ref={videoRef} src={src} poster={poster} preload={preload} muted loop playsInline aria-label={title} />
     </span>
   );
@@ -232,18 +232,21 @@ function CaseSignCopy({ title, summary, chevron = false }: {
   );
 }
 
-function CaseListCoverArtwork({ project, enabled = false, children }: {
+function CaseListCoverArtwork({ project, enabled = false, conceptShape, children }: {
   project?: Project;
   enabled?: boolean;
+  conceptShape?: 'wide' | 'square';
   children?: ReactNode;
 }) {
   const [video, setVideo] = useState<HTMLVideoElement | null>(null);
   useCoverPlayback(video, enabled);
   return (
-    <span className="case-cover case-crt" data-cover={project?.id} data-mascot-surface="screen" aria-hidden="true">
+    <span className="case-cover case-crt" data-cover={project?.id} data-concept-screen={conceptShape}
+      data-mascot-surface="screen" aria-hidden="true">
       <span className="case-crt-screen">
         {children ?? (project && <CaseCoverArtwork project={project} decorative videoRef={setVideo} />)}
       </span>
+      {conceptShape && <span className="case-cover-frame case-cover-frame--inset case-cover-placeholder" />}
       <span className="case-sign-scanlines" />
     </span>
   );
@@ -466,7 +469,9 @@ function CaseGalleryTile({ media, label, onOpen, coverId, className, variant = '
 function createMedia(source: HTMLElement) {
   const media = source.cloneNode(true) as HTMLElement;
   media.removeAttribute('data-cover');
-  if (media.hasAttribute('data-preview-crop') || media.querySelector('.case-cover-strip')) media.dataset.expanded = '';
+  if (media.matches('[data-concept-screen], [data-preview-crop]') || media.querySelector('.case-cover-strip')) {
+    media.dataset.expanded = '';
+  }
   media.style.removeProperty('visibility');
   media.querySelector('img')?.removeAttribute('loading');
   const video = media.querySelector('video');
@@ -537,9 +542,10 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
     const tile = currentTarget.parentElement;
     if (!tile) return;
 
+    tile.dataset.previewLit = '';
     tile.dataset.previewReplay = '';
     const animations = tile.getAnimations().filter((animation) => 'animationName' in animation &&
-      (animation.animationName === 'case-sign-startup' || animation.animationName === 'case-sign-fade-out'));
+      animation.animationName === 'case-sign-startup');
     for (const animation of animations) {
       animation.currentTime = animation.effect?.getTiming().delay ?? 0;
       animation.play();
@@ -798,14 +804,21 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
     const index = adjacentSlide(gallery.index, gallery.slides.length, direction);
     const source = gallery.slides[index].firstElementChild;
     if (!(source instanceof HTMLElement)) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const resizeFrom = !reducedMotion && source.hasAttribute('data-concept-screen')
+      ? content.firstElementChild?.getBoundingClientRect()
+      : undefined;
     mediaTransition.current?.();
     saveGalleryPlaybackPosition();
     const media = createMedia(source);
     const video = media.querySelector('video');
-    const slideDirection = heightZoom || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? undefined : direction;
-    mediaTransition.current = replaceGallerySlide(content, media, slideDirection);
+    const slideDirection = heightZoom || reducedMotion ? undefined : direction;
+    mediaTransition.current = replaceGallerySlide(content, media, slideDirection, resizeFrom);
     lastMediaTap.current = null;
-    content.scrollLeft = heightZoom ? (content.scrollWidth - content.clientWidth) / 2 : 0;
+    if (heightZoom) {
+      const mediaWidth = resizeFrom ? media.offsetWidth : content.scrollWidth;
+      content.scrollLeft = (mediaWidth - content.clientWidth) / 2;
+    } else content.scrollLeft = 0;
     if (document.activeElement === originalTrigger.current ||
       (!video && document.activeElement?.closest('.video-controls--gallery'))) content.focus({ preventScroll: true });
     setOriginalView('preview');
@@ -1071,7 +1084,9 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
               );
             })}
             <article className="case-tile case-tile-placeholder" data-section-id="project-preview">
-              <div className="tile-layout--sign">
+              <div className="tile-layout--sign" onPointerEnter={({ currentTarget, pointerType }) => {
+                if (pointerType !== 'touch') currentTarget.dataset.previewLit = '';
+              }}>
                 <CaseSignCopy title={previewCase.title} summary={previewCase.summary} />
                 <CaseListCoverArtwork project={previewCase}>
                   <span className="case-cover-frame">
@@ -1085,10 +1100,11 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
             <section className="tile-layout--sign home-concepts">
               <CaseSignCopy title="Концепты" />
               <ScrollGallery label="Телевизоры концептов" stripClassName="home-concept">
-                {[1, 2, 3, 4, 5].map((number) => (
-                  <button className="tile-layout--sign home-preview-trigger" {...iconTilePress} key={number} type="button"
-                    aria-label={`Зажечь телевизор ${number}`}>
-                    <CaseListCoverArtwork />
+                {(['wide', 'square', 'square', 'wide', 'wide'] as const).map((shape, index) => (
+                  <button className="tile-layout--sign home-preview-trigger case-zoom-trigger" {...iconTilePress} key={index}
+                    type="button" aria-label={`Увеличить телевизор ${index + 1}`} aria-haspopup="dialog"
+                    onClick={(event) => openMedia(event.currentTarget)}>
+                    <CaseListCoverArtwork conceptShape={shape} />
                   </button>
                 ))}
               </ScrollGallery>
