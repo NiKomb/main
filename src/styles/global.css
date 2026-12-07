@@ -225,7 +225,7 @@ h3, h4, h5 { font: var(--text-h3); }
   gap: var(--home-column-gap, var(--space-40));
 }
 .page:not(:has(.projects[data-case-open])) {
-  --home-column-gap: var(--space-60);
+  --home-column-gap: var(--space-40);
   --content-width: calc(var(--profile-column-width) + var(--home-column-gap) + var(--home-case-width));
 }
 .page:not(:has(.projects[data-case-open])) + .site-footer { display: none; }
