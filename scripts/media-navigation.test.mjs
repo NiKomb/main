@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { adjacentSlide, canPanMedia, isMediaDoubleTap, slidesInGallery, swipeDirection } from '../src/components/media-navigation.ts';
+import { adjacentSlide, isMediaDoubleTap, mediaScrollPosition, slidesInGallery } from '../src/components/media-navigation.ts';
 
 test('a screenshot outside a gallery opens by itself', () => {
   const screenshot = { closest: () => null };
@@ -52,12 +52,11 @@ test('slide navigation wraps at both ends', () => {
   assert.equal(adjacentSlide(2, 4, 1), 3);
 });
 
-test('horizontal swipes change slides and short or vertical gestures are ignored', () => {
-  assert.equal(swipeDirection(-44, 10), 1);
-  assert.equal(swipeDirection(44, -10), -1);
-  assert.equal(swipeDirection(43, 0), null);
-  assert.equal(swipeDirection(60, -60), null);
-  assert.equal(swipeDirection(0, 100), null);
+test('a native scroll can step across several snap points and wrap in both directions', () => {
+  assert.equal(adjacentSlide(3, 4, 3), 2);
+  assert.equal(adjacentSlide(1, 4, -3), 2);
+  assert.deepEqual(mediaScrollPosition(700, 400, 0), { pan: 0, distance: 300 });
+  assert.deepEqual(mediaScrollPosition(200, 400, 0), { pan: 0, distance: -200 });
 });
 
 test('double tap requires two nearby taps in quick succession', () => {
@@ -68,10 +67,11 @@ test('double tap requires two nearby taps in quick succession', () => {
   assert.equal(isMediaDoubleTap(first, { x: 129, y: 200, time: 1200 }), false);
 });
 
-test('an enlarged image pans until reaching the edge in the swipe direction', () => {
-  assert.equal(canPanMedia(1, 50, 100), true);
-  assert.equal(canPanMedia(-1, 50, 100), true);
-  assert.equal(canPanMedia(1, 100, 100), false);
-  assert.equal(canPanMedia(-1, 0, 100), false);
-  assert.equal(canPanMedia(1, 0, 0), false);
+test('the wider center snap area preserves the zoom pan and reports pull only past its edges', () => {
+  assert.deepEqual(mediaScrollPosition(400, 400, 150), { pan: 0, distance: 0 });
+  assert.deepEqual(mediaScrollPosition(460, 400, 150), { pan: 60, distance: 0 });
+  assert.deepEqual(mediaScrollPosition(550, 400, 150), { pan: 150, distance: 0 });
+  assert.deepEqual(mediaScrollPosition(555, 400, 150), { pan: 150, distance: 5 });
+  assert.deepEqual(mediaScrollPosition(650, 400, 150), { pan: 150, distance: 100 });
+  assert.deepEqual(mediaScrollPosition(300, 400, 150), { pan: 0, distance: -100 });
 });

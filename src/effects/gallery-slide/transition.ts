@@ -20,15 +20,39 @@ function resizeGallerySlide(slide: HTMLElement, from: SlideSize, pan: boolean) {
   return finish;
 }
 
-export function replaceGallerySlide(content: HTMLElement, next: HTMLElement, direction?: -1 | 1, resizeFrom?: SlideSize) {
+function animateGallerySlide(next: HTMLElement, direction: -1 | 1, previous?: Element) {
+  const offset = direction * 24;
+  const timing = { duration: 160, easing: 'ease-out', fill: 'both' } as const;
+  const outgoing = previous?.animate([
+    { opacity: 1, translate: '0px' },
+    { opacity: 0, translate: `${-offset}px` },
+  ], timing);
+  const incoming = next.animate([
+    { opacity: 0, translate: `${offset}px` },
+    { opacity: 1, translate: '0px' },
+  ], timing);
+
+  const finish = () => {
+    previous?.remove();
+    outgoing?.cancel();
+    incoming.cancel();
+  };
+
+  if (outgoing) outgoing.onfinish = finish;
+  else incoming.onfinish = finish;
+  return finish;
+}
+
+export function replaceGallerySlide(content: HTMLElement, next: HTMLElement, direction?: -1 | 1, resizeFrom?: SlideSize, heightZoom = false) {
   const previous = content.firstElementChild;
   if (!previous || typeof next.animate !== 'function') {
     content.replaceChildren(next);
     return;
   }
-  if (!direction) {
+  if (!direction || heightZoom) {
     content.replaceChildren(next);
-    return resizeFrom && resizeGallerySlide(next, resizeFrom, true);
+    const resize = resizeFrom && resizeGallerySlide(next, resizeFrom, true);
+    return resize ?? (direction && animateGallerySlide(next, direction));
   }
 
   const video = previous.querySelector('video');
@@ -46,23 +70,5 @@ export function replaceGallerySlide(content: HTMLElement, next: HTMLElement, dir
     return resize;
   }
 
-  const offset = direction * 24;
-  const timing = { duration: 160, easing: 'ease-out', fill: 'both' } as const;
-  const outgoing = previous.animate([
-    { opacity: 1, translate: '0px' },
-    { opacity: 0, translate: `${-offset}px` },
-  ], timing);
-  const incoming = next.animate([
-    { opacity: 0, translate: `${offset}px` },
-    { opacity: 1, translate: '0px' },
-  ], timing);
-
-  const finish = () => {
-    previous.remove();
-    outgoing.cancel();
-    incoming.cancel();
-  };
-
-  outgoing.onfinish = finish;
-  return finish;
+  return animateGallerySlide(next, direction, previous);
 }

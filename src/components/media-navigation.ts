@@ -14,13 +14,14 @@ export function slidesInGallery(trigger: HTMLButtonElement) {
     .filter((slide) => mediaGalleryFor(slide) === gallery);
 }
 
-export function adjacentSlide(index: number, count: number, direction: -1 | 1) {
-  return (index + direction + count) % count;
+export function adjacentSlide(index: number, count: number, offset: number) {
+  return ((index + offset) % count + count) % count;
 }
 
-export function swipeDirection(x: number, y: number) {
-  if (Math.abs(x) < 44 || Math.abs(x) <= Math.abs(y)) return null;
-  return x < 0 ? 1 : -1;
+export function mediaScrollPosition(scrollLeft: number, origin: number, panLimit: number) {
+  const offset = scrollLeft - origin;
+  const pan = Math.max(0, Math.min(panLimit, offset));
+  return { pan, distance: offset - pan };
 }
 
 export type MediaTap = { x: number; y: number; time: number };

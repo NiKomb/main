@@ -348,6 +348,7 @@ export const dnsCase = {
       ] as const,
       toggleFigure: {
         src: hoverTogglePanels, width: 3120, height: 1080, showFull: true, label: 'Переключатель сравнения',
+        zoomLabel: 'отказался',
         previewCrop: {
           top: 568, height: 244, horizontal: { left: 1022, width: 929 },
           contextMask: [
@@ -360,6 +361,7 @@ export const dnsCase = {
       },
       differencesFigure: {
         src: hoverCardDifferences, width: 2464, height: 584, label: 'Различия при наведении',
+        zoomLabel: 'отказался',
         previewCrop: { top: 32, height: 520, horizontal: { left: 500, width: 1000 } },
         alt: 'Карточка AMD Ryzen 7 5700X с блоком «Различие» и характеристиками AMD Ryzen 7 9800X3D',
         caption: 'При наведении карточка показывала, чем модель отличается от уже выбранной. Так можно было понять, что изменится при замене',
@@ -407,6 +409,7 @@ export const dnsDecisions: readonly Decision[] = [
       ...dnsCase.comparison.detailFrames,
       {
         src: compareTable, width: 2760, height: 2044, label: 'Таблица сравнения',
+        zoomLabel: 'добавил',
         previewCrop: {
           top: 40, height: 760, horizontal: { left: 40, width: 1680 },
           contextMask: [{ left: 40, top: 40, width: 1680, height: 760, radius: 28 }],
@@ -416,6 +419,7 @@ export const dnsDecisions: readonly Decision[] = [
       },
       {
         src: compareTableExpanded, width: 2760, height: 2044, label: 'Добавление модели',
+        zoomLabel: 'добавил',
         previewCrop: {
           top: 536, height: 552, horizontal: { left: 40, width: 1680 },
           contextMask: [{ left: 40, top: 536, width: 1680, height: 552, radius: 28 }],

@@ -45,6 +45,7 @@ export type ProjectImage = {
   showFull?: boolean;
   original?: { src: string; alt: string };
   comparisonLabels?: 'before' | 'after' | 'rows' | 'columns';
+  zoomLabel?: string;
   // Arrow tips use the original screenshot's pixel coordinates.
   zoomArrows?: readonly { x: number; y: number; rotation?: 0 | 90 | 180 | 270; mirrored?: boolean }[];
 };
