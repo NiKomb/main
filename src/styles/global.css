@@ -320,6 +320,7 @@ h3, h4, h5 { font: var(--text-h3); }
   }
 }
 .portfolio-flow { min-width: 0; }
+#root:has(.projects[data-case-open]) { container-type: inline-size; }
 .page:has(.projects[data-case-open]) { grid-template-columns: minmax(0, 1fr); }
 .page:has(.projects[data-case-open]) > .portfolio-profile { display: none; }
 .site-footer {
@@ -328,7 +329,10 @@ h3, h4, h5 { font: var(--text-h3); }
   margin-inline: auto;
   border-top: 1px solid var(--color-border);
 }
-.projects { scroll-margin-block-start: 20px; }
+.projects {
+  --gallery-bleed: var(--space-20);
+  scroll-margin-block-start: 20px;
+}
 .projects:focus { outline: none; }
 .case-grid {
   container-type: inline-size;
@@ -535,7 +539,6 @@ h3, h4, h5 { font: var(--text-h3); }
   user-select: none;
 }
 .home-concept::-webkit-scrollbar { display: none; }
-.home-concept:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
 .home-concept[data-dragging], .home-concept[data-dragging] button { cursor: grabbing; }
 .home-preview-trigger {
   --case-preview-aspect-ratio: 4 / 3;
@@ -1277,11 +1280,10 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   --case-sign-accent: var(--color-vi-sign);
 }
 .dns-case-layout .case-covers {
-  --case-gallery-inset: 0px;
+  --case-gallery-inset: var(--dns-case-control-inline-inset);
   grid-area: 1 / 1 / 2 / -1;
   min-width: 0;
   gap: var(--space-32);
-  margin-inline-start: calc((100% - 100vw) / 2 + var(--dns-case-control-inline-inset));
 }
 .dns-case-footer {
   grid-area: 3 / 2 / 4 / -1;
@@ -1439,6 +1441,13 @@ html:has(.case-dialog[open]) { overflow: hidden; }
 }
 .dns-case-figure figcaption.dns-case-frames { row-gap: var(--space-12); }
 .scroll-gallery { position: relative; min-width: 0; }
+.scroll-gallery > [data-media-gallery] {
+  --gallery-fade-start-width: var(--gallery-bleed);
+  --gallery-fade-end-width: var(--gallery-bleed);
+  margin-inline: calc(-1 * var(--gallery-bleed));
+  padding-inline: var(--gallery-bleed);
+  scroll-padding-inline: var(--gallery-bleed);
+}
 .interview-gallery-scroll {
   display: flex;
   gap: var(--space-12);
@@ -1449,27 +1458,38 @@ html:has(.case-dialog[open]) { overflow: hidden; }
 }
 .interview-gallery-scroll::-webkit-scrollbar { display: none; }
 .interview-gallery-scroll > figure { flex: 0 0 min(78%, 300px); }
-.interview-gallery-scroll:focus-visible,
+.scroll-gallery:has(> [data-media-gallery]:focus-visible),
 .interview-gallery-scroll :is(a, button):focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
 .scroll-gallery[data-overflow] .interview-gallery-scroll { cursor: grab; }
 .interview-gallery-scroll[data-dragging],
 .interview-gallery-scroll[data-dragging] button { cursor: grabbing; }
-.scroll-gallery[data-overflow]::before,
-.scroll-gallery[data-overflow]::after {
-  position: absolute;
-  z-index: 1;
-  inset-block: 0;
-  width: var(--space-8);
-  pointer-events: none;
-  content: "";
-}
-.scroll-gallery::before {
-  left: 0;
-  background: linear-gradient(to right, var(--color-background), transparent);
-}
-.scroll-gallery::after {
-  right: 0;
-  background: linear-gradient(to left, var(--color-background), transparent);
+@media (forced-colors: none) {
+  :is([data-gallery-fade-start], [data-gallery-fade-end]) {
+    --gallery-mask-start: black;
+    --gallery-mask-end: black;
+    /* Ease into the full opacity at both content edges. */
+    mask-image: linear-gradient(to right,
+      var(--gallery-mask-start),
+      color-mix(in srgb, var(--gallery-mask-start) 96%, black) calc(var(--gallery-fade-start-width) * .125),
+      color-mix(in srgb, var(--gallery-mask-start) 85%, black) calc(var(--gallery-fade-start-width) * .25),
+      color-mix(in srgb, var(--gallery-mask-start) 69%, black) calc(var(--gallery-fade-start-width) * .375),
+      color-mix(in srgb, var(--gallery-mask-start), black) calc(var(--gallery-fade-start-width) * .5),
+      color-mix(in srgb, var(--gallery-mask-start) 31%, black) calc(var(--gallery-fade-start-width) * .625),
+      color-mix(in srgb, var(--gallery-mask-start) 15%, black) calc(var(--gallery-fade-start-width) * .75),
+      color-mix(in srgb, var(--gallery-mask-start) 4%, black) calc(var(--gallery-fade-start-width) * .875),
+      black var(--gallery-fade-start-width),
+      black calc(100% - var(--gallery-fade-end-width)),
+      color-mix(in srgb, var(--gallery-mask-end) 4%, black) calc(100% - var(--gallery-fade-end-width) * .875),
+      color-mix(in srgb, var(--gallery-mask-end) 15%, black) calc(100% - var(--gallery-fade-end-width) * .75),
+      color-mix(in srgb, var(--gallery-mask-end) 31%, black) calc(100% - var(--gallery-fade-end-width) * .625),
+      color-mix(in srgb, var(--gallery-mask-end), black) calc(100% - var(--gallery-fade-end-width) * .5),
+      color-mix(in srgb, var(--gallery-mask-end) 69%, black) calc(100% - var(--gallery-fade-end-width) * .375),
+      color-mix(in srgb, var(--gallery-mask-end) 85%, black) calc(100% - var(--gallery-fade-end-width) * .25),
+      color-mix(in srgb, var(--gallery-mask-end) 96%, black) calc(100% - var(--gallery-fade-end-width) * .125),
+      var(--gallery-mask-end));
+  }
+  [data-gallery-fade-start] { --gallery-mask-start: transparent; }
+  [data-gallery-fade-end] { --gallery-mask-end: transparent; }
 }
 .scroll-gallery-progress {
   position: absolute;
@@ -1503,6 +1523,13 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   overflow-wrap: anywhere;
 }
 .dns-case-body > :is(.case-text, .case-content-section) { margin-inline: 0; }
+.dns-case-body > .case-content-section {
+  /* Include gallery bleed when viewport-edge effects clip the section. */
+  width: calc(min(100%, var(--case-text-width)) + 2 * var(--case-gallery-bleed, 0px));
+  margin-inline-start: calc(-1 * var(--case-gallery-bleed, 0px));
+  padding-inline: var(--case-gallery-bleed, 0px);
+}
+.dns-case-body > .case-content-section:has(.scroll-gallery) { --case-gallery-bleed: var(--gallery-bleed); }
 .dns-case-section .dns-case-stages {
   width: 100%;
   max-width: var(--case-text-width);
@@ -1860,16 +1887,22 @@ html:has(.case-dialog[open]) { overflow: hidden; }
     clip-path: inset(50%);
   }
   .case-card-strip {
+    --gallery-fade-start-width: var(--gallery-bleed);
+    --gallery-fade-end-width: var(--gallery-bleed);
     grid-template-columns: none;
     grid-auto-flow: column;
     grid-auto-columns: min(100%, var(--case-swipe-card-side));
     gap: var(--space-12);
     min-inline-size: 0;
+    margin-inline: calc(-1 * var(--gallery-bleed));
+    padding-inline: var(--gallery-bleed);
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gallery-bleed);
     scrollbar-width: none;
   }
+  .dns-case-body > .case-content-section:has(.case-card-strip) { --case-gallery-bleed: var(--gallery-bleed); }
   .case-card-strip::-webkit-scrollbar { display: none; }
   .interview-gallery-scroll > .dns-case-figure { flex-basis: min(100%, var(--case-swipe-card-side)); }
   .case-card-strip > *,

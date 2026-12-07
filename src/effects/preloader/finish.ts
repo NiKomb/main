@@ -72,12 +72,12 @@ export function finishPreloader(onReveal: () => void, page = document) {
   };
 
   const progress = Number(style.getPropertyValue(property));
-  const travelTime = Math.max(160, (100 - progress) * 4);
-  const duration = travelTime + 80;
+  const progressTime = Math.max(160, (100 - progress) * 4);
+  const duration = progressTime + 80;
   preloader.dataset.phase = 'finish';
   animation = preloader.animate([
     { [property]: progress },
-    { [property]: 100, offset: travelTime / duration },
+    { [property]: 100, offset: progressTime / duration },
     { [property]: 100 },
   ], { duration, fill: 'forwards' });
 

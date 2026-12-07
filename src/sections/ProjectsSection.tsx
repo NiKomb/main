@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type Ref, type RefObject, type TouchEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type Ref, type RefObject, type TouchEvent } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { CaseContents, type CaseContentsItem } from '../components/CaseContents';
 import { CaseCoverGallery } from '../components/CaseCoverGallery';
@@ -6,6 +6,7 @@ import { ContactButtons } from '../components/ContactButtons';
 import { GridIcon } from '../components/GridIcon';
 import { ScrollGallery } from '../components/ScrollGallery';
 import { connectCoverPlayback } from '../components/cover-playback';
+import { observeGalleryFades } from '../components/gallery-fades';
 import { iconTilePress } from '../components/icon-tile-press';
 import { adjacentSlide, canPanMedia, isMediaDoubleTap, slidesInGallery, swipeDirection, type MediaTap } from '../components/media-navigation';
 import { renderCaseText } from '../components/renderCaseText';
@@ -533,6 +534,10 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
   );
   const original = gallery?.slides[gallery.index].dataset;
   const showingOriginal = originalView === 'original';
+
+  useLayoutEffect(() => {
+    if (section.current) return observeGalleryFades(section.current);
+  }, [item]);
 
   function replayPreview({ currentTarget }: MouseEvent<HTMLButtonElement>) {
     const tile = currentTarget.parentElement;

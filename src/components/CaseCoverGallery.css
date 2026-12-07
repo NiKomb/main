@@ -1,13 +1,15 @@
 .case-covers {
   --case-page-gutter: var(--space-32);
-  --case-gallery-inset: max(var(--case-page-gutter), (100vw - var(--case-text-width)) / 2);
+  --case-gallery-inset: max(var(--case-page-gutter), (100cqw - var(--case-text-width)) / 2);
+  --gallery-fade-start-width: var(--case-gallery-inset);
+  --gallery-fade-end-width: var(--case-page-gutter);
   /* Keep a 390px phone close to the previous 280px tile as the gallery scales. */
   --case-cover-width: min(var(--case-text-width), 40vw + 125px, 100vw - 2 * var(--space-20), 45svh * 16 / 9);
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: var(--case-cover-width);
   gap: var(--space-24);
-  margin-inline: calc((100% - 100vw) / 2);
+  margin-inline: calc((100% - 100cqw) / 2);
   padding-inline: var(--case-gallery-inset) var(--case-page-gutter);
   overflow-x: auto;
   scrollbar-width: none;
