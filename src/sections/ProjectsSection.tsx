@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useEffectEvent, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type Ref, type RefObject, type TouchEvent } from 'react';
+import { Fragment, useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode, type Ref, type RefObject, type TouchEvent } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { CaseContents, type CaseContentsItem } from '../components/CaseContents';
 import { CaseCoverGallery } from '../components/CaseCoverGallery';
@@ -218,7 +218,7 @@ function CaseSignCopy({ title, summary, chevron = false }: {
   const lastWordStart = title.search(/\S+$/u);
 
   return (
-    <div className="case-sign-copy">
+    <div className="case-sign-copy" data-mascot-surface="sign">
       <div className="case-sign-heading">
         <h2>{chevron ? <>{title.slice(0, lastWordStart)}<span className="case-sign-delayed-word">{title.slice(lastWordStart)}</span></> : title}</h2>
         {summary && <p className="case-sign-summary">{renderCaseText(summary)}</p>}
@@ -232,23 +232,80 @@ function CaseSignCopy({ title, summary, chevron = false }: {
   );
 }
 
-function CaseListCoverArtwork({ project, enabled = false, conceptShape, children }: {
+type CaseListPreview = { src: string; width: number; height: number };
+
+function CaseListCoverArtwork({ project, enabled = false, conceptShape, preview }: {
   project?: Project;
   enabled?: boolean;
   conceptShape?: 'wide' | 'square';
-  children?: ReactNode;
+  preview?: CaseListPreview;
 }) {
   const [video, setVideo] = useState<HTMLVideoElement | null>(null);
   useCoverPlayback(video, enabled);
   return (
     <span className="case-cover case-crt" data-cover={project?.id} data-concept-screen={conceptShape}
-      data-mascot-surface="screen" aria-hidden="true">
-      <span className="case-crt-screen">
-        {children ?? (project && <CaseCoverArtwork project={project} decorative videoRef={setVideo} />)}
+      aria-hidden={preview ? undefined : true}
+      onAnimationEnd={preview ? ({ animationName, target, currentTarget }) => {
+        if (target === currentTarget && animationName === 'case-sign-startup') {
+          currentTarget.removeAttribute('data-preview-flicker');
+        }
+      } : undefined}>
+      <span className={preview ? 'case-crt-screen case-preview-signal' : 'case-crt-screen'}
+        style={preview ? { '--case-preview-image': `url(${preview.src})` } as CSSProperties : undefined}>
+        {preview ? (
+          <>
+            <span className="case-cover-frame">
+              <img src={preview.src} width={preview.width} height={preview.height} alt="" loading="lazy" />
+            </span>
+            <button type="button" className="case-preview-signal-trigger" aria-label="Проверить сигнал телевизора"
+              onClick={({ currentTarget }) => {
+                const cover = currentTarget.closest<HTMLElement>('.case-crt');
+                if (!cover) return;
+                cover.dataset.previewFlicker = '';
+                const flicker = cover.getAnimations({ subtree: true }).find((animation) =>
+                  'animationName' in animation && animation.animationName === 'case-sign-startup');
+                if (!flicker) {
+                  delete cover.dataset.previewFlicker;
+                  return;
+                }
+                flicker.currentTime = flicker.effect?.getTiming().delay ?? 0;
+                flicker.play();
+              }} />
+          </>
+        ) : project && <CaseCoverArtwork project={project} decorative videoRef={setVideo} />}
       </span>
       {conceptShape && <span className="case-cover-frame case-cover-frame--inset case-cover-placeholder" />}
       <span className="case-sign-scanlines" />
     </span>
+  );
+}
+
+function CaseListTile({ project, enabled, onOpen, preview }: {
+  project: Project;
+  enabled?: boolean;
+  onOpen?: (id: string) => void;
+  preview?: CaseListPreview;
+}) {
+  const href = `#case-${project.id}`;
+  const sign = (
+    <>
+      <CaseSignCopy title={caseCardTitles[project.id] ?? (onOpen ? project.summary : project.title)}
+        summary={onOpen ? project.tileSummary : project.summary} chevron={!!onOpen} />
+      <CaseListCoverArtwork project={project} enabled={enabled} preview={preview} />
+    </>
+  );
+
+  return (
+    <article className={onOpen ? 'case-tile' : 'case-tile case-tile-placeholder'} data-section-id={`project-${project.id}`}>
+      {onOpen ? (
+        <a className="tile-layout--sign" {...iconTilePress} href={href} onClick={(event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          history.pushState({ fromCaseList: true }, '', href);
+          onOpen(project.id);
+        }}>{sign}</a>
+      ) : <div className="tile-layout--sign">{sign}</div>}
+    </article>
   );
 }
 
@@ -523,7 +580,6 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
   const lastMediaTap = useRef<MediaTap | null>(null);
   const coverFlight = useRef<(() => void) | undefined>(undefined);
   const mediaTransition = useRef<(() => void) | undefined>(undefined);
-  const previewReplay = useRef<Promise<unknown> | undefined>(undefined);
   const scrollPoint = useRef(0);
   const item = cases.find((entry) => entry.id === selected);
   const isDns = item?.id === 'dns';
@@ -546,27 +602,6 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
   const original = gallery?.slides[gallery.index].dataset;
   const showingOriginal = originalView === 'original';
   const gallerySwipeRange = gallery && !showingOriginal ? gallery.slides.length - 1 : 0;
-
-  function replayPreview({ currentTarget }: MouseEvent<HTMLButtonElement>) {
-    const tile = currentTarget.parentElement;
-    if (!tile) return;
-
-    tile.dataset.previewLit = '';
-    tile.dataset.previewReplay = '';
-    const animations = tile.getAnimations().filter((animation) => 'animationName' in animation &&
-      animation.animationName === 'case-sign-startup');
-    for (const animation of animations) {
-      animation.currentTime = animation.effect?.getTiming().delay ?? 0;
-      animation.play();
-    }
-    const finished = Promise.allSettled(animations.map((animation) => animation.finished));
-    previewReplay.current = finished;
-    void finished.then(() => {
-      if (previewReplay.current !== finished) return;
-      previewReplay.current = undefined;
-      delete tile.dataset.previewReplay;
-    });
-  }
 
   useEffect(() => {
     if (!showingOriginal) return;
@@ -1153,35 +1188,10 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
       ) : (
         <>
           <div className="case-grid">
-            {projects.map((entry: Project) => {
-              return (
-                <article className="case-tile" key={entry.id} data-section-id={`project-${entry.id}`}>
-                  <a className="tile-layout--sign" {...iconTilePress} href={`#case-${entry.id}`} onClick={(event) => {
-                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                    event.preventDefault();
-                    history.pushState({ fromCaseList: true }, '', `#case-${entry.id}`);
-                    transition(entry.id);
-                  }}>
-                    <CaseSignCopy title={caseCardTitles[entry.id] ?? entry.summary} summary={entry.tileSummary} chevron />
-                    <CaseListCoverArtwork project={entry} enabled={arrived && !viewingMedia} />
-                  </a>
-                </article>
-              );
-            })}
-            <article className="case-tile case-tile-placeholder" data-section-id="project-preview">
-              <div className="tile-layout--sign" onPointerEnter={({ currentTarget, pointerType }) => {
-                if (pointerType !== 'touch') currentTarget.dataset.previewLit = '';
-              }}>
-                <CaseSignCopy title={previewCase.title} summary={previewCase.summary} />
-                <CaseListCoverArtwork project={previewCase}>
-                  <span className="case-cover-frame">
-                    <img src={financePreview} width={1700} height={2012} alt="" loading="lazy" />
-                  </span>
-                </CaseListCoverArtwork>
-                <button className="case-preview-replay" type="button" aria-label="Зажечь вывеску и экран"
-                  onClick={replayPreview} />
-              </div>
-            </article>
+            {projects.map((entry) => (
+              <CaseListTile key={entry.id} project={entry} enabled={arrived && !viewingMedia} onOpen={transition} />
+            ))}
+            <CaseListTile project={previewCase} preview={{ src: financePreview, width: 1700, height: 2012 }} />
             <section className="tile-layout--sign home-concepts">
               <CaseSignCopy title="Концепты" />
               <ScrollGallery label="Телевизоры концептов" stripClassName="home-concept">

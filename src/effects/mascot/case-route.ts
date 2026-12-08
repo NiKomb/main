@@ -67,14 +67,19 @@ export function caseGalleryRideX(x: number, scroll: number, tile: { left: number
 
 type JumpSurface = { left: number; right: number; y: number };
 
-export function caseSurfacesInJumpRange(from: JumpSurface, into: JumpSurface, viewportHeight: number) {
+function surfacesInJumpRange(from: JumpSurface, into: JumpSurface, maxRise: number, maxGap: number) {
   const rise = Math.abs(from.y - into.y);
   const gap = Math.max(0, from.left - into.right, into.left - from.right);
-  return rise <= Math.min(400, viewportHeight / 2) && gap <= caseJumpGap;
+  return rise <= maxRise && gap <= maxGap;
 }
 
-export function caseCrossingRoute(from: JumpSurface, into: JumpSurface, startX: number, viewportHeight: number) {
-  if (!caseSurfacesInJumpRange(from, into, viewportHeight)) return;
+export function caseSurfacesInJumpRange(from: JumpSurface, into: JumpSurface, viewportHeight: number) {
+  return surfacesInJumpRange(from, into, Math.min(400, viewportHeight / 2), caseJumpGap);
+}
+
+export function caseCrossingRoute(from: JumpSurface, into: JumpSurface, startX: number, viewportHeight: number,
+  { maxRise = Math.min(400, viewportHeight / 2), maxGap = caseJumpGap } = {}) {
+  if (!surfacesInJumpRange(from, into, maxRise, maxGap)) return;
   const landingX = Math.max(into.left, Math.min(into.right, startX));
   const takeoffX = Math.max(from.left, Math.min(from.right, landingX));
   const runAcross = from.y === into.y && Math.abs(landingX - takeoffX) <= caseRunGap;
@@ -132,12 +137,6 @@ export function selectRouteSurface<T extends RouteCandidate>(surfaces: readonly 
     (!best.hasOwnComment || current.hasOwnComment) ? current : best;
 }
 
-export function homeGalleryWaypoint<T extends RouteCandidate & { clip: Element | null }>(covers: readonly T[],
-  currentTile: Element | undefined, reappearing: boolean) {
-  const visible = covers.filter(({ clip }) => clip);
-  return visible.find(({ tile }) => tile === currentTile) ?? (reappearing ? visible.at(-1) : visible[0]);
-}
-
 export function selectHomeRoute<T extends RouteCandidate & { waypoint?: boolean }>(covers: readonly T[], viewportHeight: number,
   scrollY: number, scrollLimit: number, currentTile?: Element, reachedCurrent = true) {
   const atBottom = scrollLimit > 0 && scrollY > 0 && scrollY >= scrollLimit - 1;
@@ -170,38 +169,22 @@ export function selectHomeRoute<T extends RouteCandidate & { waypoint?: boolean 
   return { cover: destination, atBottom };
 }
 
-export type HomeHover = { entryX: number; landing?: Stop['edge']; afterLanding?: Stop['edge'] };
-
 export function sameStop(a: Stop | undefined, b: Stop) {
   return a?.surface.tile === b.surface.tile && a.edge === b.edge;
 }
 
-export function selectHomeHoverStop(hover: HomeHover, visible: readonly Stop[], screenX: (stop: Stop) => number,
-  standing?: Stop) {
-  if (hover.landing === undefined) {
-    const occupied = visible.find((stop) => sameStop(standing, stop));
-    if (occupied) {
-      hover.landing = occupied.edge;
-      hover.afterLanding = occupied.edge;
-      return occupied;
-    }
-
-    const distance = (stop: Stop) => Math.abs(screenX(stop) - hover.entryX);
-    hover.landing = visible.reduce((closest, stop) => distance(stop) < distance(closest) ? stop : closest, visible[0])?.edge;
-  }
-
-  const landing = visible.find(({ edge }) => edge === hover.landing);
-  if (landing && sameStop(standing, landing)) {
-    hover.afterLanding ??= visible.find(({ edge }) => edge === 'finish')?.edge ?? landing.edge;
-  }
-  return visible.find(({ edge }) => edge === hover.afterLanding) ?? landing;
+export function selectHomeHoverStop(entryX: number, visible: readonly Stop[], screenX: (stop: Stop) => number) {
+  const first = visible[0];
+  if (!first) return;
+  const distance = (stop: Stop) => Math.abs(screenX(stop) - entryX);
+  return visible.reduce((closest, stop) => distance(stop) < distance(closest) ? stop : closest, first);
 }
 
 export function sameCaseRow(first: RouteCandidate, second: RouteCandidate) {
   return first.group === second.group && Math.abs(first.top - second.top) < 1;
 }
 
-export function rightmostCaseSurface<T extends CaseSurface>(surface: T, surfaces: readonly T[]): T {
+export function rightmostCaseSurface<T extends RouteCandidate & { right: number }>(surface: T, surfaces: readonly T[]): T {
   return surfaces.reduce((rightmost, candidate) => (
     sameCaseRow(surface, candidate) && candidate.right > rightmost.right ? candidate : rightmost
   ), surface);

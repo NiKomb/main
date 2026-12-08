@@ -2,6 +2,7 @@
   position: absolute;
   inset: 0 auto auto 0;
   z-index: 1;
+  overflow-anchor: none;
   pointer-events: none;
 }
 
@@ -295,6 +296,7 @@
 
 .mascot[data-parachute] .mascot__sprite { visibility: hidden; }
 .mascot[data-parachute] .mascot__parachute { display: block; }
+.case-grid > .mascot[data-parachute] { position: fixed; }
 .mascot[data-parachute="hover"] .mascot__parachute {
   background: url('./rider-parachute.png') no-repeat 0 0 / 1152px 144px;
   transform: rotate(var(--mascot-parachute-tilt, 0deg));

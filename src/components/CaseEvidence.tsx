@@ -89,8 +89,10 @@ export function CaseEvidence({ id, headingId, heading, introduction, conclusion,
           <p>{conclusion ?? introduction}</p>
           <button ref={toggleRef} className={`icon-tile case-evidence-toggle ${toggleStyle}`} {...iconTilePress} type="button"
             aria-label={panelTitle} aria-expanded={open} aria-controls={panelId} data-mascot-finish-button=""
+            data-mascot-highlight={toggleLabel ? '' : undefined}
             onClick={() => open ? close() : setOpen(true)}>
             {toggleLabel ? <span className="icon-tile-label">{toggleLabel}</span> : <GridIcon name={open ? 'left' : 'right'} />}
+            {toggleLabel && <span className="case-fact-highlight" aria-hidden="true" />}
           </button>
         </div>
       </div>

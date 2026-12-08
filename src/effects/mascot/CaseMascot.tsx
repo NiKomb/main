@@ -10,15 +10,15 @@ import { mascotPaintEvent, type PaintPoint } from './paint-drop';
 import { MascotSpeech } from './MascotSpeech';
 import { caseRouteComment } from './case-comments';
 import { caseCrossingRoute, caseFooterRoute, caseGalleryRideX, caseJumpGap, caseMascotDropZone, caseMascotParking, caseRowFinishButton, caseRowRoute,
-  nextCaseSurfaceToRight, recordCaseScrollStep, routeViewportLimits, sameCaseRow, selectRouteSurface, trackCaseGalleryScroll,
+  nextCaseSurfaceToRight, recordCaseScrollStep, rightmostCaseSurface, routeViewportLimits, sameCaseRow, selectRouteSurface, trackCaseGalleryScroll,
   type CaseScrollStep, type CaseSurface, type ParkingSide } from './case-route';
 import { dampDragReaction, dragPull, type DragSample } from './drag-reaction';
 import { playGroundMovement, type BlinkDeparture } from './ground-movement';
 import { createMascotMovement, footOffset, mascotAttackChance, mascotAttackMessage, minDashDistance, onSurface, readSurface,
   spriteWidth, type Point, type Stop, type Surface } from './mascot-movement';
-import { createParachuteGlide, createParachuteTrack, createParachuteTrigger, noteParachuteScrollInput, parachuteCelSize,
-  parachuteDepartureFrame, parachuteFrame, parachuteGlideArea, stepParachuteGlide, visibleParachuteEdge,
-  type ParachuteGlide } from './parachute-flight';
+import { clearParachuteFrame, createParachuteFlight, createParachuteGlide, createParachuteTrack, createParachuteTrigger,
+  noteParachuteScrollInput, paintParachuteFrame, parachuteDepartureFrame, pauseParachuteFlight, readParachuteViewport,
+  updateParachuteFlight, visibleParachuteEdge, type ParachuteFlight } from './parachute-flight';
 import { speechPosition, type SpeechPosition } from './speech-position';
 import { useSpeechInterruption } from './use-speech-interruption';
 import './mascot.css';
@@ -44,15 +44,6 @@ type Drag = {
   pointerId: number; start: Point; active: boolean;
   sample: DragSample; pull: Point; reaction: Point;
 };
-type ParachuteFlight = {
-  track: ReturnType<typeof createParachuteTrack>;
-  elapsed: number;
-  lastTime?: number;
-  hover?: ParachuteGlide;
-  area?: ReturnType<typeof parachuteGlideArea>;
-  reachedBottom: boolean;
-};
-
 function stop(surface: CaseSurfaceGeometry, edge: Stop['edge'], x: number): CaseStop {
   return { surface, edge, point: { x: onSurface(x, surface), y: surface.y } };
 }
@@ -120,13 +111,16 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
     const hitInset = Number.parseFloat(getComputedStyle(control).getPropertyValue('--mascot-hit-inset'));
     const [dragGripX, dragGripY] = getComputedStyle(layer).getPropertyValue('--mascot-drag-grip').trim().split(/\s+/).map(Number.parseFloat);
     const tiles = Array.from(article.querySelectorAll<HTMLElement>(
-      '[data-mascot-surface]:not([data-mascot-surface] *, [data-mascot-skip], [data-mascot-skip] *)',
-    ), (tile) => {
+      '[data-mascot-surface]:not([data-mascot-skip], [data-mascot-skip] *)',
+    )).flatMap((tile) => {
+      const parentSurface = tile.parentElement?.closest('[data-mascot-surface]');
+      const row = tile.closest('[data-mascot-row]');
+      if (parentSurface && (!row || row === parentSurface || !parentSurface.contains(row))) return [];
       const kind = tile.dataset.mascotSurface === 'screen' ? 'screen' as const : 'card' as const;
       const gallery = tile.parentElement?.closest('[data-media-gallery]');
       const clip = gallery?.hasAttribute('data-mascot-clip') ? gallery : null;
-      const group = gallery ?? tile.closest('[data-mascot-row]') ?? tile.closest('[data-mascot-group]') ?? tile;
-      return { tile, kind, group, clip };
+      const group = gallery ?? row ?? tile.closest('[data-mascot-group]') ?? tile;
+      return [{ tile, kind, group, clip }];
     });
     let current: CaseStop | undefined;
     let destination: CaseStop | undefined;
@@ -475,19 +469,20 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
     }
 
     function parachuteTrack(origin: CaseStop) {
-      if (!launchImage.naturalWidth || !parachuteImage.naturalWidth || scrollRemaining() <= 1) return;
-      const { clientWidth: width, clientHeight: height } = document.documentElement;
+      if (!launchImage.naturalWidth || !parachuteImage.naturalWidth) return;
+      const { width, height, contentRight, remaining } = readParachuteViewport(readingColumn.getBoundingClientRect().right);
+      if (remaining <= 1) return;
       const { left: x, top: y } = actor.getBoundingClientRect();
-      const contentRight = readingColumn.getBoundingClientRect().right;
       if (origin.surface.rowFinishTile) {
         return createParachuteTrack({ x, y }, x + spriteWidth / 2, width, height, contentRight);
       }
       const source = tiles.find(({ tile }) => tile === origin.surface.tile);
       if (!source) return;
-      const finish = routeFinish?.surface.tile;
-      if (finish && finish !== source.tile && source.group.hasAttribute('data-mascot-row') && source.group.contains(finish)) return;
+      const visibleSurfaces = readSurfaces(layer.getBoundingClientRect(), height);
+      const standing = visibleSurfaces.find(({ tile }) => tile === source.tile);
+      if (!standing || rightmostCaseSurface(standing, visibleSurfaces) !== standing) return;
       const tile = source.tile.getBoundingClientRect();
-      const edge = visibleParachuteEdge(tile, source.clip?.getBoundingClientRect(), width, height);
+      const edge = visibleParachuteEdge(tile, source.clip?.getBoundingClientRect(), width, height, x + spriteWidth / 2);
       if (edge === undefined) return;
       if (Math.abs(y + footOffset - tile.top) > 2) return;
       return createParachuteTrack({ x, y }, edge, width, height, contentRight);
@@ -497,7 +492,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
       beginManualMove();
       current = undefined;
       routeReleaseScroll = undefined;
-      flight = { track, elapsed: 0, reachedBottom: false };
+      flight = createParachuteFlight(track, scrollY);
       actor.dataset.direction = 'right';
       control.setAttribute('aria-label', 'Маскот на парашюте. Стрелки влево и вправо — парковка');
       movement.settle(track.start);
@@ -507,9 +502,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
     function clearParachute() {
       if (!flight) return;
       flight = undefined;
-      delete actor.dataset.parachute;
-      chute.style.removeProperty('background-position');
-      chute.style.removeProperty('--mascot-parachute-tilt');
+      clearParachuteFrame(actor, chute);
       control.setAttribute('aria-label', 'Рывок маскота');
     }
 
@@ -518,40 +511,14 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
       return parachuteDepartureFrame(chute, actor.dataset.parachute === 'launch' ? launchImage : parachuteImage);
     }
 
-    function renderParachute(active: ParachuteFlight, delta: number) {
-      const now = performance.now();
-      const elapsed = Math.min(50, now - (active.lastTime ?? now));
-      active.lastTime = now;
-      if (!active.hover && !motion.matches) {
-        active.elapsed += elapsed;
-        const cel = parachuteFrame(active.track, active.elapsed);
-        if (cel) {
-          actor.hidden = false;
-          actor.dataset.parachute = 'launch';
-          chute.style.backgroundPosition = `${-cel.column * parachuteCelSize}px ${-cel.row * parachuteCelSize}px`;
-          movement.place({ x: Math.round(cel.x), y: Math.round(cel.y) });
-          queue();
-          return;
-        }
-      }
-
-      if (!active.area) {
-        const { clientWidth: width, clientHeight: height } = document.documentElement;
-        active.area = parachuteGlideArea(active.track.hover.y, readingColumn.getBoundingClientRect().right, width, height);
-      }
-      active.hover ??= createParachuteGlide();
+    function renderParachute(active: ParachuteFlight, now: number) {
+      const viewport = readParachuteViewport(readingColumn.getBoundingClientRect().right);
+      const animation = updateParachuteFlight(active, now, viewport, motion.matches);
       if (actor.hidden) actor.hidden = false;
-      if (actor.dataset.parachute !== 'hover') {
-        actor.dataset.parachute = 'hover';
-        chute.style.removeProperty('background-position');
-      }
-      const reachedBottom = active.reachedBottom && scrollRemaining() <= 1;
-      const glide = motion.matches ? undefined : stepParachuteGlide(active.hover, active.area, reachedBottom ? 0 : delta, elapsed);
-      const position = glide ?? active.area.center;
-      chute.style.setProperty('--mascot-parachute-tilt', `${glide?.tilt.toFixed(2) ?? 0}deg`);
-      movement.place(position);
-      if (reachedBottom) {
-        park('right', position, parachuteDeparture());
+      paintParachuteFrame(actor, chute, animation);
+      movement.place(animation.point);
+      if (animation.landing) {
+        park('right', animation.point, parachuteDeparture());
       } else if (!motion.matches) {
         queue();
       }
@@ -648,7 +615,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
 
     const startDrag = (event: PointerEvent) => {
       if (!event.isPrimary || event.button !== 0 || drag || galleryRide || finishManualMove || actor.hidden ||
-        movement.phase !== 'idle' || (flight && !flight.hover)) return;
+        movement.phase !== 'idle' || (flight && !flight.glide)) return;
       const start = { x: event.clientX, y: event.clientY };
       suppressClick = false;
       drag = {
@@ -747,7 +714,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
         return;
       }
       if (mobile.matches || event.target !== control || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-        drag || finishManualMove || actor.hidden || movement.phase !== 'idle' || (flight && !flight.hover)) return;
+        drag || finishManualMove || actor.hidden || movement.phase !== 'idle' || (flight && !flight.glide)) return;
       const box = actor.getBoundingClientRect();
       const from = { x: box.left, y: box.top };
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -867,11 +834,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
         for (const scroll of galleries.values()) scroll.reset();
         releaseDrag();
         if (flight) {
-          flight.lastTime = undefined;
-          if (flight.hover) {
-            flight.hover.input = undefined;
-            flight.hover.burst = undefined;
-          }
+          pauseParachuteFlight(flight, scrollY);
           actor.hidden = true;
           lastScroll = scrollY;
           return;
@@ -897,10 +860,9 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
       const delta = scrollY - lastScroll;
       if (delta !== 0) scrollingUp = delta < 0;
       lastScroll = scrollY;
-      if (flight && delta !== 0) flight.reachedBottom = scrollRemaining() <= 1;
       if (drag) return;
       if (flight) {
-        renderParachute(flight, delta);
+        renderParachute(flight, now);
         return;
       }
       if (finishManualMove) {
@@ -924,6 +886,12 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
       const support = movement.activeSurface ?? current?.surface;
       const activeGallery = galleryRide?.gallery ?? support?.tile.closest('[data-mascot-clip]');
       const activeScroll = activeGallery && galleries.get(activeGallery)?.read(now);
+      if (fromScroll && !motion.matches && !layoutChanged && !actor.hidden && movement.phase !== 'idle' &&
+        !activeScroll?.delta && !galleryRide && !galleryBlink) {
+        // Vertical scrolling carries the current animation with the page. Its finish callback queues the next route.
+        scrollPending = true;
+        return;
+      }
       let resumedGallery: Element | undefined;
       if (!motion.matches && !delta && !layoutChanged && activeGallery && activeScroll && !galleryBlink) {
         const phase = movement.phase;
@@ -967,7 +935,6 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
 
       rememberActor(bounds);
       const fastScroll = recordCaseScrollStep(scrollSteps, delta, now, innerHeight);
-      const dashInterruptedByScroll = fastScroll && !actor.hidden && movement.phase === 'dash';
       if (footerDeparturePending) {
         hideSpeech(fromScroll);
         return;
@@ -990,7 +957,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
       const footerFact = footerRoute && selectRouteSurface(surfaces.filter(({ tile }) => tile.matches(unlitFact)), limits);
       const routeEnd = footerFact ? undefined : footerRoute;
       control.inert = !!routeEnd && (current?.surface.tile !== footerActions || movement.phase !== 'idle');
-      if (!dashInterruptedByScroll && scrollingUp && !routeEnd && current?.surface.routeEnd &&
+      if (scrollingUp && !routeEnd && current?.surface.routeEnd &&
         current.surface.tile === footerActions && playDeparture(bounds, true)) {
         footerDeparturePending = true;
         movement.cancel();
@@ -1010,7 +977,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
       const carried = resumedGallery && selected?.group === resumedGallery ? previous : undefined;
       const routeStart = carried ?? row?.current ?? (selected && (surfaces.find((candidate) =>
         sameCaseRow(candidate, selected) && candidate.tile.matches(unlitFact) &&
-        (!selected.hasOwnComment || candidate.left < selected.left)) ?? selected));
+        candidate.left < selected.left) ?? selected));
       routeComment = row?.comment;
       const rowFinish = row && stop(row.finish.surface, 'finish', row.finish.surface.right);
       routeFinish = routeEnd?.rightFinish ?? rowFinish;
@@ -1089,7 +1056,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
           ? [routeEnd.rightFinish.surface, routeEnd.leftFinish.surface].find(({ tile }) => tile === target?.tile)
           : selected && surfaces.find((candidate) => candidate.tile === target?.tile && sameCaseRow(candidate, selected) &&
             (!row?.stopAtComment || candidate === selected || candidate === routeStart))?.surface;
-        if (!jumpInterruptedByScroll && !dashInterruptedByScroll && !motion.matches && target && live &&
+        if (!jumpInterruptedByScroll && !motion.matches && target && live &&
           live.left === target.left && live.right === target.right && live.y === target.y) {
           drawSpeech(bounds, fromScroll);
           return;
@@ -1107,8 +1074,7 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
         : routeStart?.surface;
       if (!surface || !routeFinish) {
         if (!actor.hidden) {
-          if (dashInterruptedByScroll) cancelDeparture();
-          else playDeparture(bounds);
+          playDeparture(bounds);
           movement.cancel();
         }
         actor.hidden = true;
@@ -1117,7 +1083,10 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
       }
 
       const needsFactRun = surface.tile.matches(unlitFact);
-      const entry = (jumpInterruptedByScroll || dashInterruptedByScroll) && !needsFactRun && !buttonFinish && !runToCommentFinish
+      const enteringRowBeforeFinish = row && !row.current && row.finish.group.hasAttribute('data-mascot-row') &&
+        row.finish.tile !== surface.tile;
+      const entry = jumpInterruptedByScroll && !needsFactRun && !enteringRowBeforeFinish &&
+        !buttonFinish && !runToCommentFinish
         ? routeFinish : routeEnd?.leftFinish ?? stop(surface, 'start', surface.left);
 
       if (motion.matches) {
@@ -1133,15 +1102,6 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
           }
         }
         appeared = true;
-        drawSpeech(bounds, fromScroll);
-        return;
-      }
-
-      if (dashInterruptedByScroll) {
-        cancelDeparture();
-        current = destination = entry;
-        settle(entry.point);
-        movement.appear(entry.point, actor.dataset.direction === 'left' ? 'left' : 'right', () => finish(entry));
         drawSpeech(bounds, fromScroll);
         return;
       }
@@ -1234,15 +1194,15 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
     };
 
     const onWheel = (event: WheelEvent) => {
-      const hover = flight?.hover;
+      const hover = flight?.glide;
       if (!hover || motion.matches || event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
       const isStep = event.deltaMode !== 0 || Math.abs(event.deltaY) >= 100;
       noteParachuteScrollInput(hover, isStep ? 'wheel-step' : 'pixel-wheel');
     };
 
     const onTouchMove = (event: TouchEvent) => {
-      if (flight?.hover && !drag && !motion.matches && event.touches.length === 1) {
-        noteParachuteScrollInput(flight.hover, 'touch');
+      if (flight?.glide && !drag && !motion.matches && event.touches.length === 1) {
+        noteParachuteScrollInput(flight.glide, 'touch');
       }
     };
 
@@ -1256,7 +1216,6 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
     }
 
     const onResize = () => {
-      if (flight) flight.area = undefined;
       galleryLayoutChanged = true;
       for (const scroll of galleries.values()) scroll.measure();
       queue();
@@ -1283,8 +1242,8 @@ export function CaseMascot({ actorRef, comments, shotComment, paused }: {
     document.addEventListener('visibilitychange', updateVisibility);
     const onMotionChange = () => {
       if (motion.matches) clearDragReaction();
-      if (flight?.hover) {
-        flight.hover = createParachuteGlide();
+      if (flight?.glide) {
+        flight.glide = createParachuteGlide();
         flight.lastTime = undefined;
       }
       queue();

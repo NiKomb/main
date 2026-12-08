@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { homeGalleryWaypoint, selectHomeHoverStop, selectHomeRoute } from '../src/effects/mascot/case-route.ts';
+import { caseCrossingRoute, selectHomeHoverStop, selectHomeRoute } from '../src/effects/mascot/case-route.ts';
 
 const dns = { tile: {}, group: {} };
 const vseinstrumenti = { tile: {}, group: {} };
@@ -10,6 +10,15 @@ const coversAt = (scroll) => [
   { ...vseinstrumenti, top: 680 - scroll },
   { ...preview, top: 1180 - scroll },
 ];
+
+test('home crossings use the configured rise and gap independently of viewport height', () => {
+  const limits = { maxRise: 600, maxGap: 600 };
+  const from = { left: 0, right: 100, y: 0 };
+  const into = { left: 700, right: 800, y: 600 };
+  assert.deepEqual(caseCrossingRoute(from, into, 50, 844, limits), { takeoffX: 100, landingX: 700, runAcross: false });
+  assert.equal(caseCrossingRoute(from, { ...into, y: 601 }, 50, 844, limits), undefined);
+  assert.equal(caseCrossingRoute(from, { ...into, left: 701 }, 50, 844, limits), undefined);
+});
 
 test('home scrolling selects the uppermost cover in the same viewport band in both directions', () => {
   const viewportHeight = 800;
@@ -41,7 +50,7 @@ test('home preserves its first and last stops on screens with and without a prev
   assert.deepEqual(selectHomeRoute(narrowEnd, 844, 479, 479, dns.tile), { cover: narrowEnd[1], atBottom: true });
 });
 
-test('home visits both concept signs sharing a top edge without alternating between them', () => {
+test('home visits both stops sharing a top edge without alternating between them', () => {
   const group = {};
   const title = { tile: {}, group, top: 150, waypoint: true };
   const upperSign = { ...title, tile: {} };
@@ -50,20 +59,6 @@ test('home visits both concept signs sharing a top edge without alternating betw
   assert.equal(selectHomeRoute(covers, 800, 200, 1000, title.tile, false).cover, title);
   assert.equal(selectHomeRoute(covers, 800, 200, 1000, title.tile).cover, upperSign);
   assert.equal(selectHomeRoute(covers, 800, 200, 1000, upperSign.tile).cover, upperSign);
-});
-
-test('the slider is one home waypoint and retains its current tile until the tile is clipped', () => {
-  const clip = {};
-  const first = { tile: {}, group: clip, clip, top: 150, waypoint: true };
-  const second = { ...first, tile: {} };
-  const third = { ...first, tile: {} };
-  const after = { ...preview, clip: null, top: 650 };
-  assert.equal(homeGalleryWaypoint([first, second, after], undefined, false), first);
-  assert.equal(homeGalleryWaypoint([first, second, after], second.tile, false), second);
-  const replacement = homeGalleryWaypoint([second, third, after], first.tile, true);
-  assert.equal(replacement, third);
-  assert.equal(selectHomeRoute([replacement, after], 800, 200, 1000, third.tile).cover, third);
-  assert.equal(homeGalleryWaypoint([after], first.tile, true), undefined);
 });
 
 test('home visits visible waypoints before moving beyond them or finishing at the bottom', () => {
@@ -84,30 +79,17 @@ test('home visits visible waypoints before moving beyond them or finishing at th
 
 const hoverStops = (tile) => [
   { surface: { tile }, edge: 'finish', point: { x: 500, y: 100 } },
-  { surface: { tile }, edge: 'midpoint', point: { x: 300, y: 100 } },
+  { surface: { tile }, edge: 'landing', point: { x: 100, y: 100 } },
 ];
 const screenX = ({ point }) => point.x;
 
-test('hovering an occupied cover keeps its visible stop for the whole hover', () => {
-  for (const { tile } of [dns, vseinstrumenti]) {
-    const [finish, midpoint] = hoverStops(tile);
-    for (const [standing, other] of [[finish, midpoint], [midpoint, finish]]) {
-      const hover = { entryX: screenX(other) };
-      assert.equal(selectHomeHoverStop(hover, [finish, midpoint], screenX, standing), standing);
-      const remeasured = hoverStops(tile);
-      const sameEdge = remeasured.find(({ edge }) => edge === standing.edge);
-      assert.equal(selectHomeHoverStop(hover, remeasured, screenX, standing), sameEdge);
-      assert.equal(selectHomeHoverStop(hover, [other], screenX, standing), undefined);
-    }
-  }
-});
-
-test('hovering a different cover picks the nearest entry and proceeds to its finish after landing', () => {
-  const standing = hoverStops(dns.tile)[0];
-  const [finish, midpoint] = hoverStops(vseinstrumenti.tile);
-  const hover = { entryX: screenX(midpoint) };
-
-  assert.equal(selectHomeHoverStop(hover, [finish, midpoint], screenX, standing), midpoint);
-  assert.equal(selectHomeHoverStop(hover, [finish, midpoint], screenX), midpoint);
-  assert.equal(selectHomeHoverStop(hover, [finish, midpoint], screenX, midpoint), finish);
+test('each hover entry selects the nearest visible stop at the entry coordinate', () => {
+  const [finish, landing] = hoverStops(vseinstrumenti.tile);
+  const midpoint = { surface: landing.surface, edge: 'midpoint', point: { x: 300, y: 100 } };
+  const stops = [landing, midpoint, finish];
+  assert.equal(selectHomeHoverStop(100, stops, screenX), landing);
+  assert.equal(selectHomeHoverStop(280, stops, screenX), midpoint);
+  assert.equal(selectHomeHoverStop(480, stops, screenX), finish);
+  assert.equal(selectHomeHoverStop(280, [finish], screenX), finish);
+  assert.equal(selectHomeHoverStop(280, [], screenX), undefined);
 });

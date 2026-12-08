@@ -37,6 +37,12 @@ export function createParachuteTrigger() {
   };
 }
 
+export function readParachuteViewport(contentRight: number) {
+  const { clientWidth: width, clientHeight: height } = document.documentElement;
+  const page = document.scrollingElement ?? document.documentElement;
+  return { width, height, contentRight, scrollTop: page.scrollTop, remaining: page.scrollHeight - page.clientHeight - page.scrollTop };
+}
+
 type Cel = { hold: number; column: number; row: number };
 type GlideOffset = Point & { tilt: number };
 type Direction = -1 | 1;
@@ -58,14 +64,17 @@ const settlingHolds = [56, 58, 62, 65, 68, 72];
 const glideResponse = { x: .012, y: .008 };
 
 export function visibleParachuteEdge(
-  tile: Pick<DOMRect, 'top' | 'right'>,
+  tile: Pick<DOMRect, 'top' | 'left' | 'right'>,
   clip: Pick<DOMRect, 'left' | 'top' | 'right' | 'bottom'> | undefined,
   width: number,
   height: number,
+  footX: number,
 ) {
+  const left = Math.max(tile.left, clip?.left ?? 0, 0);
+  const right = Math.min(tile.right, clip?.right ?? width, width);
   if (tile.top < Math.max(0, clip?.top ?? 0) || tile.top >= Math.min(height, clip?.bottom ?? height) ||
-    tile.right <= Math.max(0, clip?.left ?? 0) || tile.right > Math.min(width, clip?.right ?? width) + 1) return;
-  return Math.min(tile.right, width);
+    right <= left || footX < left - 1 || footX > right + 1) return;
+  return right;
 }
 
 export function clampParachute(point: Point, width: number, height: number): Point {
@@ -99,7 +108,7 @@ function glideSegment(start: number, end: number, startSpeed: number, endSpeed: 
 }
 
 export function createParachuteTrack(start: Point, edge: number, width: number, height: number, contentRight: number) {
-  const takeoff = Math.max(start.x, Math.min(edge - 36, width - 48));
+  const takeoff = Math.max(start.x, Math.min(start.x + 100, edge - 36, width - 48));
   const hover = parachuteGlideArea(start.y + 126, contentRight, width, height).center;
   const distance = hover.x - takeoff;
   const stretch = Math.max(1, Math.abs(distance) / 345);
@@ -233,4 +242,63 @@ export function parachuteFrame(track: ReturnType<typeof createParachuteTrack>, e
     if (celTime < frame.hold) return { ...frame, ...track.position(elapsed) };
     celTime -= frame.hold;
   }
+}
+
+type ParachuteTrack = ReturnType<typeof createParachuteTrack>;
+export type ParachuteFlight = {
+  track: ParachuteTrack;
+  scrollTop: number;
+  elapsed: number;
+  lastTime?: number;
+  glide?: ParachuteGlide;
+  reachedBottom: boolean;
+};
+
+export function createParachuteFlight(track: ParachuteTrack, scrollTop: number): ParachuteFlight {
+  return { track, scrollTop, elapsed: 0, reachedBottom: false };
+}
+
+export function pauseParachuteFlight(flight: ParachuteFlight, scrollTop: number) {
+  flight.lastTime = undefined;
+  flight.scrollTop = scrollTop;
+  if (flight.glide) {
+    flight.glide.input = undefined;
+    flight.glide.burst = undefined;
+  }
+}
+
+export function updateParachuteFlight(flight: ParachuteFlight, now: number,
+  { width, height, contentRight, scrollTop, remaining }: ReturnType<typeof readParachuteViewport>, reducedMotion: boolean) {
+  const delta = scrollTop - flight.scrollTop;
+  flight.scrollTop = scrollTop;
+  flight.reachedBottom = remaining <= 1 && (flight.reachedBottom || delta > 0);
+  const elapsed = Math.min(50, now - (flight.lastTime ?? now));
+  flight.lastTime = now;
+
+  if (!flight.glide && !reducedMotion) {
+    flight.elapsed += elapsed;
+    const cel = parachuteFrame(flight.track, flight.elapsed);
+    if (cel) return { phase: 'launch', point: { x: Math.round(cel.x), y: Math.round(cel.y) }, cel, landing: false } as const;
+  }
+
+  flight.glide ??= createParachuteGlide();
+  const area = parachuteGlideArea(flight.track.hover.y, contentRight, width, height);
+  const glide = reducedMotion ? undefined : stepParachuteGlide(flight.glide, area, flight.reachedBottom ? 0 : delta, elapsed);
+  return { phase: 'hover', point: glide ?? area.center, tilt: glide?.tilt ?? 0, landing: flight.reachedBottom } as const;
+}
+
+export function paintParachuteFrame(actor: HTMLElement, chute: HTMLElement, frame: ReturnType<typeof updateParachuteFlight>) {
+  if (actor.dataset.parachute !== frame.phase) actor.dataset.parachute = frame.phase;
+  if (frame.phase === 'launch') {
+    chute.style.backgroundPosition = `${-frame.cel.column * parachuteCelSize}px ${-frame.cel.row * parachuteCelSize}px`;
+  } else {
+    chute.style.removeProperty('background-position');
+    chute.style.setProperty('--mascot-parachute-tilt', `${frame.tilt.toFixed(2)}deg`);
+  }
+}
+
+export function clearParachuteFrame(actor: HTMLElement, chute: HTMLElement) {
+  delete actor.dataset.parachute;
+  chute.style.removeProperty('background-position');
+  chute.style.removeProperty('--mascot-parachute-tilt');
 }

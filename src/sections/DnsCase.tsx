@@ -1,4 +1,5 @@
 import { useRef, type ReactNode, type RefObject } from 'react';
+import { CaseActionRow, CaseRouteAction } from '../components/CaseActionRow';
 import { CaseEvidence } from '../components/CaseEvidence';
 import { CaseCard } from '../components/CaseCard';
 import { CaseCardList, CaseResults } from '../components/CaseCardList';
@@ -60,7 +61,7 @@ function renderMetric({ value, label, detail, comment, highlight }: CaseMetric) 
       <p className="dns-case-metric-value">{value}</p>
       <div className="dns-case-card-copy">
         <p className="dns-case-fact-title">{label}</p>
-        {detail && <p>{detail}</p>}
+        {detail && <p>{renderCaseText(detail)}</p>}
       </div>
     </CaseCard>
   );
@@ -139,15 +140,15 @@ export function DnsCase({ jumpToHeading, renderScreenshot, renderComparison, int
             <div><dt>Проблема</dt><dd>{renderCaseText(summary.problem)}</dd></div>
             <div><dt>Решение</dt><dd>{renderCaseText(summary.solution)}</dd></div>
           </dl>
-          <div className="dns-summary-actions">
+          <CaseActionRow className="dns-summary-actions" action={{
+            className: 'icon-tile icon-tile--labeled icon-tile--lit',
+            href: dnsDemoLink.href, target: '_blank', rel: 'noopener', 'data-track-id': dnsDemoLink.id,
+            children: <>{dnsConfiguratorLink.label}<GridIcon name="link" /></>,
+          }}>
             <button className="icon-tile icon-tile--labeled icon-tile--secondary" {...iconTilePress} type="button" onClick={() => jumpToHeading('dns-decisions')}>
               <span className="icon-tile-label">К решениям</span>
             </button>
-            <a className="icon-tile icon-tile--labeled icon-tile--lit dns-summary-configurator" {...iconTilePress}
-              href={dnsDemoLink.href} target="_blank" rel="noopener" data-track-id={dnsDemoLink.id}>
-              <span className="icon-tile-label">{dnsConfiguratorLink.label}<GridIcon name="link" /></span>
-            </a>
-          </div>
+          </CaseActionRow>
         </CaseCard>
       </header>
 
@@ -172,19 +173,19 @@ export function DnsCase({ jumpToHeading, renderScreenshot, renderComparison, int
           </div>
           <div className="dns-case-block">
             <CaseCardList aria-label="Наблюдения UX-аудита">
-              {research.auditProblems.map(renderFact)}
+              {research.auditProblems.map((fact) => renderFact({ ...fact, detail: renderCaseText(fact.detail) }))}
             </CaseCardList>
           </div>
         </section>
         <CaseEvidence id="dns-interviews" headingId="dns-interview-task" heading={<DnsHeading id="dns-interview-task" />}
-          introduction={research.interviewAction} conclusion={renderCaseText(research.interviewConclusion)} toggleLabel="Цитаты"
+          introduction={renderCaseText(research.interviewAction)} conclusion={renderCaseText(research.interviewConclusion)} toggleLabel="Цитаты"
           panelId="dns-interview-quotes" panelTitle={research.interviewDetailsTitle}
           evidence={<>
             {research.interviewQuotes.map(({ title, detail, quote, followUp }) => (
               <div className="case-evidence-entry" key={title}>
                 <h5>{title}</h5>
                 <blockquote><p>{renderCaseText(quote)}</p></blockquote>
-                <p>{detail}</p>
+                <p>{renderCaseText(detail)}</p>
                 {followUp && <p>{followUp}</p>}
               </div>
             ))}
@@ -216,17 +217,18 @@ export function DnsCase({ jumpToHeading, renderScreenshot, renderComparison, int
             </ScrollGallery>
           </div>
         </section>
-        <section className="dns-case-group" aria-labelledby="dns-prioritization">
+        <section className="dns-case-group" aria-labelledby="dns-prioritization" data-mascot-row="" data-mascot-finish-group="">
           <div className="dns-case-block">
             <DnsHeading id="dns-prioritization" />
             <p>{renderCaseText(research.prioritization.introduction)}</p>
           </div>
           <div className="dns-case-block dns-prioritization-matrix">
             <p>{research.prioritization.limitations}</p>
-            <a className="icon-tile icon-tile--labeled icon-tile--secondary" {...iconTilePress}
-              href={research.prioritization.matrix} target="_blank" rel="noopener" aria-label="Матрица отбора">
-              <span className="icon-tile-label">Матрица<GridIcon name="link" /></span>
-            </a>
+            <CaseRouteAction aboveRow action={{
+              className: 'icon-tile icon-tile--labeled icon-tile--secondary',
+              href: research.prioritization.matrix, target: '_blank', rel: 'noopener', 'aria-label': 'Матрица отбора',
+              children: <>Матрица<GridIcon name="link" /></>,
+            }} />
           </div>
           <CaseHypotheses items={dnsDecisions.map(({ id, contentsLabel, hypothesisText }) => ({
             id, label: contentsLabel, text: hypothesisText,

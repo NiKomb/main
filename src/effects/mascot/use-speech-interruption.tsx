@@ -12,16 +12,17 @@ export function useSpeechInterruption() {
     return () => window.clearTimeout(timer);
   }, [interrupted]);
 
-  const interrupt = useCallback((nextMessage?: string) => {
+  const captureInterruption = useCallback((nextMessage?: string) => {
     const bubble = bubbleRef.current;
     const typing = bubble?.dataset.typing;
     if (!bubble || typing === mascotAttackMessage || !speechWasInterrupted(typing, nextMessage) || !bubble.getClientRects().length) return;
-    setInterrupted(true);
+    return () => setInterrupted(true);
   }, []);
+  const interrupt = useCallback((nextMessage?: string) => captureInterruption(nextMessage)?.(), [captureInterruption]);
 
   const interruption = interrupted && (
     <span className="mascot-speech mascot-speech--interrupted" aria-hidden="true">{mascotAttackMessage}</span>
   );
 
-  return { bubbleRef, interrupt, interruption };
+  return { bubbleRef, captureInterruption, interrupt, interruption };
 }

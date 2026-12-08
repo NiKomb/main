@@ -5,10 +5,35 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { runnerImport } from 'vite';
 
 const { module: { CaseCard } } = await runnerImport('./src/components/CaseCard.tsx');
+const { module: { CaseActionRow, CaseRouteAction } } = await runnerImport('./src/components/CaseActionRow.tsx');
 const { module: { CaseCardList, CaseResults } } = await runnerImport('./src/components/CaseCardList.tsx');
 const { module: { CaseDecisionCopy } } = await runnerImport('./src/components/CaseDecisionCopy.tsx');
 const { module: { CaseEvidence } } = await runnerImport('./src/components/CaseEvidence.tsx');
 const { module: { CaseHypotheses } } = await runnerImport('./src/components/CaseHypotheses.tsx');
+
+test('right actions are ordinary route surfaces with native controls', () => {
+  for (const [action, expected] of [
+    [{ href: '#example', children: 'Example' }, /<a href="#example" data-mascot-surface="card" data-mascot-highlight=""><span class="icon-tile-label">Example/],
+    [{ children: 'Open' }, /<button type="button" data-mascot-surface="card" data-mascot-highlight=""><span class="icon-tile-label">Open/],
+  ]) {
+    const markup = renderToStaticMarkup(createElement(CaseActionRow, { className: 'actions', action }, 'Approach'));
+    assert.match(markup, /data-mascot-row=""><div class="case-action-approach" data-mascot-surface="card">Approach<\/div>/);
+    assert.match(markup, expected);
+    assert.match(markup, /<span class="case-fact-highlight" aria-hidden="true"><\/span>/);
+  }
+
+  const lit = renderToStaticMarkup(createElement(CaseActionRow, {
+    className: 'actions', action: { href: '#example', className: 'icon-tile icon-tile--lit', children: 'Example' },
+  }, 'Approach'));
+  assert.match(lit, /<a href="#example" class="icon-tile icon-tile--lit" data-mascot-surface="card"><span class="icon-tile-label">Example<\/span><\/a>/);
+  assert.doesNotMatch(lit, /data-mascot-highlight|case-fact-highlight/);
+
+  const above = renderToStaticMarkup(createElement(CaseRouteAction, {
+    aboveRow: true, action: { href: '#example', children: 'Example' },
+  }));
+  assert.match(above, /<a href="#example" data-mascot-finish-button="" data-mascot-highlight=""/);
+  assert.doesNotMatch(above, /data-mascot-surface/);
+});
 
 test('the shared evidence toggle is marked as a row finish outside the ordinary surfaces', () => {
   const markup = renderToStaticMarkup(createElement(CaseEvidence, {
@@ -19,6 +44,13 @@ test('the shared evidence toggle is marked as a row finish outside the ordinary 
   assert.match(markup, /<section[^>]*data-mascot-finish-group=""/);
   assert.match(markup, /<button[^>]*aria-expanded="false"[^>]*aria-controls="quotes"[^>]*data-mascot-finish-button=""/);
   assert.doesNotMatch(markup, /<button[^>]*data-mascot-surface/);
+  assert.doesNotMatch(markup, /data-mascot-highlight/);
+
+  const labeled = renderToStaticMarkup(createElement(CaseEvidence, {
+    headingId: 'research', heading: 'Research', introduction: 'Interviews',
+    toggleLabel: 'Quotes', panelId: 'quotes', panelTitle: 'Quotes', evidence: 'Interview quotes',
+  }));
+  assert.match(labeled, /<button[^>]*data-mascot-finish-button=""[^>]*data-mascot-highlight=""/);
 });
 
 test('decision cards mark both surfaces through their shared component', () => {

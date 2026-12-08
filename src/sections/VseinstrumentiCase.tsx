@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { CaseActionRow } from '../components/CaseActionRow';
 import { CaseEvidence } from '../components/CaseEvidence';
 import { CaseCard } from '../components/CaseCard';
 import { CaseCardList, CaseResults } from '../components/CaseCardList';
@@ -70,15 +71,15 @@ export function VseinstrumentiCase({ jumpToHeading, renderScreenshot, renderScen
             <div><dt>Проблема</dt><dd>{renderCaseText(summary.problem)}</dd></div>
             <div><dt>Решение</dt><dd>{renderCaseText(summary.solution)}</dd></div>
           </dl>
-          <div className="dns-summary-actions">
+          <CaseActionRow className="dns-summary-actions" action={{
+            className: 'icon-tile icon-tile--labeled icon-tile--lit',
+            href: viAfterLink.href, target: '_blank', rel: 'noopener', 'data-track-id': viAfterLink.id,
+            children: <>{viPrototypeLink.label}<GridIcon name="link" /></>,
+          }}>
             <button className="icon-tile icon-tile--labeled icon-tile--secondary" {...iconTilePress} type="button" onClick={() => jumpToHeading('vi-solutions')}>
               <span className="icon-tile-label">К решениям</span>
             </button>
-            <a className="icon-tile icon-tile--labeled icon-tile--lit dns-summary-configurator" {...iconTilePress}
-              href={viAfterLink.href} target="_blank" rel="noopener" data-track-id={viAfterLink.id}>
-              <span className="icon-tile-label">{viPrototypeLink.label}<GridIcon name="link" /></span>
-            </a>
-          </div>
+          </CaseActionRow>
         </CaseCard>
       </header>
 

@@ -8,7 +8,7 @@ import courierBefore from './screens/vi-case-courier-before.webp';
 import carrierBefore from './screens/vi-case-carrier-before.webp';
 
 export const viCase = {
-  title: 'Прояснил доставку и добавил запрос расчёта',
+  title: 'Объяснил ограничения доставки тяжелого товара',
   subtitle: '**57%** выбрали нужный способ доставки и **43%** выбрали расчёт для тяжелого товара',
   summary: {
     context: 'Покупателю **тяжёлого товара** нужно заранее понять, можно ли забрать заказ **самому** и кто сможет поднять его на **этаж**',
