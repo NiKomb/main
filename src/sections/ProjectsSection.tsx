@@ -18,6 +18,7 @@ import { site } from '../data/site';
 import { viCase, viContents, viMascotComments } from '../data/vseinstrumentiCase';
 import { ComparisonDivider } from '../effects/comparison-divider/ComparisonDivider';
 import { createComparisonPosition } from '../effects/comparison-divider/use-comparison-position';
+import { trackGalleryIconScale } from '../effects/gallery-slide/icons';
 import { replaceGallerySlide } from '../effects/gallery-slide/transition';
 import { Mascot, ViewportMascot } from '../effects/mascot/Mascot';
 import { CaseMascot } from '../effects/mascot/CaseMascot';
@@ -553,6 +554,17 @@ type Gallery = {
   comparison?: { media: ComparisonMedia; mount: HTMLElement };
 };
 
+type MediaScrollLayout = {
+  width: number;
+  mediaWidth: number;
+  mediaHeight: number;
+  stride: number;
+  cycle: number;
+  origin: number;
+  panLimit: number;
+  slots: NodeListOf<HTMLElement>;
+};
+
 export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTMLElement | null>; startupComplete: boolean }) {
   const [selected, setSelected] = useState(readCase);
   const [arrived, setArrived] = useState(true);
@@ -571,8 +583,8 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
   const dialog = useRef<HTMLDialogElement>(null);
   const dialogContent = useRef<HTMLDivElement>(null);
   const mediaScroll = useRef<HTMLDivElement>(null);
-  const mediaScrollLayout = useRef<{ width: number; stride: number; origin: number; panLimit: number } | null>(null);
-  const swipeArrow = useRef<HTMLSpanElement>(null);
+  const mediaScrollLayout = useRef<MediaScrollLayout | null>(null);
+  const mediaScrollPreviews = useRef(new WeakMap<HTMLElement, HTMLButtonElement>());
   const comparisonSlides = useRef(new WeakMap<HTMLButtonElement, ComparisonMedia>());
   const originalViewport = useRef<HTMLDivElement>(null);
   const originalTrigger = useRef<HTMLButtonElement>(null);
@@ -601,47 +613,88 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
   );
   const original = gallery?.slides[gallery.index].dataset;
   const showingOriginal = originalView === 'original';
-  const gallerySwipeRange = gallery && !showingOriginal ? gallery.slides.length - 1 : 0;
+  const otherSlideCount = gallery && !showingOriginal ? gallery.slides.length - 1 : 0;
+  const mobileHeightZoom = heightZoom && mobileCase;
+  const gallerySwipeRange = !mobileCase && otherSlideCount > 0
+    ? otherSlideCount + 2
+    : mobileHeightZoom ? Math.min(1, otherSlideCount) : otherSlideCount;
+  useEffect(() => {
+    const viewer = dialog.current;
+    if (viewer && viewingMedia) return trackGalleryIconScale(viewer);
+  }, [viewingMedia]);
 
   useEffect(() => {
-    if (!showingOriginal) return;
-    hideSwipeArrow();
-    originalViewport.current?.focus({ preventScroll: true });
+    if (showingOriginal) originalViewport.current?.focus({ preventScroll: true });
   }, [showingOriginal]);
 
-  function hideSwipeArrow() {
-    const arrow = swipeArrow.current;
-    if (!arrow) return;
-    delete arrow.dataset.direction;
-    delete arrow.dataset.complete;
+  function stopMediaTransition() {
+    const stop = mediaTransition.current;
+    mediaTransition.current = undefined;
+    stop?.();
   }
 
-  function showSwipeArrow(distance: number, complete = false) {
-    const arrow = swipeArrow.current;
-    if (!arrow) return;
-    arrow.dataset.direction = distance < 0 ? 'previous' : 'next';
-    arrow.style.setProperty('--gallery-swipe-distance', `${Math.abs(distance)}px`);
-    arrow.toggleAttribute('data-complete', complete);
+  function showScrollFrames(activeGallery: Gallery, distance: number) {
+    const content = dialogContent.current;
+    const layout = mediaScrollLayout.current;
+    if (!content || !layout) return;
+    content.style.translate = distance ? `${-distance}px` : '';
+
+    const { slots, stride } = layout;
+    const center = (slots.length - 1) / 2;
+    const position = center + distance / stride;
+    const first = Math.max(0, Math.floor(position) - 1);
+    const last = Math.min(slots.length - 1, Math.ceil(position) + 1);
+    for (let slot = first; slot <= last; slot++) {
+      if (slot === center) continue;
+      const target = slots[slot];
+      const slide = activeGallery.slides[adjacentSlide(activeGallery.index, activeGallery.slides.length, slot - center)];
+      if (mediaScrollPreviews.current.get(target) === slide) continue;
+      const source = mediaSource(slide);
+      if (!source) continue;
+      const preview = document.createElement('span');
+      preview.className = 'gallery-media-full gallery-scroll-frame';
+      preview.inert = true;
+      const media = createMedia(source);
+      const video = media.querySelector('video');
+      if (video) video.autoplay = false;
+      preview.append(media);
+      target.replaceChildren(preview);
+      mediaScrollPreviews.current.set(target, slide);
+    }
   }
 
-  function positionMediaScroll(force = true) {
+  function positionMediaScroll(force = true, activeGallery = gallery) {
+    const viewer = dialog.current;
     const scroll = mediaScroll.current;
     const content = dialogContent.current;
     const frame = content?.firstElementChild;
-    if (!dialog.current?.open || !scroll || !content || !(frame instanceof HTMLElement)) return;
-    const width = Math.min(content.clientWidth, frame.offsetWidth);
-    if (!width) return;
-    const panLimit = Math.max(0, frame.offsetWidth - content.clientWidth);
+    if (!viewer?.open || !scroll || !content || !(frame instanceof HTMLElement) || !activeGallery) return;
+    const mediaWidth = Math.min(content.clientWidth, frame.offsetWidth);
+    const mediaHeight = frame.offsetHeight;
+    const width = mobileCase ? mediaWidth : viewer.clientWidth;
+    if (!width || !mediaWidth) return;
+    const panLimit = mobileCase ? Math.max(0, frame.offsetWidth - content.clientWidth) : 0;
     const layout = mediaScrollLayout.current;
-    if (!force && layout?.width === width && layout.panLimit === panLimit) return;
+    if (layout?.mediaWidth !== mediaWidth) scroll.style.setProperty('--gallery-media-width', `${mediaWidth}px`);
+    if (layout?.mediaHeight !== mediaHeight) scroll.style.setProperty('--gallery-media-height', `${mediaHeight}px`);
+    if (!force && layout?.width === width && layout.panLimit === panLimit) {
+      layout.mediaWidth = mediaWidth;
+      layout.mediaHeight = mediaHeight;
+      return;
+    }
 
     scroll.style.setProperty('--gallery-snap-width', `${width}px`);
     scroll.style.setProperty('--gallery-snap-pan', `${panLimit}px`);
-    const stride = scroll.querySelector<HTMLElement>('.gallery-snap-point')?.offsetWidth;
-    const origin = scroll.querySelector<HTMLElement>('.gallery-snap-point[data-current]')?.offsetLeft;
+    const slots = scroll.querySelectorAll<HTMLElement>('.gallery-snap-point');
+    const stride = slots[0]?.offsetWidth;
+    const origin = slots[(slots.length - 1) / 2]?.offsetLeft;
     if (!stride || origin === undefined) return;
-    mediaScrollLayout.current = { width, stride, origin, panLimit };
+    mediaScrollLayout.current = {
+      width, mediaWidth, mediaHeight, stride, cycle: activeGallery.slides.length * stride, origin, panLimit, slots,
+    };
     scroll.scrollLeft = origin + Math.max(0, Math.min(panLimit, content.scrollLeft));
+    if (mobileCase) content.style.removeProperty('translate');
+    else showScrollFrames(activeGallery, 0);
   }
 
   const onMediaScroll = useEffectEvent(() => {
@@ -650,9 +703,14 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
     const layout = mediaScrollLayout.current;
     if (!dialog.current?.open || !scroll || !content || !layout) return;
     const { pan, distance } = mediaScrollPosition(scroll.scrollLeft, layout.origin, layout.panLimit);
+    if (!mobileCase && gallery) {
+      // Recenter only by whole revolutions so every visible frame stays in place.
+      const wrapped = distance % layout.cycle;
+      if (wrapped !== distance) scroll.scrollLeft = layout.origin + wrapped;
+      showScrollFrames(gallery, wrapped);
+      return;
+    }
     if (layout.panLimit && Math.abs(content.scrollLeft - pan) > .5) content.scrollLeft = pan;
-    if (Math.abs(distance) >= 1) showSwipeArrow(distance);
-    else if (!swipeArrow.current?.hasAttribute('data-complete')) hideSwipeArrow();
   });
 
   const onMediaScrollEnd = useEffectEvent(() => {
@@ -660,41 +718,88 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
     const layout = mediaScrollLayout.current;
     if (!dialog.current?.open || !gallery || !scroll || !layout) return;
     const { distance } = mediaScrollPosition(scroll.scrollLeft, layout.origin, layout.panLimit);
-    const pages = Math.round(distance / layout.stride);
-    if (!pages) return;
-    // Let the browser finish snapping before replacing the frame and recentering the track.
-    showSwipeArrow(distance, true);
-    showMediaSlide(adjacentSlide(gallery.index, gallery.slides.length, pages), pages < 0 ? -1 : 1);
+    const pages = Math.sign(distance) * Math.round(Math.abs(distance) / layout.stride);
+    const targetDistance = pages * layout.stride;
+    if (!mobileCase && Math.abs(distance - targetDistance) >= 1) {
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      scroll.scrollTo({ left: layout.origin + targetDistance, behavior: reduceMotion ? 'instant' : 'smooth' });
+      if (!reduceMotion) return;
+    }
+    if (!pages) {
+      if (mobileHeightZoom && Math.abs(distance) >= 1) scroll.scrollLeft -= distance;
+      return;
+    }
+    const index = adjacentSlide(gallery.index, gallery.slides.length, pages);
+    if (index !== gallery.index) showMediaSlide(index, pages < 0 ? -1 : 1, !mobileCase);
   });
 
+  const onMediaResize = useEffectEvent(() => positionMediaScroll(false));
+
   useEffect(() => {
+    const viewer = dialog.current;
     const scroll = mediaScroll.current;
     const content = dialogContent.current;
-    if (!gallerySwipeRange || !scroll || !content) return;
+    if (!gallerySwipeRange || !viewer || !scroll || !content) return;
     let fallback: number | undefined;
-    const hasScrollEnd = 'onscrollend' in HTMLElement.prototype;
-    const handleScrollEnd = () => onMediaScrollEnd();
+    let touching = false;
+    let wheelRemainder = 0;
+    const touchEvents = ['touchstart', 'touchend', 'touchcancel'] as const;
+    // A native scrollend can fire between steps of a trackpad gesture.
+    const useNativeScrollEnd = mobileCase && 'onscrollend' in HTMLElement.prototype;
+    const handleScrollEnd = () => {
+      wheelRemainder = 0;
+      onMediaScrollEnd();
+    };
+    const queueScrollEnd = () => {
+      window.clearTimeout(fallback);
+      if (!touching) fallback = window.setTimeout(handleScrollEnd, mobileCase ? 120 : 150);
+    };
+    const handleTouch = (event: globalThis.TouchEvent) => {
+      touching = event.touches.length > 0;
+      queueScrollEnd();
+    };
     const handleScroll = () => {
       onMediaScroll();
-      if (!hasScrollEnd) {
-        window.clearTimeout(fallback);
-        fallback = window.setTimeout(handleScrollEnd, 120);
-      }
+      if (!useNativeScrollEnd) queueScrollEnd();
     };
-    const observeSize = new ResizeObserver(() => positionMediaScroll(false));
+    const handleWheel = (event: WheelEvent) => {
+      const layout = mediaScrollLayout.current;
+      if (!layout || event.ctrlKey || event.defaultPrevented || !event.cancelable) return;
+      const { deltaMode, deltaX, deltaY } = event;
+      const delta = event.shiftKey ? deltaX || deltaY : Math.abs(deltaX) >= Math.abs(deltaY) ? deltaX : 0;
+      if (!delta) return;
+      event.preventDefault();
+
+      const unit = deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : deltaMode === WheelEvent.DOM_DELTA_PAGE ? layout.stride : 1;
+      const offset = (scroll.scrollLeft - layout.origin + delta * unit + wheelRemainder) % layout.cycle;
+      const rounded = Math.round(offset);
+      wheelRemainder = offset - rounded;
+      scroll.scrollTo({ left: layout.origin + rounded, behavior: 'instant' });
+      queueScrollEnd();
+    };
+    const observeSize = new ResizeObserver(() => onMediaResize());
     observeSize.observe(content);
+    observeSize.observe(viewer);
     scroll.addEventListener('scroll', handleScroll, { passive: true });
-    scroll.addEventListener('scrollend', handleScrollEnd);
+    if (!mobileCase) scroll.addEventListener('wheel', handleWheel, { passive: false });
+    if (useNativeScrollEnd) scroll.addEventListener('scrollend', handleScrollEnd);
+    else {
+      for (const event of touchEvents) viewer.addEventListener(event, handleTouch, { passive: true });
+    }
     positionMediaScroll(false);
     return () => {
       window.clearTimeout(fallback);
       observeSize.disconnect();
       scroll.removeEventListener('scroll', handleScroll);
-      scroll.removeEventListener('scrollend', handleScrollEnd);
+      scroll.removeEventListener('wheel', handleWheel);
+      if (useNativeScrollEnd) scroll.removeEventListener('scrollend', handleScrollEnd);
+      else {
+        for (const event of touchEvents) viewer.removeEventListener(event, handleTouch);
+      }
       mediaScrollLayout.current = null;
-      hideSwipeArrow();
+      content.style.removeProperty('translate');
     };
-  }, [gallerySwipeRange]);
+  }, [gallerySwipeRange, mobileCase]);
 
   useEffect(() => {
     const mobile = matchMedia(mobileViewerQuery);
@@ -784,7 +889,7 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
     const element = section.current;
     if (!element || selected === next) return;
     coverFlight.current?.();
-    mediaTransition.current?.();
+    stopMediaTransition();
     if (dialog.current?.open) dismissMedia();
     const id = next ?? selected;
     const origin = element.querySelector<HTMLElement>(`[data-cover="${id}"]`);
@@ -833,7 +938,7 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
 
   useEffect(() => () => {
     coverFlight.current?.();
-    mediaTransition.current?.();
+    stopMediaTransition();
   }, []);
 
   useEffect(() => {
@@ -911,7 +1016,7 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
     const index = slides.indexOf(trigger);
     if (index < 0) return;
     const comparison = comparisonSlides.current.get(trigger);
-    mediaTransition.current?.();
+    stopMediaTransition();
     const flight = createFlight(source, source.matches(resizeScreensOnZoom));
     const media = comparison ? document.createElement('div') : createMedia(source);
     if (comparison) {
@@ -924,7 +1029,7 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
     const next = { slides, index, origin: trigger, video, comparison: comparison ? { media: comparison, mount: media } : undefined };
     flushSync(() => setGallery(next));
     viewer.showModal();
-    positionMediaScroll();
+    positionMediaScroll(true, next);
     content.focus({ preventScroll: true });
     const playVideo = () => void video?.play().catch(() => {});
     mediaTransition.current = flight?.to(media, playVideo, viewer);
@@ -933,35 +1038,35 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
 
   function moveMedia(direction: -1 | 1) {
     if (!gallery || gallery.slides.length < 2) return;
-    hideSwipeArrow();
     showMediaSlide(adjacentSlide(gallery.index, gallery.slides.length, direction), direction);
   }
 
-  function showMediaSlide(index: number, direction: -1 | 1) {
+  function showMediaSlide(index: number, direction: -1 | 1, fromDesktopScroll = false) {
     const content = dialogContent.current;
     if (!gallery || !content) return;
     const source = gallery.slides[index].firstElementChild;
     if (!(source instanceof HTMLElement)) return;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const resizeFrom = !reducedMotion && source.hasAttribute('data-concept-screen')
+    const animate = !fromDesktopScroll && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const resizeFrom = animate && source.hasAttribute('data-concept-screen')
       ? content.firstElementChild?.getBoundingClientRect()
       : undefined;
-    mediaTransition.current?.();
+    stopMediaTransition();
     saveGalleryPlaybackPosition();
     const media = createMedia(source);
     const video = media.querySelector('video');
-    const slideDirection = reducedMotion ? undefined : direction;
-    mediaTransition.current = replaceGallerySlide(content, media, slideDirection, resizeFrom, heightZoom);
+    const slideDirection = animate ? direction : undefined;
+    mediaTransition.current = replaceGallerySlide(content, media, slideDirection, resizeFrom, mobileHeightZoom);
     lastMediaTap.current = null;
-    if (heightZoom) {
+    if (mobileHeightZoom) {
       const mediaWidth = resizeFrom || slideDirection ? media.offsetWidth : content.scrollWidth;
       content.scrollLeft = (mediaWidth - content.clientWidth) / 2;
     } else content.scrollLeft = 0;
-    positionMediaScroll();
+    const next = { ...gallery, index, video };
+    positionMediaScroll(true, next);
     if (document.activeElement === originalTrigger.current ||
       (!video && document.activeElement?.closest('.video-controls--gallery'))) content.focus({ preventScroll: true });
     setOriginalView('preview');
-    setGallery({ ...gallery, index, video });
+    setGallery(next);
     void video?.play().catch(() => {});
   }
 
@@ -980,7 +1085,6 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
   function dismissMedia() {
     saveGalleryPlaybackPosition();
     dialog.current?.close();
-    hideSwipeArrow();
     dialogContent.current?.replaceChildren();
     mediaTouch.current = null;
     lastMediaTap.current = null;
@@ -992,7 +1096,8 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
   function closeMedia() {
     const content = dialogContent.current;
     if (!dialog.current?.open || !gallery || !content) return;
-    mediaTransition.current?.();
+    stopMediaTransition();
+    content.style.removeProperty('translate');
     const target = mediaSource(gallery.origin);
     if (!target) {
       dismissMedia();
@@ -1013,9 +1118,7 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
     const content = dialogContent.current;
     if (!gallery || showingOriginal || !content?.firstElementChild ||
       !window.matchMedia(mobileViewerQuery).matches) return;
-    hideSwipeArrow();
-    mediaTransition.current?.();
-    mediaTransition.current = undefined;
+    stopMediaTransition();
     const zoom = !heightZoom;
     flushSync(() => setHeightZoom(zoom));
     const position = (gallery.comparison?.media.model.read() ?? 50) / 100;
@@ -1209,7 +1312,7 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
         </>
       )}
       <dialog ref={dialog} className="case-dialog" data-case-theme={item?.id} aria-label="Просмотр материалов"
-        data-height-zoom={heightZoom ? '' : undefined} data-original-view={showingOriginal ? '' : undefined}
+        data-height-zoom={mobileHeightZoom ? '' : undefined} data-original-view={showingOriginal ? '' : undefined}
         onCancel={(event) => { event.preventDefault(); closeMedia(); }}
         onTouchStart={startMediaTouch} onTouchEnd={finishMediaTouch} onTouchCancel={cancelMediaTouch}
         onKeyDown={(event) => {
@@ -1225,7 +1328,10 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
         <div className="gallery-preview" inert={showingOriginal}>
           <div ref={dialogContent} className="gallery-media-full" tabIndex={-1} />
           {gallerySwipeRange > 0 && (
-            <div ref={mediaScroll} className="gallery-scroll" tabIndex={-1}>
+            <div ref={mediaScroll} className="gallery-scroll" tabIndex={-1}
+              onClick={(event) => {
+                if (!mobileCase && event.target instanceof Element && !event.target.closest('button')) closeMedia();
+              }}>
               <div className="gallery-snap-track">
                 {Array.from({ length: 2 * gallerySwipeRange + 1 }, (_, slot) => (
                   <Fragment key={slot}>
@@ -1251,8 +1357,7 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
               aria-disabled={originalView === 'loading'}
               onClick={() => {
                 if (originalView === 'loading') return;
-                hideSwipeArrow();
-                mediaTransition.current?.();
+                stopMediaTransition();
                 setHeightZoom(false);
                 setOriginalView('loading');
               }}>
@@ -1267,10 +1372,6 @@ export function ProjectsSection({ page, startupComplete }: { page: RefObject<HTM
             {originalView === 'error' && 'Не удалось загрузить оригинал. Нажмите на лупу, чтобы повторить'}
           </span>
         </div>
-        <span ref={swipeArrow} className="gallery-wheel-arrow" aria-hidden="true"
-          onAnimationEnd={(event) => {
-            if (event.currentTarget.hasAttribute('data-complete')) hideSwipeArrow();
-          }} />
         {original?.originalSrc && (originalView === 'loading' || showingOriginal) && (
           <div ref={originalViewport} className="gallery-original" role="region" aria-label="Изображение в масштабе 100%"
             tabIndex={0} hidden={!showingOriginal}>

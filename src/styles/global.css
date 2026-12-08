@@ -933,6 +933,7 @@ html:has(.case-dialog[open]) { overflow: hidden; }
 .gallery-media-full:focus { outline: none; }
 .case-dialog {
   --case-accent: var(--color-accent);
+  --gallery-arrow-size: calc(14 * var(--pixel-step));
   --gallery-frame-height: min(800px, max(50dvh, 100dvh - 120px));
   --gallery-frame-width: min(100vw - 16px, var(--gallery-frame-height) * 16 / 9);
   --gallery-toolbar-top: max(var(--space-12), env(safe-area-inset-top));
@@ -987,11 +988,11 @@ html:has(.case-dialog[open]) { overflow: hidden; }
 .gallery-dismiss-area {
   position: absolute;
   inset: 0;
-  cursor: pointer;
+  cursor: var(--gallery-dismiss-cursor, pointer);
   touch-action: pan-y pinch-zoom;
 }
 @media (forced-colors: none) {
-  .gallery-dismiss-area { cursor: url('./gallery-close-cursor.svg') 18 18, pointer; }
+  .case-dialog { --gallery-dismiss-cursor: var(--gallery-close-raster, url('./gallery-close-cursor.svg')) 14 14, pointer; }
 }
 .gallery-preview {
   position: relative;
@@ -1131,6 +1132,7 @@ html:has(.case-dialog[open]) { overflow: hidden; }
 }
 /* The current snap area includes the full pan range of a height-zoomed image. */
 .gallery-snap-point[data-current] { flex-basis: calc(var(--gallery-snap-stride) + var(--gallery-snap-pan)); }
+.gallery-scroll-frame { display: none; }
 .gallery-navigation {
   position: sticky;
   z-index: 1;
@@ -1150,30 +1152,26 @@ html:has(.case-dialog[open]) { overflow: hidden; }
 .gallery-previous {
   --gallery-arrow-x: max(26px, 5vw);
   --gallery-arrow-fallback: w-resize;
+  --gallery-arrow-image: var(--gallery-previous-raster, url('./gallery-previous-cursor.svg'));
 }
 .gallery-next {
   --gallery-arrow-x: calc(100% - max(26px, 5vw));
   --gallery-arrow-fallback: e-resize;
-}
-:is(.gallery-previous, .gallery-wheel-arrow[data-direction="previous"]) {
-  --gallery-arrow-image: url('./gallery-previous-cursor.svg');
-}
-:is(.gallery-next, .gallery-wheel-arrow[data-direction="next"]) {
-  --gallery-arrow-image: url('./gallery-next-cursor.svg');
+  --gallery-arrow-image: var(--gallery-next-raster, url('./gallery-next-cursor.svg'));
 }
 .gallery-navigation > button::before {
   position: absolute;
   left: var(--gallery-arrow-x);
   top: 50%;
-  width: 36px;
-  height: 36px;
+  inline-size: var(--gallery-arrow-size);
+  block-size: var(--gallery-arrow-size);
   background: var(--gallery-arrow-image) center / contain no-repeat;
   translate: -50% -50%;
   pointer-events: none;
   content: "";
 }
 @media (any-hover: hover) and (any-pointer: fine) and (forced-colors: none) {
-  .gallery-navigation > button { cursor: var(--gallery-arrow-image) 18 18, var(--gallery-arrow-fallback); }
+  .gallery-navigation > button { cursor: var(--gallery-arrow-image) 14 14, var(--gallery-arrow-fallback); }
 }
 @media (hover: hover) and (pointer: fine) and (forced-colors: none) {
   .gallery-navigation > button:not(:focus-visible)::before { visibility: hidden; }
@@ -1186,6 +1184,30 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+@media (width >= 560px) {
+  .gallery-scroll {
+    --gallery-snap-width: 100vw;
+    --gallery-snap-stride: var(--gallery-snap-width);
+    inset-block: 50% auto;
+    block-size: 100dvh;
+    translate: -50% -50%;
+    border-radius: 0;
+    scroll-snap-type: none;
+    cursor: var(--gallery-dismiss-cursor, pointer);
+  }
+  .gallery-navigation {
+    grid-template-rows: var(--gallery-media-height);
+    align-content: center;
+    padding-inline: calc((var(--gallery-snap-width) - var(--gallery-media-width)) / 2);
+    pointer-events: none;
+  }
+  .gallery-navigation > button { pointer-events: auto; }
+  .gallery-scroll-frame {
+    display: grid;
+    place-items: center;
+    block-size: 100%;
+  }
 }
 @media (width < 560px) {
   .gallery-navigation { display: none; }
@@ -1200,7 +1222,9 @@ html:has(.case-dialog[open]) { overflow: hidden; }
     margin-block: auto;
   }
   .case-dialog[data-height-zoom] .gallery-scroll {
-    scroll-padding-inline-end: calc(var(--gallery-snap-width) - var(--gallery-snap-stride));
+    /* Keep the full image pannable and settle the pull past its edges in the scroll handler. */
+    --gallery-snap-stride: min(var(--gallery-snap-width), 88px);
+    scroll-snap-type: none;
   }
   .case-dialog[data-height-zoom] .gallery-media-full {
     inset-inline: 0;
