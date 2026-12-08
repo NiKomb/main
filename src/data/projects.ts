@@ -112,7 +112,7 @@ export const projects = [
     title: 'DNS',
     year: 2026,
     summary: 'Конфигуратор ПК: выбор комплектующих и материалы исследования',
-    tileSummary: '**50%** сравнили детали и **88%** после ухода продолжили сборку',
+    tileSummary: '**50%** сравнили детали и **88%** продолжили сборку после статей',
     tileIllustration: dnsMotherboard,
     coverVideo: { src: dnsShowreel, poster: dnsShowreelPoster, title: 'Добавление детали в сборку DNS' },
     screens: [

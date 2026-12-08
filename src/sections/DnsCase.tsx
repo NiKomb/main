@@ -90,7 +90,7 @@ function DnsComparison({ frames, headingId, highlightSpeech, sliderLabel,
         {frames.map(({ src, label, caption }) => (
           <span key={src}>
             {label && <strong>{label}</strong>}
-            {caption}
+            {renderCaseText(caption)}
           </span>
         ))}
       </figcaption>
@@ -111,7 +111,7 @@ export function DnsCase({ jumpToHeading, renderScreenshot, renderComparison, int
         {renderScreenshot(figure)}
         <figcaption ref={captionTarget} className={captionTarget ? 'rocket-shot-caption' : undefined}>
           {figure.label && <strong>{figure.label}</strong>}
-          {figure.caption}
+          {renderCaseText(figure.caption)}
         </figcaption>
       </figure>
     );

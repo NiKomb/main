@@ -146,7 +146,7 @@ export function VseinstrumentiCase({ jumpToHeading, renderScreenshot, renderScen
                     {renderScreenshot({ ...frame, comparisonLabels: frameIndex === 0 ? 'before' : 'after' })}
                     <figcaption>
                       {frame.label && <strong>{frame.label}</strong>}
-                      {frame.caption}
+                      {renderCaseText(frame.caption)}
                     </figcaption>
                   </figure>
                 ))}
@@ -157,7 +157,7 @@ export function VseinstrumentiCase({ jumpToHeading, renderScreenshot, renderScen
               <figcaption className="vi-scenario-captions">
                 {steps.map(({ src, label, caption }) => (
                   <span key={src}>
-                    <strong>{label}</strong>{caption}
+                    <strong>{label}</strong>{renderCaseText(caption)}
                   </span>
                 ))}
               </figcaption>
@@ -187,7 +187,7 @@ export function VseinstrumentiCase({ jumpToHeading, renderScreenshot, renderScen
             {scenarioMedia}
           </div>
           <CaseCopyPair firstTitle="Шаг покупателя" secondTitle="Результат"
-            first={<p>{scenario.action}</p>} second={<CaseCard as="p" highlight>{scenario.result}</CaseCard>} />
+            first={<p>{scenario.action}</p>} second={<CaseCard as="p" highlight>{renderCaseText(scenario.result)}</CaseCard>} />
         </section>
         <section className="dns-case-block" aria-labelledby="vi-test">
           <ViHeading id="vi-test" />

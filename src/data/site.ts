@@ -3,7 +3,7 @@ export const site = {
   profile: {
     name: 'Николай Комбин',
     role: 'Продуктовый дизайнер.',
-    practice: 'Рисую интерфейсы\nс опорой на исследования.\nСоздаю прототипы\nв коде с AI‑агентами',
+    practice: 'Рисую интерфейсы\nс опорой на исследования.\nСоздаю прототипы и микровзаимодействия\nв коде с AI‑агентами',
     socialLinks: [
       { id: 'telegram', label: 'Telegram', href: 'https://t.me/nikomb' },
       { id: 'email', label: 'Почта', address: '5362798@gmail.com' },
