@@ -283,10 +283,10 @@ export const dnsCase = {
       {
         src: compareSelection, width: 4020, height: 2400, label: 'Стало',
         zoomArrows: [
-          { x: 794, y: 142, rotation: 90 },
-          { x: 3309, y: 840, rotation: 180, mirrored: true },
+          { x: 762, y: 142, rotation: 90 },
+          { x: 3480, y: 744, rotation: 270 },
         ],
-        alt: 'Процессоры отмечены оранжевой иконкой сравнения рядом с избранным в карточках. У фильтров виден счётчик «2»',
+        alt: 'В карточках Ryzen 7 7800X3D и 9800X3D кнопка «В сравнении». У фильтров виден счётчик «2»',
         caption: 'Покупатель отмечает два процессора в списке и нажимает **кнопку со счётчиком «2»**, чтобы сравнить их',
       },
     ] as const,
@@ -296,7 +296,7 @@ export const dnsCase = {
         comparisonLabels: 'rows',
         zoomArrows: [
           { x: 629, y: 177, rotation: 270, mirrored: true },
-          { x: 1604, y: 714, rotation: 180, mirrored: true },
+          { x: 1720, y: 646, rotation: 270 },
         ],
         previewCrop: {
           top: 124, height: 543, horizontal: { left: 789, width: 967 },
@@ -305,8 +305,8 @@ export const dnsCase = {
             { left: 1452, top: 539, width: 628, height: 241, radius: 17, previewShift: { x: -493, y: -134 } },
           ],
         },
-        alt: 'Две карточки Ryzen 7 7800X3D. Сверху старая карточка с чекбоксом «Сравнить», снизу новая с иконкой сравнения рядом с избранным',
-        caption: 'Поставил **иконку сравнения рядом с избранным**, чтобы покупатель мог отмечать подходящие модели прямо в списке товаров',
+        alt: 'Две карточки Ryzen 7 7800X3D. Сверху отмечен чекбокс «Сравнить», снизу видна кнопка «В сравнении»',
+        caption: 'Покупатель нажимает **«Сравнить»** в карточке. Когда модель добавлена, на кнопке появляется **«В сравнении»**',
       },
       {
         src: filterPanelComparison, width: 1692, height: 2400, showFull: true, label: 'Панель фильтров',
