@@ -277,17 +277,17 @@ export const dnsCase = {
       {
         src: compareBefore, width: 4020, height: 2400, label: 'Было',
         zoomArrows: [{ x: 1755, y: 895, rotation: 90 }],
-        alt: 'Прототип до изменений. Отметки «Сравнить» в карточках Ryzen 7 7800X3D и 9800X3D',
-        caption: 'Ryzen 7 7800X3D и 9800X3D можно отметить для сравнения в карточках',
+        alt: 'В карточке Ryzen 7 7800X3D отмечен чекбокс «Сравнить». У Ryzen 7 9800X3D чекбокс пуст',
+        caption: 'Покупатель отмечает Ryzen 7 7800X3D чекбоксом «Сравнить» в карточке',
       },
       {
         src: compareSelection, width: 4020, height: 2400, label: 'Стало',
         zoomArrows: [
           { x: 762, y: 142, rotation: 90 },
-          { x: 3480, y: 744, rotation: 270 },
+          { x: 3444, y: 744, rotation: 270 },
         ],
-        alt: 'В карточках Ryzen 7 7800X3D и 9800X3D кнопка «В сравнении». У фильтров виден счётчик «2»',
-        caption: 'Покупатель отмечает два процессора в списке и нажимает **кнопку со счётчиком «2»**, чтобы сравнить их',
+        alt: 'В карточке Ryzen 7 7800X3D кнопка «В сравнении», в карточке Ryzen 7 9800X3D кнопка «Сравнить». У фильтров счётчик «1»',
+        caption: 'У Ryzen 7 7800X3D кнопка **«В сравнении»**, у 9800X3D — **«Сравнить»**. Счётчик у фильтров показывает «1»',
       },
     ] as const,
     detailFrames: [
@@ -296,7 +296,7 @@ export const dnsCase = {
         comparisonLabels: 'rows',
         zoomArrows: [
           { x: 629, y: 177, rotation: 270, mirrored: true },
-          { x: 1720, y: 646, rotation: 270 },
+          { x: 1696, y: 646, rotation: 270 },
         ],
         previewCrop: {
           top: 124, height: 543, horizontal: { left: 789, width: 967 },
@@ -360,7 +360,7 @@ export const dnsCase = {
         caption: 'В ранней версии добавил переключатель, чтобы **сравнить новую модель с деталью из сборки**. В подписи было видно, с какой именно',
       },
       differencesFigure: {
-        src: hoverCardDifferences, width: 2464, height: 584, label: 'Различия при наведении',
+        src: hoverCardDifferences, width: 2464, height: 580, label: 'Различия при наведении',
         zoomLabel: 'отказался',
         previewCrop: { top: 32, height: 520, horizontal: { left: 500, width: 1000 } },
         alt: 'Карточка AMD Ryzen 7 5700X с блоком «Различие» и характеристиками AMD Ryzen 7 9800X3D',
